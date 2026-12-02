@@ -6,11 +6,13 @@ export interface User {
   email?: string;
   name?: string;
   phone?: string;
+  city?: string;
   address?: string;
   birth_date?: string;
   gender?: Gender;
   highest_education?: Education;
   positions?: string[];
+  image?: string;
   role?: string;
   verified?: boolean;
 }
@@ -25,11 +27,13 @@ export interface RegisterInput {
 export interface UpdateUserInput {
   name?: string;
   phone?: string;
+  city?: string;
   address?: string;
   birth_date?: string;
   gender?: Gender;
   highest_education?: Education;
   positions?: string[];
+  image?: string;
 }
 
 export const INDUSTRIES = [
@@ -125,4 +129,90 @@ export interface Job {
 export interface JobDetail {
   job: Job;
   company: Company;
+}
+
+export type EducationLevel = 'SMA' | 'SMK' | 'D3' | 'D4' | 'S1' | 'S2';
+export type SkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'expert';
+
+interface ResumeEntry {
+  id: string;
+  created_at?: string;
+}
+
+export interface EducationEntry extends ResumeEntry {
+  level?: EducationLevel;
+  school?: string;
+  major?: string;
+  gpa?: number;
+  start_year?: number;
+  end_year?: number;
+}
+
+export interface WorkHistory extends ResumeEntry {
+  company_name?: string;
+  position?: string;
+  start_date?: string;
+  end_date?: string;
+  description?: string;
+}
+
+export interface ProjectExperience extends ResumeEntry {
+  name?: string;
+  role?: string;
+  start_date?: string;
+  end_date?: string;
+  link?: string;
+  description?: string;
+}
+
+export interface ProfessionalSkill extends ResumeEntry {
+  name?: string;
+  level?: SkillLevel;
+  years?: number;
+}
+
+export interface Honour extends ResumeEntry {
+  title?: string;
+  issuer?: string;
+  date?: string;
+}
+
+export interface LanguageProficiency extends ResumeEntry {
+  language?: string;
+  certificate?: string;
+  score?: string;
+  expiry?: string;
+}
+
+export interface Certificate extends ResumeEntry {
+  name?: string;
+  issuer?: string;
+  date?: string;
+  file?: string;
+}
+
+export interface Internship extends ResumeEntry {
+  organisation?: string;
+  position?: string;
+  start_date?: string;
+  end_date?: string;
+}
+
+export interface SelfEvaluation {
+  summary?: string;
+  strengths?: string;
+  development_area?: string;
+}
+
+export interface CareerPlan {
+  target_role?: string;
+  target_city?: string;
+  plan?: string;
+  timeline?: string;
+}
+
+export interface ResumeVersion {
+  version: number | string;
+  change: string;
+  updated_at: string;
 }

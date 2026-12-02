@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { WELCOME_MODULE_KEYS } from '../../lib/resumeModules';
 import { getResumeStatus } from '../../services/resume';
 import type { ResumeStatus } from '../../services/resume';
 
@@ -26,14 +27,16 @@ function hasSeen(key: string): boolean {
 }
 
 const DEFAULT_MODULES: ResumeModule[] = [
+  { label: 'Personal information', done: false },
   { label: 'Education', done: false },
   { label: 'Work history', done: false },
   { label: 'Professional skills', done: false },
 ];
 
 const MODULE_LABELS: Record<string, string> = {
-  full_name: 'Full name',
-  name: 'Full name',
+  personal_information: 'Personal information',
+  full_name: 'Personal information',
+  name: 'Personal information',
   education: 'Education',
   work_history: 'Work history',
   professional_skills: 'Professional skills',
@@ -118,9 +121,14 @@ export default function ResumeWelcomeModal({
   const open = storageKey !== null && closedKey !== storageKey && !hasSeen(storageKey);
 
   // Prefer the live CV status once loaded; fall back to the props.
+  // The percentage stays the full 12-module completeness; the checklist only shows 4 rows.
   const activePercent = status?.completeness ?? percent;
+  const statusByKey = new Map((status?.modules ?? []).map((m) => [m.key, m.status]));
   const activeModules: ResumeModule[] = status
-    ? status.modules.map((m) => ({ label: moduleLabel(m.key), done: m.status === 'filled' }))
+    ? WELCOME_MODULE_KEYS.map((key) => ({
+        label: moduleLabel(key),
+        done: statusByKey.get(key) === 'filled',
+      }))
     : modules;
 
   // Load the real CV status when the modal opens.
