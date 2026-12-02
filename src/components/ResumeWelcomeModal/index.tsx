@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { WELCOME_MODULE_KEYS } from '../../lib/resumeModules';
+import { getResumeStatus } from '../../services/resume';
+import type { ResumeStatus } from '../../services/resume';
 
 const STORAGE_KEY = 'resume-welcome-seen';
 
@@ -24,11 +27,26 @@ function hasSeen(key: string): boolean {
 }
 
 const DEFAULT_MODULES: ResumeModule[] = [
-  { label: 'Full name', done: true },
+  { label: 'Personal information', done: false },
   { label: 'Education', done: false },
   { label: 'Work history', done: false },
   { label: 'Professional skills', done: false },
 ];
+
+const MODULE_LABELS: Record<string, string> = {
+  personal_information: 'Personal information',
+  full_name: 'Personal information',
+  name: 'Personal information',
+  education: 'Education',
+  work_history: 'Work history',
+  professional_skills: 'Professional skills',
+};
+
+function moduleLabel(key: string): string {
+  if (MODULE_LABELS[key]) return MODULE_LABELS[key];
+  const words = key.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 function CheckIcon({ className = '' }: { className?: string }) {
   return (
@@ -86,13 +104,14 @@ function ProgressRing({ percent }: { percent: number }) {
 
 export default function ResumeWelcomeModal({
   userKey = null,
-  percent = 23,
+  percent = 0,
   required = 70,
   modules = DEFAULT_MODULES,
   resumeHref = '/resume',
   jobsHref = '/jobs',
 }: Props) {
   const [closedKey, setClosedKey] = useState<string | null>(null);
+  const [status, setStatus] = useState<ResumeStatus | null>(null);
   const [animatedPercent, setAnimatedPercent] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -101,12 +120,39 @@ export default function ResumeWelcomeModal({
   // Open once per logged-in user: derived from props/storage, no setState in an effect
   const open = storageKey !== null && closedKey !== storageKey && !hasSeen(storageKey);
 
-  // Animate the ring once opened
+  // Prefer the live CV status once loaded; fall back to the props.
+  // The percentage stays the full 12-module completeness; the checklist only shows 4 rows.
+  const activePercent = status?.completeness ?? percent;
+  const statusByKey = new Map((status?.modules ?? []).map((m) => [m.key, m.status]));
+  const activeModules: ResumeModule[] = status
+    ? WELCOME_MODULE_KEYS.map((key) => ({
+        label: moduleLabel(key),
+        done: statusByKey.get(key) === 'filled',
+      }))
+    : modules;
+
+  // Load the real CV status when the modal opens.
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => setAnimatedPercent(percent), 100);
+    let active = true;
+    getResumeStatus()
+      .then((data) => {
+        if (active) setStatus(data);
+      })
+      .catch(() => {
+        // Keep the fallback values from props.
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, storageKey]);
+
+  // Animate the ring once opened (and again when the real value arrives)
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => setAnimatedPercent(activePercent), 100);
     return () => clearTimeout(t);
-  }, [open, percent]);
+  }, [open, activePercent]);
 
   const close = useCallback(() => {
     if (!storageKey) return;
@@ -134,7 +180,7 @@ export default function ResumeWelcomeModal({
 
   if (!open) return null;
 
-  const remaining = modules.filter((m) => !m.done).length;
+  const remaining = activeModules.filter((m) => !m.done).length;
 
   return (
     <div
@@ -171,7 +217,7 @@ export default function ResumeWelcomeModal({
               {required}% you need to apply.
             </p>
             <ul className="mt-6 border-t border-neutral-200">
-              {modules.map((m) => (
+              {activeModules.map((m) => (
                 <li
                   key={m.label}
                   className="flex items-center justify-between border-b border-neutral-200 py-4 text-sm"

@@ -8,6 +8,7 @@ import HomePage from '../pages/home';
 import JobDetailPage from '../pages/job-detail';
 import JobsPage from '../pages/jobs';
 import LoginPage from '../pages/login';
+import MyProfilePage from '../pages/my-profile';
 import RegisterPage from '../pages/register';
 import RegisterCodePage from '../pages/register/code';
 import RegisterSetupPage from '../pages/register/setup';
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
               {
                 loader: requireAuth,
                 children: [
+                  { path: 'my-profile', element: <MyProfilePage /> },
                   { path: 'jobs/:jobId', element: <JobDetailPage /> },
                   { path: 'companies/:companyId', element: <CompanyPage /> },
                 ],
