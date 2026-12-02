@@ -3,9 +3,11 @@ import Footer from '../../components/Footer';
 import Header from '../../components/Header';
 import ResumeWelcomeModal from '../../components/ResumeWelcomeModal';
 import { useSession } from '../../hooks/useSession';
+import { useLocalePath } from '../../i18n';
 
 export default function SiteLayout() {
   const session = useSession();
+  const path = useLocalePath();
 
   // Session is the User itself: undefined while checking, null for guests.
   // CHANGE `email` to whichever User field uniquely identifies the user.
@@ -18,7 +20,11 @@ export default function SiteLayout() {
         <Outlet />
       </main>
       <Footer />
-      <ResumeWelcomeModal userKey={userKey} />
+      <ResumeWelcomeModal
+        userKey={userKey}
+        resumeHref={path('/my-profile')}
+        jobsHref={path('/jobs')}
+      />
     </div>
   );
 }

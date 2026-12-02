@@ -1,3 +1,4 @@
+import type { ResumeModuleKey } from '../services/resume';
 import type { Industry, WorkSite } from '../services/types';
 
 export type Locale = 'en' | 'id';
@@ -142,6 +143,32 @@ export interface EnumsMessages {
   scale: Record<string, string>;
 }
 
+export interface ProfileMessages {
+  title: string;
+  lead: string;
+  completeness: string;
+  add: string;
+  edit: string;
+  delete: string;
+  save: string;
+  saving: string;
+  cancel: string;
+  empty: string;
+  filled: string;
+  notFilled: string;
+  removeConfirm: string;
+  uploadHint: string;
+  uploadCta: string;
+  uploadedFile: string;
+  tagsPlaceholder: string;
+  readOnly: string;
+  version: string;
+  change: string;
+  updatedAt: string;
+  modules: Record<ResumeModuleKey, string>;
+  fields: Record<string, string>;
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -229,10 +256,12 @@ export interface Messages {
     resendIn: string;
     backToLogin: string;
   };
+  profile: ProfileMessages;
   welcome: {
     title: string;
     greeting: string;
     subtitle: string;
+    personalInformation: string;
     education: string;
     workHistory: string;
     professionalSkills: string;
