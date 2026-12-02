@@ -1,20 +1,17 @@
-export interface ResumeModuleStatus {
+import { apiFetch } from './client';
+
+export type ResumeModuleStatus = 'empty' | 'filled';
+
+export interface ResumeModule {
   key: string;
-  status: 'empty' | 'filled';
+  status: ResumeModuleStatus;
 }
 
 export interface ResumeStatus {
   completeness: number;
-  modules: ResumeModuleStatus[];
+  modules: ResumeModule[];
 }
 
-// Mocked until the CV endpoints exist on the backend.
-export function getResumeStatus(): ResumeStatus {
-  return {
-    completeness: 0,
-    modules: [
-      { key: 'education', status: 'empty' },
-      { key: 'work_history', status: 'empty' },
-    ],
-  };
+export function getResumeStatus(): Promise<ResumeStatus> {
+  return apiFetch<ResumeStatus>('/users/me/resume/status');
 }

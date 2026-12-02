@@ -8,7 +8,7 @@ import { formatSalary, postedLabel } from '../../lib/format';
 import { idFromResourcePath, resourcePath } from '../../lib/slug';
 import { getJob, listJobsOfCompany, listSimilarJobs } from '../../services/jobs';
 import type { Job, JobDetail, JobSummary } from '../../services/types';
-import { getResumeStatus } from '../../services/resume';
+import { useResumeStatus } from '../../hooks/useResumeStatus';
 
 export default function JobDetailPage() {
   const t = useMessages();
@@ -19,6 +19,7 @@ export default function JobDetailPage() {
   const [record, setRecord] = useState<JobDetail | null | undefined>(undefined);
   const [similar, setSimilar] = useState<JobSummary[]>([]);
   const [siblings, setSiblings] = useState<Job[]>([]);
+  const { status: resume } = useResumeStatus();
 
   const id = idFromResourcePath(jobId);
 
@@ -72,7 +73,6 @@ export default function JobDetailPage() {
   }
 
   const { job, company } = record;
-  const resume = getResumeStatus();
   const percent = resume.completeness;
   const closed = job.status === 'closed';
   const blocked = closed || percent < COMPLETENESS_GATE;

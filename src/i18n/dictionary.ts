@@ -235,7 +235,9 @@ export interface Messages {
     subtitle: string;
     education: string;
     workHistory: string;
+    professionalSkills: string;
     notFilled: string;
+    filled: string;
     completeResume: string;
     browseJobs: string;
   };
