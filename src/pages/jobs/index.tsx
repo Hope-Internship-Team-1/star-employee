@@ -17,7 +17,7 @@ import { formatSalary, postedLabel } from '../../lib/format';
 import { resourcePath } from '../../lib/slug';
 import { listJobs, listRandomJobs, listRecommendedJobs } from '../../services/jobs';
 import type { JobSort, Page } from '../../services/jobs';
-import { getResumeStatus } from '../../services/resume';
+import { useResumeStatus } from '../../hooks/useResumeStatus';
 import type { ResumeStatus } from '../../services/resume';
 
 const EMPTY_PAGE: Page<JobSummary> = { items: [], total: 0, page: 1, pageSize: 0, totalPages: 0 };
@@ -50,7 +50,7 @@ export default function JobsPage() {
   const { filters, update, reset } = useJobsFilters();
   const session = useSession();
 
-  const resume = getResumeStatus();
+  const { status: resume } = useResumeStatus();
   const percent = resume.completeness;
   const profileComplete = percent >= COMPLETENESS_GATE;
 

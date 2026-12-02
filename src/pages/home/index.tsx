@@ -10,7 +10,7 @@ import { ListSkeleton } from '../../components/StateBlock';
 import { useLocalePath, useMessages } from '../../i18n';
 import { listCompanies, listRandomJobs, listRecommendedJobs } from '../../services/jobs';
 import { useSession } from '../../hooks/useSession';
-import { getResumeStatus } from '../../services/resume';
+import { useResumeStatus } from '../../hooks/useResumeStatus';
 import type { Company, JobSummary } from '../../services/types';
 
 const POPULAR = ['Frontend', 'Go', 'QA Automation', 'Data Analyst', 'Flutter'];
@@ -23,7 +23,7 @@ export default function HomePage() {
   const [featured, setFeatured] = useState<Company[] | null>(null);
 
   const session = useSession();
-  const resume = getResumeStatus();
+  const { status: resume } = useResumeStatus();
   const percent = resume.completeness;
 
   useEffect(() => {
