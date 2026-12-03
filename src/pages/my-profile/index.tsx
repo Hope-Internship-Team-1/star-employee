@@ -7,20 +7,13 @@ import { ErrorPanel } from '../../components/StateBlock';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import { useSession } from '../../hooks/useSession';
 import { format, useLocalePath, useMessages } from '../../i18n';
+import { initialsOf } from '../../lib/initials';
 import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
 import type { ResumeModuleKey } from '../../services/resume';
 import ModuleEditorModal from './ModuleEditorModal';
 import VersionHistoryDrawer from './VersionHistoryDrawer';
 
 const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
-
-function initialsOf(name?: string, email?: string): string {
-  const source = (name || email || '').trim();
-  if (!source) return 'ES';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return source.slice(0, 2).toUpperCase();
-}
 
 export default function MyProfilePage() {
   const t = useMessages();
@@ -167,9 +160,17 @@ export default function MyProfilePage() {
 
         <div className="flex min-w-0 flex-col gap-section-sm">
           <div className="flex flex-col gap-card-pad">
-            <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-lg">
-              {t.profile.pageTitle}
-            </h1>
+            <div className="flex flex-wrap items-center justify-between gap-grid-3">
+              <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-lg">
+                {t.profile.pageTitle}
+              </h1>
+              <Link
+                to={path('/my-profile/settings')}
+                className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+              >
+                {t.settings.title}
+              </Link>
+            </div>
 
             <div className="flex flex-col justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-col gap-grid-1">

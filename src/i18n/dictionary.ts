@@ -212,6 +212,122 @@ export interface ProfileMessages {
   fields: Record<string, string>;
 }
 
+export interface SettingsMessages {
+  title: string;
+  backProfile: string;
+  heroLabel: string;
+  networkError: string;
+  retry: string;
+  saveSuccess: string;
+  dismiss: string;
+  sections: {
+    account: string;
+    security: string;
+    notifications: string;
+    privacy: string;
+    preferences: string;
+    danger: string;
+  };
+  account: {
+    emailLabel: string;
+    verified: string;
+    changeEmail: string;
+    otpTitle: string;
+    cancel: string;
+    verify: string;
+    emailPlaceholder: string;
+    codePlaceholder: string;
+    emailUpdated: string;
+    otpInvalid: string;
+    displayNameLabel: string;
+    usernameLabel: string;
+    usernameAvailable: string;
+    usernameTaken: string;
+    usernameInvalid: string;
+  };
+  security: {
+    changePassword: string;
+    currentPlaceholder: string;
+    newPlaceholder: string;
+    confirmPlaceholder: string;
+    strengthIdle: string;
+    strengthWeak: string;
+    strengthFair: string;
+    strengthStrong: string;
+    mismatch: string;
+    twoFactor: string;
+    twoFactorHint: string;
+    sessions: string;
+    logoutAll: string;
+    thisDevice: string;
+    logout: string;
+    noSessions: string;
+    sessionEmpty: string;
+  };
+  notifications: {
+    channels: { email: string; push: string; off: string };
+    applications: { title: string; desc: string };
+    interviews: { title: string; desc: string };
+    system: { title: string; desc: string };
+    courses: { title: string; desc: string };
+    weekly: { title: string; desc: string };
+  };
+  privacy: {
+    visibilityLabel: string;
+    visibility: { public: string; unlisted: string; 'apply-only': string };
+    visibilityExplain: { public: string; unlisted: string; 'apply-only': string };
+    publicFieldsLabel: string;
+    publicFields: { photo: string; phone: string; birthDate: string; salary: string };
+    hideFromEmployer: string;
+    hideFromEmployerHint: string;
+  };
+  preferences: {
+    language: string;
+    dateFormat: string;
+    timezone: string;
+  };
+  danger: {
+    description: string;
+    deleteAccount: string;
+    warning: string;
+    confirmPlaceholder: string;
+    confirm: string;
+  };
+  rail: {
+    title: string;
+    description: string;
+    photo: string;
+    settings: string;
+    contact: string;
+    links: string;
+    salary: string;
+    jobIntention: string;
+    resumeOne: string;
+    resumeTen: string;
+  };
+  unsavedOne: string;
+  unsavedMany: string;
+  discard: string;
+  save: string;
+  saving: string;
+  photo: {
+    title: string;
+    dropTitle: string;
+    dropHint: string;
+    browse: string;
+    zoom: string;
+    uploading: string;
+    success: string;
+    tooLarge: string;
+    invalidType: string;
+    remove: string;
+    cancel: string;
+    save: string;
+    apply: string;
+    close: string;
+  };
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -300,6 +416,7 @@ export interface Messages {
     backToLogin: string;
   };
   profile: ProfileMessages;
+  settings: SettingsMessages;
   welcome: {
     title: string;
     greeting: string;
