@@ -11,6 +11,7 @@ import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
 import type { ResumeModuleKey } from '../../services/resume';
 import ModuleEditorModal from './ModuleEditorModal';
 import VersionHistoryDrawer from './VersionHistoryDrawer';
+import { clearModule, isClearable } from '../../services/resume';
 
 const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
 
@@ -31,6 +32,7 @@ export default function MyProfilePage() {
 
   const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
+
 
   const filledMap = new Map(
     status.modules.map((module) => [module.key, module.status === 'filled']),
@@ -81,8 +83,8 @@ export default function MyProfilePage() {
         <div className="mb-card-pad">
           <ErrorPanel onRetry={reload} />
         </div>
+        
       )}
-
       <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[280px_1fr]">
         <aside className="flex flex-col gap-card-pad lg:sticky lg:top-8">
           <div className="flex flex-col gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg">
@@ -194,6 +196,16 @@ export default function MyProfilePage() {
               >
                 {hasIntention ? t.profile.edit : t.profile.add}
               </button>
+              
+              <button
+                type="button"
+                onClick={() => setActiveModule('personal_information')}
+                className="min-h-11 shrink-0 self-start rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-center"
+              >
+                {hasIntention ? t.profile.updateResume : t.profile.uploadResume}
+              </button>
+             
+              
             </div>
           </div>
 
