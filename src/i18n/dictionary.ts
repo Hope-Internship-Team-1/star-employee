@@ -10,6 +10,7 @@ export interface NavMessages {
   classes: string;
   messages: string;
   profile: string;
+  settings: string;
   login: string;
   logout: string;
 }

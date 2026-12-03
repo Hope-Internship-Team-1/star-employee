@@ -15,6 +15,7 @@ export const en: Messages = {
     classes: 'Career Classes',
     messages: 'Messages',
     profile: 'My Profile',
+    settings: 'Settings',
     login: 'Log in',
     logout: 'Log out',
   },

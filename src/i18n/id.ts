@@ -15,6 +15,7 @@ export const id: Messages = {
     classes: 'Kelas Karier',
     messages: 'Pesan',
     profile: 'Profil Saya',
+    settings: 'Pengaturan',
     login: 'Masuk',
     logout: 'Keluar',
   },
