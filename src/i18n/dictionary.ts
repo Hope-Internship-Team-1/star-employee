@@ -145,11 +145,43 @@ export interface EnumsMessages {
 
 export interface ProfileMessages {
   title: string;
+  pageTitle: string;
   lead: string;
   completeness: string;
+  modulesCount: string;
+  resumeIndexTitle: string;
+  gateTarget: string;
+  gateMeta: string;
+  gateRemaining: string;
+  gateMet: string;
+  railHelper: string;
+  browseJobs: string;
+  jobIntention: string;
+  intentionEmpty: string;
+  gateBannerZeroTitle: string;
+  gateBannerZeroBody: string;
+  gateBannerTitle: string;
+  gateBannerBody: string;
+  gateBannerReadyTitle: string;
+  gateBannerReadyBody: string;
+  completeResume: string;
+  comingSoon: string;
+  tools: {
+    heading: string;
+    smartMatching: string;
+    smartMatchingDesc: string;
+    growthRecord: string;
+    growthRecordDesc: string;
+    messages: string;
+    messagesDesc: string;
+  };
   add: string;
   edit: string;
   delete: string;
+  view: string;
+  auto: string;
+  active: string;
+  close: string;
   save: string;
   saving: string;
   cancel: string;
@@ -165,6 +197,13 @@ export interface ProfileMessages {
   version: string;
   change: string;
   updatedAt: string;
+  entryLabel: string;
+  addEntry: string;
+  livePreview: string;
+  cvSheet: string;
+  previewEmpty: string;
+  savedStatus: string;
+  unsavedStatus: string;
   modules: Record<ResumeModuleKey, string>;
   fields: Record<string, string>;
 }
