@@ -101,24 +101,6 @@ function EditorFormBar({
   );
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function PersonalEditorPane({
   user,
   completeness,
@@ -232,36 +214,6 @@ function PersonalEditorPane({
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function SingletonEditorPane<T extends object>({
   user,
@@ -687,7 +639,6 @@ export default function ModuleEditorModal({
   const [deleteError, setDeleteError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-
   if (!moduleKey || moduleKey === 'version_history') return null;
 
   const currentKey = moduleKey;
@@ -699,7 +650,7 @@ export default function ModuleEditorModal({
     setDeleteError(false);
     try {
       await clearModule(currentKey);
-      onChanged();                 // page refreshes status and completeness
+      onChanged(); // page refreshes status and completeness
       setRefreshKey((k) => k + 1); // remounts the pane so it refetches its list
     } catch (err) {
       console.error('Delete failed:', err);

@@ -255,7 +255,7 @@ export const id: Messages = {
     lead: 'Lengkapi tiap modul untuk menaikkan kelengkapan CV. Capai batas untuk membuka lamaran dan rekomendasi yang dipersonalisasi.',
     completeness: 'Kelengkapan resume',
     modulesCount: '{filled} dari {total} terisi',
-    resumeIndexTitle: 'Resume 11 modul', 
+    resumeIndexTitle: 'Resume 11 modul',
     gateTarget: 'Target resume',
     gateMeta: 'Batas 70% · 11 modul',
     gateRemaining: '{missing} modul kosong · capai 70% untuk melamar',

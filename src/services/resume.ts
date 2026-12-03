@@ -3,7 +3,7 @@ import type {
   CareerPlan,
   Certificate,
   EducationEntry,
-  Honour, 
+  Honour,
   Internship,
   LanguageProficiency,
   ProfessionalSkill,
@@ -105,7 +105,6 @@ export const careerPlan = createSingleton<CareerPlan>('career-plan');
 export function getResumeVersions(): Promise<ResumeVersion[]> {
   return apiFetch<ResumeVersion[]>('/users/me/resume/versions');
 }
-
 
 const LIST_RESOURCES: Partial<
   Record<ResumeModuleKey, Pick<ResumeResource<ResumeEntry>, 'list' | 'remove'>>

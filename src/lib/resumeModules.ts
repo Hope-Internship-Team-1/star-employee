@@ -193,7 +193,7 @@ export const SELF_EVALUATION_FIELDS: FieldDef[] = [
   { name: 'summary', labelKey: 'summary', type: 'textarea' },
   { name: 'strengths', labelKey: 'strengths', type: 'textarea' },
   { name: 'development_area', labelKey: 'developmentArea', type: 'textarea' },
-]; 
+];
 
 export const CAREER_PLAN_FIELDS: FieldDef[] = [
   { name: 'target_role', labelKey: 'targetRole', type: 'text' },

@@ -32,7 +32,6 @@ export default function MyProfilePage() {
   const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
 
-
   const filledMap = new Map(
     status.modules.map((module) => [module.key, module.status === 'filled']),
   );
@@ -82,7 +81,6 @@ export default function MyProfilePage() {
         <div className="mb-card-pad">
           <ErrorPanel onRetry={reload} />
         </div>
-        
       )}
       <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[280px_1fr]">
         <aside className="flex flex-col gap-card-pad lg:sticky lg:top-8">
@@ -195,7 +193,7 @@ export default function MyProfilePage() {
               >
                 {hasIntention ? t.profile.edit : t.profile.add}
               </button>
-              
+
               <button
                 type="button"
                 onClick={() => setActiveModule('personal_information')}
@@ -203,8 +201,6 @@ export default function MyProfilePage() {
               >
                 {hasIntention ? t.profile.updateResume : t.profile.uploadResume}
               </button>
-             
-              
             </div>
           </div>
 
