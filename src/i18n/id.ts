@@ -381,7 +381,8 @@ export const id: Messages = {
     title: 'Pengaturan akun',
     backProfile: 'Profil Saya',
     heroLabel: 'Pengaturan akun',
-    networkError: 'Tidak dapat menyimpan pengaturan akun sekarang. Periksa koneksimu dan coba lagi.',
+    networkError:
+      'Tidak dapat menyimpan pengaturan akun sekarang. Periksa koneksimu dan coba lagi.',
     retry: 'Coba lagi',
     saveSuccess: 'Pengaturan akun tersimpan.',
     dismiss: 'Tutup',
@@ -453,7 +454,11 @@ export const id: Messages = {
     },
     privacy: {
       visibilityLabel: 'Visibilitas profil',
-      visibility: { public: 'Publik', unlisted: 'Tidak terdaftar', 'apply-only': 'Hanya saat melamar' },
+      visibility: {
+        public: 'Publik',
+        unlisted: 'Tidak terdaftar',
+        'apply-only': 'Hanya saat melamar',
+      },
       visibilityExplain: {
         public: 'Siapa pun dengan tautan profil atau hasil pencarian dapat melihat resume-mu.',
         unlisted: 'Hanya orang dengan tautan profil langsung yang dapat melihat resume-mu.',
