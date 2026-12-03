@@ -258,7 +258,6 @@ export interface SettingsMessages {
     twoFactor: string;
     twoFactorHint: string;
     sessions: string;
-    logoutAll: string;
     thisDevice: string;
     logout: string;
     noSessions: string;
@@ -292,6 +291,7 @@ export interface SettingsMessages {
     warning: string;
     confirmPlaceholder: string;
     confirm: string;
+    unavailable: string;
   };
   rail: {
     title: string;

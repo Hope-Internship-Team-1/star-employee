@@ -423,7 +423,6 @@ export const id: Messages = {
       twoFactor: 'Autentikasi dua faktor',
       twoFactorHint: 'Wajibkan kode autentikator saat masuk dari perangkat baru.',
       sessions: 'Sesi aktif',
-      logoutAll: 'Keluar dari semua sesi lain',
       thisDevice: 'Perangkat ini',
       logout: 'Keluar',
       noSessions: 'Tidak ada sesi aktif lainnya.',
@@ -483,6 +482,7 @@ export const id: Messages = {
       warning: 'Tindakan ini menghapus resume, lamaran, dan pesanmu secara permanen.',
       confirmPlaceholder: 'Ketik nama lengkapmu untuk konfirmasi',
       confirm: 'Konfirmasi hapus',
+      unavailable: 'Penghapusan akun belum tersedia. Hubungi dukungan untuk menutup akunmu.',
     },
     rail: {
       title: 'Lokasi detail profilmu',

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckIcon, StarIcon } from '../../components/Icon';
+import { CameraIcon, CheckIcon, StarIcon } from '../../components/Icon';
 import Switch from '../../components/Switch';
 import { useSession } from '../../hooks/useSession';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import { initialsOf } from '../../lib/initials';
-import { logout, setPassword, updateMe } from '../../services/auth';
+import { setPassword, updateMe } from '../../services/auth';
 import { ApiError } from '../../services/client';
 import {
   diffCount,
@@ -32,6 +32,7 @@ import type {
 } from '../../services/settings';
 import { refreshSession } from '../../services/session';
 import type { User } from '../../services/types';
+import PhotoUploadModal from './PhotoUploadModal';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -84,6 +85,7 @@ function SettingsScreen({ session }: { session: User }) {
   const [savedName, setSavedName] = useState(fullName);
   const [displayName, setDisplayName] = useState(fullName);
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   const [otpOpen, setOtpOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState('');
@@ -98,6 +100,7 @@ function SettingsScreen({ session }: { session: User }) {
 
   const [dangerOpen, setDangerOpen] = useState(false);
   const [dangerName, setDangerName] = useState('');
+  const [deleteNotice, setDeleteNotice] = useState(false);
 
   const dirtyCount = useMemo(
     () => diffCount(saved, settings) + (displayName !== savedName ? 1 : 0),
@@ -175,12 +178,27 @@ function SettingsScreen({ session }: { session: User }) {
     }
   }
 
-  async function handleDeleteAccount() {
+  async function handlePhotoSaved(url: string) {
     try {
-      await logout();
+      await updateMe({ image: url });
+      await refreshSession();
     } catch {
       setSaveState('error');
     }
+  }
+
+  async function handlePhotoRemove() {
+    try {
+      await updateMe({ image: '' });
+      await refreshSession();
+      setPhotoOpen(false);
+    } catch {
+      setSaveState('error');
+    }
+  }
+
+  function handleDeleteAccount() {
+    setDeleteNotice(true);
   }
 
   const name = session.name || session.email || '';
@@ -219,6 +237,14 @@ function SettingsScreen({ session }: { session: User }) {
                   </span>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => setPhotoOpen(true)}
+                aria-label={t.settings.photo.title}
+                className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-deep-ink text-on-deep-ink transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+              >
+                <CameraIcon size={16} />
+              </button>
             </div>
 
             <div className="flex min-w-0 flex-col gap-grid-1">
@@ -496,15 +522,6 @@ function SettingsScreen({ session }: { session: User }) {
                     {t.settings.security.sessionEmpty}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void logout();
-                  }}
-                  className="self-start font-mono text-meta-sm text-primary-hover underline underline-offset-4"
-                >
-                  {t.settings.security.logoutAll}
-                </button>
               </div>
             </SectionCard>
 
@@ -544,6 +561,11 @@ function SettingsScreen({ session }: { session: User }) {
                       {t.settings.danger.confirm}
                     </button>
                   </div>
+                  {deleteNotice && (
+                    <p role="status" className="font-mono text-meta-sm text-primary-hover">
+                      {t.settings.danger.unavailable}
+                    </p>
+                  )}
                 </div>
               )}
             </SectionCard>
@@ -819,6 +841,17 @@ function SettingsScreen({ session }: { session: User }) {
             {saveState === 'saving' ? t.settings.saving : t.settings.save}
           </button>
         </div>
+      )}
+
+      {photoOpen && (
+        <PhotoUploadModal
+          name={session.name}
+          email={session.email}
+          currentImage={session.image}
+          onClose={() => setPhotoOpen(false)}
+          onSaved={handlePhotoSaved}
+          onRemove={handlePhotoRemove}
+        />
       )}
     </div>
   );

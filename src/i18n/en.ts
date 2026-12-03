@@ -423,7 +423,6 @@ export const en: Messages = {
       twoFactor: 'Two-factor authentication',
       twoFactorHint: 'Require an authenticator code when signing in from a new device.',
       sessions: 'Active sessions',
-      logoutAll: 'Log out all other sessions',
       thisDevice: 'This device',
       logout: 'Log out',
       noSessions: 'No other active sessions.',
@@ -483,6 +482,7 @@ export const en: Messages = {
       warning: 'This permanently removes your resume, applications, and messages.',
       confirmPlaceholder: 'Type your full name to confirm',
       confirm: 'Confirm deletion',
+      unavailable: 'Account deletion is not available yet. Contact support to close your account.',
     },
     rail: {
       title: 'Where your details live',
