@@ -3,8 +3,8 @@ import type { ChangeEvent } from 'react';
 import { useMessages } from '../../i18n';
 import { uploadAttachment } from '../../services/uploads';
 
-const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const MAX_SIZE = 5 * 1024 * 1024;
+//const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+//const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function UploadField({
   value,
@@ -22,17 +22,21 @@ export default function UploadField({
     event.target.value = '';
     if (!file) return;
 
+    /** 
     if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_SIZE) {
       setError(true);
       return;
     }
+      */
 
     setUploading(true);
     setError(false);
     try {
+      console.log('Upload processed');
       const result = await uploadAttachment(file);
       onChange?.(result.url ?? result.key);
     } catch {
+      console.log('Upload failed');
       setError(true);
     } finally {
       setUploading(false);
@@ -52,6 +56,7 @@ export default function UploadField({
             className="sr-only"
           />
         </label>
+
         {value && (
           <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
             {t.profile.uploadedFile}

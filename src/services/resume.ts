@@ -56,6 +56,12 @@ export interface ResumeResource<T extends ResumeEntry> {
   remove(id: string): Promise<void>;
 }
 
+/** 
+export function insertResumeEntry<T extends ResumeEntry>() {
+  return apiFetch<T>(`/users/me/${Resume}`, { method: 'POST', body: JSON.stringify(body) });
+}
+*/
+
 export function createResumeResource<T extends ResumeEntry>(path: string): ResumeResource<T> {
   const base = `/users/me/${path}`;
 
@@ -98,4 +104,29 @@ export const careerPlan = createSingleton<CareerPlan>('career-plan');
 
 export function getResumeVersions(): Promise<ResumeVersion[]> {
   return apiFetch<ResumeVersion[]>('/users/me/resume/versions');
+}
+
+const LIST_RESOURCES: Partial<
+  Record<ResumeModuleKey, Pick<ResumeResource<ResumeEntry>, 'list' | 'remove'>>
+> = {
+  education: educations,
+  work_history: workHistories,
+  project_experience: projectExperiences,
+  professional_skills: professionalSkills,
+  honours,
+  language_proficiency: languages,
+  certificates,
+  internship_experience: internships,
+};
+
+export function isClearable(key: ResumeModuleKey): boolean {
+  return key in LIST_RESOURCES;
+}
+
+export async function clearModule(key: ResumeModuleKey): Promise<void> {
+  const resource = LIST_RESOURCES[key];
+  if (!resource) throw new Error(`Module "${key}" cannot be cleared`);
+
+  const entries = await resource.list();
+  await Promise.all(entries.map((entry) => resource.remove(entry.id)));
 }

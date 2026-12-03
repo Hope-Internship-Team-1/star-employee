@@ -17,7 +17,7 @@ import { buildPayload } from '../../lib/resumePayload';
 import type { FieldDef } from '../../lib/resumePayload';
 import { updateMe } from '../../services/auth';
 import { ApiError } from '../../services/client';
-import { careerPlan, selfEvaluation } from '../../services/resume';
+import { careerPlan, clearModule, isClearable, selfEvaluation } from '../../services/resume';
 import type { ResumeModuleKey } from '../../services/resume';
 import { refreshSession } from '../../services/session';
 import type { UpdateUserInput, User } from '../../services/types';
@@ -193,6 +193,7 @@ function PersonalEditorPane({
             <ResumeFields fields={PERSONAL_FIELDS} />
           </div>
           {error && <FormError message={error} />}
+
           <EditorFormBar dirty={dirty} saving={saving} onCancel={onClose} />
         </Form>
       </div>
@@ -633,10 +634,33 @@ export default function ModuleEditorModal({
   const t = useMessages();
   const listByKey = new Map(LIST_MODULES.map((config) => [config.key, config]));
 
+  // Hooks must stay above the early return below.
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
   if (!moduleKey || moduleKey === 'version_history') return null;
 
   const currentKey = moduleKey;
   const moduleTitle = t.profile.modules[currentKey];
+
+  async function handleDeleteModule() {
+    if (!window.confirm(t.profile.removeConfirm)) return;
+    setDeleting(true);
+    setDeleteError(false);
+    try {
+      await clearModule(currentKey);
+      onChanged(); // page refreshes status and completeness
+      setRefreshKey((k) => k + 1); // remounts the pane so it refetches its list
+    } catch (err) {
+      console.error('Delete failed:', err);
+      setDeleteError(true);
+      onChanged();
+      setRefreshKey((k) => k + 1); // some deletes may have succeeded, so resync
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   function renderBody() {
     if (currentKey === 'personal_information') {
@@ -690,6 +714,7 @@ export default function ModuleEditorModal({
     const config = listByKey.get(currentKey);
     return config ? (
       <ListModuleEditorPane
+        key={refreshKey}
         user={user}
         completeness={completeness}
         moduleNumber={moduleNumber}
@@ -741,6 +766,23 @@ export default function ModuleEditorModal({
           </div>
 
           <div className="flex items-center gap-grid-3">
+            {deleteError && (
+              <span role="alert" className="font-meta text-meta-sm text-primary">
+                {t.state.error}
+              </span>
+            )}
+
+            {filled && isClearable(currentKey) && (
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteModule}
+                className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-2 font-mono text-mono-meta text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {t.profile.deleteAll}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onOpenVersions}
@@ -764,3 +806,9 @@ export default function ModuleEditorModal({
     </Modal>
   );
 }
+
+/** 
+function uploadCV(){
+  return 
+}
+*/

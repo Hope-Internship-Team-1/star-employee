@@ -178,6 +178,7 @@ export interface ProfileMessages {
   add: string;
   edit: string;
   delete: string;
+  deleteAll: string;
   view: string;
   auto: string;
   active: string;
@@ -189,6 +190,8 @@ export interface ProfileMessages {
   filled: string;
   notFilled: string;
   removeConfirm: string;
+  updateResume: string;
+  uploadResume: string;
   uploadHint: string;
   uploadCta: string;
   uploadedFile: string;

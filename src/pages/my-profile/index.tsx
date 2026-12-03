@@ -82,7 +82,6 @@ export default function MyProfilePage() {
           <ErrorPanel onRetry={reload} />
         </div>
       )}
-
       <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[280px_1fr]">
         <aside className="flex flex-col gap-card-pad lg:sticky lg:top-8">
           <div className="flex flex-col gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg">
@@ -193,6 +192,14 @@ export default function MyProfilePage() {
                 className="min-h-11 shrink-0 self-start rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-center"
               >
                 {hasIntention ? t.profile.edit : t.profile.add}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModule('personal_information')}
+                className="min-h-11 shrink-0 self-start rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-center"
+              >
+                {hasIntention ? t.profile.updateResume : t.profile.uploadResume}
               </button>
             </div>
           </div>
