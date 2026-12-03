@@ -47,24 +47,36 @@ function controlFor(field: FieldDef, tagsPlaceholder: string): ReactElement {
   }
 }
 
+function isFullWidth(field: FieldDef): boolean {
+  return (
+    field.type === 'textarea' ||
+    field.type === 'upload' ||
+    field.type === 'tags' ||
+    field.type === 'url'
+  );
+}
+
 export default function ResumeFields({ fields }: { fields: FieldDef[] }) {
   const t = useMessages();
 
   return (
-    <>
+    <div className="grid grid-cols-1 gap-x-grid-4 gap-y-grid-4 sm:grid-cols-2">
       {fields.map((field) => (
-        <Form.Item
-          key={field.name}
-          name={field.name}
-          label={t.profile.fields[field.labelKey] ?? field.labelKey}
-          rules={[
-            ...(field.required ? [{ required: true, message: t.errors.generic }] : []),
-            ...(field.type === 'url' ? [{ type: 'url' as const, message: t.errors.generic }] : []),
-          ]}
-        >
-          {controlFor(field, t.profile.tagsPlaceholder)}
-        </Form.Item>
+        <div key={field.name} className={isFullWidth(field) ? 'sm:col-span-2' : undefined}>
+          <Form.Item
+            name={field.name}
+            label={t.profile.fields[field.labelKey] ?? field.labelKey}
+            rules={[
+              ...(field.required ? [{ required: true, message: t.errors.generic }] : []),
+              ...(field.type === 'url'
+                ? [{ type: 'url' as const, message: t.errors.generic }]
+                : []),
+            ]}
+          >
+            {controlFor(field, t.profile.tagsPlaceholder)}
+          </Form.Item>
+        </div>
       ))}
-    </>
+    </div>
   );
 }
