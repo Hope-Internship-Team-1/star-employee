@@ -11,7 +11,6 @@ import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
 import type { ResumeModuleKey } from '../../services/resume';
 import ModuleEditorModal from './ModuleEditorModal';
 import VersionHistoryDrawer from './VersionHistoryDrawer';
-import { clearModule, isClearable } from '../../services/resume';
 
 const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
 

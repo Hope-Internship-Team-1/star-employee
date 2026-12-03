@@ -3,8 +3,8 @@ import type { ChangeEvent } from 'react';
 import { useMessages } from '../../i18n';
 import { uploadAttachment } from '../../services/uploads';
 
-const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const MAX_SIZE = 5 * 1024 * 1024;
+//const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+//const MAX_SIZE = 5 * 1024 * 1024;
 
 export default function UploadField({
   value,
