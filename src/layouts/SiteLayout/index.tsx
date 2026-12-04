@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import Footer from '../../components/Footer';
 import Header from '../../components/Header';
 import ResumeWelcomeModal from '../../components/ResumeWelcomeModal';
+import { PageSkeleton } from '../../components/StateBlock';
 import { useSession } from '../../hooks/useSession';
 import { useLocalePath } from '../../i18n';
 
@@ -17,7 +19,9 @@ export default function SiteLayout() {
     <div className="flex min-h-dvh flex-col bg-surface text-ink">
       <Header />
       <main className="flex-1 page-enter">
-        <Outlet />
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <ResumeWelcomeModal

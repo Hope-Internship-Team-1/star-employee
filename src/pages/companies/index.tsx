@@ -4,7 +4,7 @@ import CompanyCard from '../../components/CompanyCard';
 import { format, useMessages } from '../../i18n';
 import { INDUSTRIES, PAGE_SIZE } from '../../services/types';
 import type { Company, Industry } from '../../services/types';
-import { listCompanies } from '../../services/jobs';
+import { listCompanies, peekCompanies } from '../../services/jobs';
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -18,21 +18,26 @@ export default function CompaniesPage() {
   const t = useMessages();
   const [industry, setIndustry] = useState<Industry | ''>('');
   const [page, setPage] = useState(1);
-  const [rows, setRows] = useState<Company[] | null>(null);
+  const cachedRows = peekCompanies({ industry });
+  const [fetched, setFetched] = useState<{ industry: Industry | ''; rows: Company[] } | null>(null);
+
+  const rows = cachedRows ?? fetched?.rows ?? null;
+  const fetching = !cachedRows && fetched?.industry !== industry;
 
   useEffect(() => {
+    if (cachedRows) return;
     let active = true;
 
     listCompanies({ industry })
       .catch(() => [])
       .then((companies) => {
-        if (active) setRows(companies);
+        if (active) setFetched({ industry, rows: companies });
       });
 
     return () => {
       active = false;
     };
-  }, [industry]);
+  }, [industry, cachedRows]);
 
   const total = rows?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -109,16 +114,22 @@ export default function CompaniesPage() {
         <>
           <ul
             aria-label={t.companies.title}
-            aria-busy={rows === null}
-            className="divide-y divide-outline border-y border-outline"
+            aria-busy={rows === null || fetching}
+            className={[
+              'divide-y divide-outline border-y border-outline transition-opacity duration-150',
+              fetching && rows !== null ? 'opacity-60' : '',
+            ].join(' ')}
           >
             {rows === null
               ? SKELETON_ROWS.map((row) => (
-                  <li key={row} className="flex items-center gap-grid-4 px-grid-4 py-card-pad">
+                  <li
+                    key={row}
+                    className="flex animate-pulse items-center gap-grid-4 px-grid-4 py-card-pad"
+                  >
                     <span className="h-10 w-10 shrink-0 rounded-control bg-paper-shadow" />
-                    <span className="flex min-w-0 flex-col gap-grid-1">
-                      <span className="h-6 w-48 rounded-control bg-paper-shadow" />
-                      <span className="h-5 w-64 rounded-control bg-surface-subtle" />
+                    <span className="flex min-w-0 flex-1 flex-col gap-grid-1">
+                      <span className="h-6 w-48 max-w-full rounded-control bg-paper-shadow" />
+                      <span className="h-5 w-64 max-w-full rounded-control bg-surface-subtle" />
                     </span>
                   </li>
                 ))

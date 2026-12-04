@@ -5,7 +5,7 @@ import { ChevronLeftIcon, StarIcon } from '../../components/Icon';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary } from '../../lib/format';
 import { idFromResourcePath, resourcePath } from '../../lib/slug';
-import { getCompany, listJobsOfCompany } from '../../services/jobs';
+import { getCompany, listJobsOfCompany, peekCompany, peekJobsOfCompany } from '../../services/jobs';
 import type { Company, Job } from '../../services/types';
 
 const FEATURED_ROLES = 3;
@@ -16,47 +16,73 @@ export default function CompanyPage() {
   const path = useLocalePath();
   const { companyId } = useParams();
 
-  const [company, setCompany] = useState<Company | null | undefined>(undefined);
-  const [jobs, setJobs] = useState<Job[]>([]);
-
   const id = idFromResourcePath(companyId);
+  const cachedCompany = id ? peekCompany(id) : undefined;
+  const cachedJobs = id ? peekJobsOfCompany(id) : undefined;
+
+  const [loaded, setLoaded] = useState<{
+    id: string;
+    company: Company | null;
+    jobs: Job[];
+  } | null>(null);
+
+  const current = loaded?.id === id ? loaded : null;
+  const company = !id ? null : (cachedCompany ?? (current ? current.company : undefined));
+  const jobs = cachedJobs ?? current?.jobs ?? [];
 
   useEffect(() => {
+    if (!id) return;
+    if (cachedCompany && cachedJobs) return;
     let active = true;
 
     (async () => {
-      const found = id ? await getCompany(id).catch(() => undefined) : undefined;
+      const found = cachedCompany ?? (await getCompany(id).catch(() => undefined));
       if (!active) return;
-      setCompany(found ?? null);
 
-      if (found) {
-        const open = await listJobsOfCompany(found.id).catch(() => []);
-        if (active) setJobs(open);
+      if (!found) {
+        setLoaded({ id, company: null, jobs: [] });
+        return;
+      }
+
+      setLoaded({ id, company: found, jobs: peekJobsOfCompany(found.id) ?? [] });
+
+      const open = await listJobsOfCompany(found.id).catch(() => []);
+      if (active) {
+        setLoaded({ id, company: found, jobs: open });
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, cachedCompany, cachedJobs]);
 
   if (company === undefined) {
     return (
       <Container className="py-section-md">
-        <div className="flex flex-col gap-section-md" aria-busy="true">
+        <div className="flex animate-pulse flex-col gap-section-md" aria-busy="true">
           <span role="status" className="sr-only">
             {t.state.loading}
           </span>
-          <div className="flex items-center gap-card-pad rounded-panel border border-outline bg-surface-raised p-card-pad-lg">
+          <div className="h-5 w-28 rounded-control bg-surface-subtle" />
+          <div className="flex items-center gap-card-pad rounded-panel border border-outline bg-dark-tan p-card-pad-lg">
             <div className="h-16 w-16 shrink-0 rounded-control bg-paper-shadow" />
-            <div className="flex flex-col gap-grid-2">
-              <div className="h-8 w-56 rounded-control bg-paper-shadow" />
-              <div className="h-5 w-72 rounded-control bg-surface-subtle" />
+            <div className="flex flex-1 flex-col gap-grid-2">
+              <div className="h-8 w-56 max-w-full rounded-control bg-paper-shadow" />
+              <div className="h-5 w-72 max-w-full rounded-control bg-surface-subtle" />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-section-md lg:grid-cols-12">
-            <div className="h-40 rounded-card bg-surface-subtle lg:col-span-7" />
-            <div className="h-40 rounded-card bg-surface-subtle lg:col-span-5" />
+            <div className="flex flex-col gap-grid-3 lg:col-span-7">
+              <div className="h-6 w-32 rounded-control bg-paper-shadow" />
+              <div className="h-4 w-full rounded-control bg-surface-subtle" />
+              <div className="h-4 w-5/6 rounded-control bg-surface-subtle" />
+              <div className="h-4 w-3/4 rounded-control bg-surface-subtle" />
+            </div>
+            <div className="flex flex-col gap-grid-3 lg:col-span-5">
+              <div className="h-24 rounded-card border border-outline bg-surface-raised" />
+              <div className="h-32 rounded-card border border-outline bg-surface-subtle" />
+            </div>
           </div>
         </div>
       </Container>

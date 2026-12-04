@@ -68,7 +68,7 @@ export default function VersionHistoryDrawer({
         {error ? (
           <ErrorPanel onRetry={retry} />
         ) : versions === null ? (
-          <div aria-busy="true" className="flex flex-col gap-grid-3">
+          <div aria-busy="true" className="flex animate-pulse flex-col gap-grid-3">
             {[0, 1, 2].map((row) => (
               <div
                 key={row}
