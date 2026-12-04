@@ -187,21 +187,24 @@ export default function MyProfilePage() {
                   {hasIntention ? intentionParts.join(' · ') : t.profile.intentionEmpty}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveModule('personal_information')}
-                className="min-h-11 shrink-0 self-start rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-center"
-              >
-                {hasIntention ? t.profile.edit : t.profile.add}
-              </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveModule('personal_information')}
-                className="min-h-11 shrink-0 self-start rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-center"
-              >
-                {hasIntention ? t.profile.updateResume : t.profile.uploadResume}
-              </button>
+              <div className="flex shrink-0 flex-row flex-wrap items-center gap-grid-3 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setActiveModule('personal_information')}
+                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  {hasIntention ? t.profile.edit : t.profile.add}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveModule('upload_resume')}
+                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  {t.profile.uploadResume}
+                </button>
+              </div>
             </div>
           </div>
 

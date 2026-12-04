@@ -26,6 +26,7 @@ export const RESUME_MODULE_KEYS = [
   'internship_experience',
   'career_plan',
   'version_history',
+  'upload_resume',
 ] as const;
 
 export type ResumeModuleKey = (typeof RESUME_MODULE_KEYS)[number];
@@ -129,4 +130,35 @@ export async function clearModule(key: ResumeModuleKey): Promise<void> {
 
   const entries = await resource.list();
   await Promise.all(entries.map((entry) => resource.remove(entry.id)));
+}
+
+export type ImportMode = 'merge' | 'replace';
+
+export interface ImportResumeResult {
+  resume_url: string;
+  key: string;
+  completeness: number;
+  modules: ResumeModule[];
+  imported: {
+    personal_information: boolean;
+    educations: number;
+    work_histories: number;
+    professional_skills: number;
+    project_experiences: number;
+    honours: number;
+    languages: number;
+    certificates: number;
+    internships: number;
+    self_evaluation: boolean;
+    career_plan: boolean;
+  };
+}
+
+export function importResume(file: File, mode: ImportMode): Promise<ImportResumeResult> {
+  const body = new FormData();
+  body.append('file', file);
+  return apiFetch<ImportResumeResult>(`/users/me/resume/import?mode=${mode}`, {
+    method: 'POST',
+    body,
+  });
 }
