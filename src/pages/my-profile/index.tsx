@@ -134,11 +134,15 @@ export default function MyProfilePage() {
                 </span>
               </div>
 
-              <p className="font-label text-label-md text-primary">
-                {meetsGate
-                  ? t.profile.gateMet
-                  : format(t.profile.gateRemaining, { missing: missingEditableModules.length })}
-              </p>
+              {loading ? (
+                <div className="h-5 w-40 animate-pulse rounded-control bg-surface-subtle" />
+              ) : (
+                <p className="font-label text-label-md text-primary">
+                  {meetsGate
+                    ? t.profile.gateMet
+                    : format(t.profile.gateRemaining, { missing: missingEditableModules.length })}
+                </p>
+              )}
               <p className="font-meta text-meta-sm text-text-secondary">{t.profile.railHelper}</p>
             </div>
           </div>
@@ -242,7 +246,9 @@ export default function MyProfilePage() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-grid-2">
-                      {isVersion ? (
+                      {loading && !isVersion ? (
+                        <span className="h-8 w-20 animate-pulse rounded-control bg-surface-subtle" />
+                      ) : isVersion ? (
                         <>
                           <span className="rounded-control bg-surface-subtle px-grid-3 py-grid-1 font-mono text-mono-meta text-text-secondary">
                             {t.profile.auto}
@@ -308,7 +314,18 @@ export default function MyProfilePage() {
             ))}
           </section>
 
-          {percent === 0 ? (
+          {loading ? (
+            <div
+              aria-busy="true"
+              className="flex h-24 animate-pulse items-center justify-between gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg"
+            >
+              <div className="flex flex-1 flex-col gap-grid-2">
+                <div className="h-5 w-52 max-w-full rounded-control bg-paper-shadow" />
+                <div className="h-4 w-80 max-w-full rounded-control bg-surface-subtle" />
+              </div>
+              <div className="h-11 w-36 shrink-0 rounded-control bg-paper-shadow" />
+            </div>
+          ) : percent === 0 ? (
             <section className="flex flex-col justify-between gap-card-pad rounded-card bg-primary p-card-pad-lg text-on-primary sm:flex-row sm:items-center">
               <div className="flex flex-col gap-grid-1">
                 <h2 className="font-title text-title-sm text-on-primary">

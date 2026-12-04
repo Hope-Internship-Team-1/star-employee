@@ -1,3 +1,4 @@
+import { cachedFetch, getCached, invalidateCache } from './cache';
 import { apiFetch } from './client';
 import type {
   CareerPlan,
@@ -43,8 +44,23 @@ export interface ResumeStatus {
   modules: ResumeModule[];
 }
 
-export function getResumeStatus(): Promise<ResumeStatus> {
-  return apiFetch<ResumeStatus>('/users/me/resume/status');
+const RESUME_STATUS_KEY = 'user:resume:status';
+
+function invalidateResumeCaches() {
+  invalidateCache('user:resume:');
+  invalidateCache('user:jobs:recommendations:');
+}
+
+export function peekResumeStatus(): ResumeStatus | undefined {
+  return getCached<ResumeStatus>(RESUME_STATUS_KEY);
+}
+
+export function getResumeStatus(options?: { force?: boolean }): Promise<ResumeStatus> {
+  return cachedFetch(
+    RESUME_STATUS_KEY,
+    () => apiFetch<ResumeStatus>('/users/me/resume/status'),
+    options,
+  );
 }
 
 type ResumeEntry = { id: string; created_at?: string };
@@ -59,16 +75,27 @@ export interface ResumeResource<T extends ResumeEntry> {
 
 export function createResumeResource<T extends ResumeEntry>(path: string): ResumeResource<T> {
   const base = `/users/me/${path}`;
+  const cacheKey = `user:resume:${path}`;
 
   return {
-    list: () => apiFetch<T[]>(base),
-    create: (body) => apiFetch<T>(base, { method: 'POST', body: JSON.stringify(body) }),
-    update: (id, body) =>
-      apiFetch<T>(`${base}/${encodeURIComponent(id)}`, {
+    list: () => cachedFetch(cacheKey, () => apiFetch<T[]>(base)),
+    create: async (body) => {
+      const created = await apiFetch<T>(base, { method: 'POST', body: JSON.stringify(body) });
+      invalidateResumeCaches();
+      return created;
+    },
+    update: async (id, body) => {
+      const updated = await apiFetch<T>(`${base}/${encodeURIComponent(id)}`, {
         method: 'PATCH',
         body: JSON.stringify(body),
-      }),
-    remove: (id) => apiFetch<void>(`${base}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      });
+      invalidateResumeCaches();
+      return updated;
+    },
+    remove: async (id) => {
+      await apiFetch<void>(`${base}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      invalidateResumeCaches();
+    },
   };
 }
 
@@ -88,9 +115,14 @@ export type SingletonResource<T> = {
 
 function createSingleton<T>(path: string): SingletonResource<T> {
   const base = `/users/me/${path}`;
+  const cacheKey = `user:resume:${path}`;
   return {
-    get: () => apiFetch<T>(base),
-    save: (body) => apiFetch<T>(base, { method: 'PUT', body: JSON.stringify(body) }),
+    get: () => cachedFetch(cacheKey, () => apiFetch<T>(base)),
+    save: async (body) => {
+      const saved = await apiFetch<T>(base, { method: 'PUT', body: JSON.stringify(body) });
+      invalidateResumeCaches();
+      return saved;
+    },
   };
 }
 
@@ -98,7 +130,9 @@ export const selfEvaluation = createSingleton<SelfEvaluation>('self-evaluation')
 export const careerPlan = createSingleton<CareerPlan>('career-plan');
 
 export function getResumeVersions(): Promise<ResumeVersion[]> {
-  return apiFetch<ResumeVersion[]>('/users/me/resume/versions');
+  return cachedFetch('user:resume:versions', () =>
+    apiFetch<ResumeVersion[]>('/users/me/resume/versions'),
+  );
 }
 
 const LIST_RESOURCES: Partial<
@@ -148,11 +182,13 @@ export interface ImportResumeResult {
   };
 }
 
-export function importResume(file: File, mode: ImportMode): Promise<ImportResumeResult> {
+export async function importResume(file: File, mode: ImportMode): Promise<ImportResumeResult> {
   const body = new FormData();
   body.append('file', file);
-  return apiFetch<ImportResumeResult>(`/users/me/resume/import?mode=${mode}`, {
+  const result = await apiFetch<ImportResumeResult>(`/users/me/resume/import?mode=${mode}`, {
     method: 'POST',
     body,
   });
+  invalidateResumeCaches();
+  return result;
 }

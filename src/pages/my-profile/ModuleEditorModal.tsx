@@ -140,11 +140,13 @@ function PersonalEditorPane({
   if (positions) {
     previewItems.push({ title: t.profile.fields.positions, subtitle: positions });
   }
-  const eduAndGender = [toText(liveValues.highest_education), toText(liveValues.gender)]
-    .filter(Boolean)
-    .join(' · ');
-  if (eduAndGender) {
-    previewItems.push({ title: t.profile.fields.highestEducation, subtitle: eduAndGender });
+  const highestEducation = toText(liveValues.highest_education);
+  if (highestEducation) {
+    previewItems.push({ title: t.profile.fields.highestEducation, subtitle: highestEducation });
+  }
+  const gender = toText(liveValues.gender);
+  if (gender) {
+    previewItems.push({ title: t.profile.fields.gender, subtitle: gender });
   }
   const address = toText(liveValues.address);
   if (address) {
@@ -562,7 +564,7 @@ function SingletonEditorPane<T extends object>({
         {loading ? (
           <div
             aria-busy="true"
-            className="rounded-card border border-outline bg-surface-raised p-card-pad-lg"
+            className="animate-pulse rounded-card border border-outline bg-surface-raised p-card-pad-lg"
           >
             <div className="flex flex-col gap-grid-3">
               <div className="h-5 w-40 rounded-control bg-paper-shadow" />
@@ -724,7 +726,7 @@ function ListModuleEditorPane({
         {error ? (
           <ErrorPanel onRetry={reload} />
         ) : loading ? (
-          <div aria-busy="true" className="flex flex-col gap-grid-3">
+          <div aria-busy="true" className="flex animate-pulse flex-col gap-grid-3">
             {[0, 1].map((row) => (
               <div
                 key={row}

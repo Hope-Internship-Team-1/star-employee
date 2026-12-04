@@ -8,7 +8,14 @@ import SectionHeading from '../../components/SectionHeading';
 import SearchBar from '../../components/SearchBar';
 import { ListSkeleton } from '../../components/StateBlock';
 import { useLocalePath, useMessages } from '../../i18n';
-import { listCompanies, listRandomJobs, listRecommendedJobs } from '../../services/jobs';
+import {
+  listCompanies,
+  listRandomJobs,
+  listRecommendedJobs,
+  peekCompanies,
+  peekRandomJobs,
+  peekRecommendedJobs,
+} from '../../services/jobs';
 import { useSession } from '../../hooks/useSession';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import type { Company, JobSummary } from '../../services/types';
@@ -19,42 +26,53 @@ export default function HomePage() {
   const t = useMessages();
   const path = useLocalePath();
 
-  const [hotJobs, setHotJobs] = useState<JobSummary[] | null>(null);
-  const [featured, setFeatured] = useState<Company[] | null>(null);
-
   const session = useSession();
-  const { status: resume } = useResumeStatus();
+  const { status: resume, loading: resumeLoading } = useResumeStatus();
   const percent = resume.completeness;
 
+  const cachedHotJobs = session
+    ? peekRecommendedJobs(6)
+    : session === null
+      ? peekRandomJobs(6)
+      : undefined;
+  const cachedFeatured = peekCompanies()?.slice(0, 4);
+
+  const [fetchedHotJobs, setFetchedHotJobs] = useState<JobSummary[] | null>(null);
+  const [fetchedFeatured, setFetchedFeatured] = useState<Company[] | null>(null);
+
+  const hotJobs = cachedHotJobs ?? fetchedHotJobs;
+  const featured = cachedFeatured ?? fetchedFeatured;
+
   useEffect(() => {
-    if (session === undefined) return;
+    if (session === undefined || cachedHotJobs) return;
     let active = true;
 
     const request = session ? listRecommendedJobs(6) : listRandomJobs(6);
     request
       .catch(() => [])
       .then((jobs) => {
-        if (active) setHotJobs(jobs);
+        if (active) setFetchedHotJobs(jobs);
       });
 
     return () => {
       active = false;
     };
-  }, [session]);
+  }, [session, cachedHotJobs]);
 
   useEffect(() => {
+    if (cachedFeatured) return;
     let active = true;
 
     listCompanies()
       .catch(() => [])
       .then((companies) => {
-        if (active) setFeatured(companies.slice(0, 4));
+        if (active) setFetchedFeatured(companies.slice(0, 4));
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [cachedFeatured]);
 
   return (
     <>
@@ -92,20 +110,31 @@ export default function HomePage() {
             <div className="flex flex-col gap-4 rounded-panel border border-outline bg-surface-raised p-6">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-display text-label-md text-ink">{t.home.meterTitle}</span>
-                <span className="font-mono text-label-md tabular-nums text-primary-hover">
-                  {percent}%
-                </span>
+                {resumeLoading ? (
+                  <span className="h-5 w-10 animate-pulse rounded-control bg-paper-shadow" />
+                ) : (
+                  <span className="font-mono text-label-md tabular-nums text-primary-hover">
+                    {percent}%
+                  </span>
+                )}
               </div>
 
               <div
                 role="progressbar"
-                aria-valuenow={percent}
+                aria-valuenow={resumeLoading ? undefined : percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={t.home.meterTitle}
                 className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle"
               >
-                <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                <div
+                  className={
+                    resumeLoading
+                      ? 'h-full w-1/3 animate-pulse rounded-full bg-paper-shadow'
+                      : 'h-full rounded-full bg-primary transition-[width] duration-300'
+                  }
+                  style={resumeLoading ? undefined : { width: `${percent}%` }}
+                />
               </div>
 
               <p className="font-body text-meta-sm text-text-secondary">{t.home.meterValue}</p>
@@ -158,7 +187,7 @@ export default function HomePage() {
             }
           />
           {hotJobs === null ? (
-            <ListSkeleton count={6} className="md:grid-cols-2 lg:grid-cols-3" />
+            <ListSkeleton count={6} variant="job" className="md:grid-cols-2 lg:grid-cols-3" />
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {hotJobs.map((job) => (
@@ -183,7 +212,7 @@ export default function HomePage() {
             }
           />
           {featured === null ? (
-            <ListSkeleton count={4} className="sm:grid-cols-2 lg:grid-cols-4" />
+            <ListSkeleton count={4} variant="company" className="sm:grid-cols-2 lg:grid-cols-4" />
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {featured.map((company) => (
