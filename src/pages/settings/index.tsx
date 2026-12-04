@@ -206,7 +206,7 @@ function SettingsScreen({ session }: { session: User }) {
   const userStatus = usernameStatus(settings.username);
 
   return (
-    <div className="es-page-enter pb-section-sm">
+    <div className="page-enter pb-section-sm">
       <section className="relative flex min-h-[200px] items-center overflow-hidden bg-primary text-on-primary">
         <svg
           aria-hidden="true"
