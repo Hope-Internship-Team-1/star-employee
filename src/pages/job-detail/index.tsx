@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
+import CompanyLogo from '../../components/CompanyLogo';
 import CompletenessMeter, { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import { ArrowRightIcon, ChevronLeftIcon, MapPinIcon, StarIcon } from '../../components/Icon';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
@@ -272,12 +273,7 @@ export default function JobDetailPage() {
             className="flex flex-col justify-between gap-grid-4 rounded-card border border-dark-tan bg-surface-raised p-card-pad-lg sm:flex-row sm:items-center"
           >
             <div className="flex min-w-0 items-center gap-grid-4">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary font-title text-title-sm text-on-primary"
-              >
-                {company.initials}
-              </span>
+              <CompanyLogo company={company} size="md" />
               <div className="flex min-w-0 flex-col gap-grid-1">
                 <h2 className="font-title text-title-sm text-on-surface">{company.name}</h2>
                 <p className="font-body text-body-sm text-text-secondary">
