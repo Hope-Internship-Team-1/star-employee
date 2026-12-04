@@ -351,6 +351,11 @@ export const id: Messages = {
     uploadedFile: 'Berkas terunggah',
     tagsPlaceholder: 'Pilih atau ketik posisi',
     readOnly: 'Modul ini dibuat otomatis.',
+    restore: 'Pulihkan',
+    restoring: 'Memulihkan...',
+    restoreConfirm:
+      'Pulihkan resume ke v{version}? Informasi pribadi dan semua modul resume saat ini akan diganti dan disimpan sebagai versi baru.',
+    restoreSuccess: 'Resume berhasil dipulihkan ke v{version}.',
     version: 'Versi',
     change: 'Perubahan',
     updatedAt: 'Diperbarui',

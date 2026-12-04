@@ -129,10 +129,21 @@ function createSingleton<T>(path: string): SingletonResource<T> {
 export const selfEvaluation = createSingleton<SelfEvaluation>('self-evaluation');
 export const careerPlan = createSingleton<CareerPlan>('career-plan');
 
-export function getResumeVersions(): Promise<ResumeVersion[]> {
-  return cachedFetch('user:resume:versions', () =>
-    apiFetch<ResumeVersion[]>('/users/me/resume/versions'),
+export function getResumeVersions(options?: { force?: boolean }): Promise<ResumeVersion[]> {
+  return cachedFetch(
+    'user:resume:versions',
+    () => apiFetch<ResumeVersion[]>('/users/me/resume/versions'),
+    options,
   );
+}
+
+export async function restoreResumeVersion(id: string): Promise<ResumeVersion> {
+  const restored = await apiFetch<ResumeVersion>(
+    `/users/me/resume/versions/${encodeURIComponent(id)}/restore`,
+    { method: 'POST' },
+  );
+  invalidateResumeCaches();
+  return restored;
 }
 
 const LIST_RESOURCES: Partial<

@@ -218,6 +218,10 @@ export interface ResumeMessages {
   uploadedFile: string;
   tagsPlaceholder: string;
   readOnly: string;
+  restore: string;
+  restoring: string;
+  restoreConfirm: string; // {version}
+  restoreSuccess: string; // {version}
   version: string;
   change: string;
   updatedAt: string;
