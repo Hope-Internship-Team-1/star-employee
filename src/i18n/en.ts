@@ -351,6 +351,11 @@ export const en: Messages = {
     uploadedFile: 'File uploaded',
     tagsPlaceholder: 'Select or type a position',
     readOnly: 'This module is generated automatically.',
+    restore: 'Restore',
+    restoring: 'Restoring...',
+    restoreConfirm:
+      'Restore your resume to v{version}? Your current personal info and resume modules will be replaced and saved as a new version.',
+    restoreSuccess: 'Resume restored to v{version}.',
     version: 'Version',
     change: 'Change',
     updatedAt: 'Updated',

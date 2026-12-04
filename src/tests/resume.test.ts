@@ -5,6 +5,7 @@ import {
   educations,
   getResumeStatus,
   getResumeVersions,
+  restoreResumeVersion,
   selfEvaluation,
   workHistories,
 } from '../services/resume';
@@ -101,11 +102,32 @@ describe('singletons', () => {
 });
 
 describe('versions', () => {
-  test('reads the read-only version history', async () => {
+  test('reads the version history', async () => {
     const fetch = mockFetch(() => Response.json([]));
 
     await getResumeVersions();
 
     expect(fetch.mock.calls[0][0]).toBe('https://api.test/users/me/resume/versions');
+  });
+
+  test('restores a version with POST, encodes id, and invalidates resume caches', async () => {
+    const restored = {
+      id: 'ver_2',
+      version: 2,
+      change: 'Restored to v1',
+      restorable: true,
+      updated_at: '2026-01-02T00:00:00Z',
+    };
+    const fetch = mockFetch(() => Response.json(restored));
+
+    await getResumeVersions();
+    const result = await restoreResumeVersion('ver 1');
+    await getResumeVersions();
+
+    expect(result).toEqual(restored);
+    const [url, init] = fetch.mock.calls[1];
+    expect(url).toBe('https://api.test/users/me/resume/versions/ver%201/restore');
+    expect((init as RequestInit).method).toBe('POST');
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });

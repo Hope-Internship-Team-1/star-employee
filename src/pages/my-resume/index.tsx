@@ -24,6 +24,12 @@ export default function MyResumePage() {
 
   const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  function handleRestored() {
+    reload();
+    setRevision((n) => n + 1);
+  }
 
   const filledMap = new Map(
     status.modules.map((module) => [module.key, module.status === 'filled']),
@@ -386,6 +392,7 @@ export default function MyResumePage() {
       </div>
 
       <ModuleEditorModal
+        key={revision}
         moduleKey={activeModule}
         moduleNumber={activeNumber}
         filled={activeModule ? (filledMap.get(activeModule) ?? false) : false}
@@ -396,7 +403,11 @@ export default function MyResumePage() {
         onClose={() => setActiveModule(null)}
       />
 
-      <VersionHistoryDrawer open={versionsOpen} onClose={() => setVersionsOpen(false)} />
+      <VersionHistoryDrawer
+        open={versionsOpen}
+        onClose={() => setVersionsOpen(false)}
+        onRestored={handleRestored}
+      />
     </Container>
   );
 }
