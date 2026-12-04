@@ -95,7 +95,7 @@ export default function ResumeWelcomeModal({
 
   const storageKey = userKey ? `${STORAGE_KEY}:${userKey}` : null;
   const fallbackModules = WELCOME_MODULE_KEYS.map((key) => ({
-    label: t.profile.modules[key],
+    label: t.resume.modules[key],
     done: false,
   }));
 
@@ -105,7 +105,7 @@ export default function ResumeWelcomeModal({
   const statusByKey = new Map((status?.modules ?? []).map((m) => [m.key, m.status]));
   const activeModules: ResumeModule[] = status
     ? WELCOME_MODULE_KEYS.map((key) => ({
-        label: t.profile.modules[key],
+        label: t.resume.modules[key],
         done: statusByKey.get(key) === 'filled',
       }))
     : (modules ?? fallbackModules);
@@ -181,17 +181,17 @@ export default function ResumeWelcomeModal({
             <h2 id="resume-welcome-title" className="mt-4 text-3xl font-bold">
               {t.welcome.title}
             </h2>
-            <p className="mx-auto mt-3 max-w-[16rem] text-sm text-neutral-600">{t.profile.lead}</p>
+            <p className="mx-auto mt-3 max-w-[16rem] text-sm text-neutral-600">{t.resume.lead}</p>
             <div className="mt-8">
-              <ProgressRing percent={animatedPercent} label={t.profile.completeness} />
+              <ProgressRing percent={animatedPercent} label={t.resume.completeness} />
             </div>
           </div>
 
           <div className="px-8 py-8">
             <p className="text-sm text-neutral-800">
               {remaining > 0
-                ? t.profile.gateRemaining.replace('{missing}', String(remaining))
-                : t.profile.gateMet}
+                ? t.resume.gateRemaining.replace('{missing}', String(remaining))
+                : t.resume.gateMet}
             </p>
             <ul className="mt-6 border-t border-neutral-200">
               {activeModules.map((m) => (

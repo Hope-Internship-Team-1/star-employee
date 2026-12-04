@@ -15,6 +15,7 @@ export const en: Messages = {
     classes: 'Career Classes',
     messages: 'Messages',
     profile: 'My Profile',
+    resume: 'Resume',
     settings: 'Settings',
     login: 'Log in',
     logout: 'Log out',
@@ -251,6 +252,29 @@ export const en: Messages = {
     backToLogin: 'Back to login',
   },
   profile: {
+    linkPortfolio: 'Portfolio',
+    coverEyebrow: 'CANDIDATE DOSSIER · /U/{handle} · 2026',
+    gateHeading:
+      'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
+    intRoleLbl: 'Expected role',
+    intSalaryLbl: 'Salary',
+    intCityLbl: 'City',
+    intStatusLbl: 'Status',
+    jobStatus: {
+      active: 'Actively looking',
+      open: 'Open to offers',
+      'not-looking': 'Not looking',
+    },
+    missingPanelTitle: 'Modules not added yet',
+    missingPanelDesc:
+      '{missing} modules are still empty. Add them to pass the {gate}% gate and show fuller context to employers.',
+    footerProfileId: 'Profile ID · {id}',
+    footerVersion: 'Version v{version}',
+    footerUpdated: 'Last updated {date}',
+    present: 'present',
+    yearsShort: 'yearsShort',
+  },
+  resume: {
     title: 'My resume',
     pageTitle: 'My Profile',
     lead: 'Fill in each module to raise your CV completeness. Reach the gate to unlock applications and personalised recommendations.',

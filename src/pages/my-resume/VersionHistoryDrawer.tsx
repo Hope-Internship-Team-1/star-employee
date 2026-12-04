@@ -53,7 +53,7 @@ export default function VersionHistoryDrawer({
       onClose={onClose}
       title={
         <span className="font-title text-title-sm text-on-surface">
-          {t.profile.modules.version_history}
+          {t.resume.modules.version_history}
         </span>
       }
       width={420}
@@ -63,7 +63,7 @@ export default function VersionHistoryDrawer({
       }}
     >
       <div className="flex flex-col gap-card-pad">
-        <p className="font-body text-body-sm text-text-secondary">{t.profile.readOnly}</p>
+        <p className="font-body text-body-sm text-text-secondary">{t.resume.readOnly}</p>
 
         {error ? (
           <ErrorPanel onRetry={retry} />
@@ -81,7 +81,7 @@ export default function VersionHistoryDrawer({
           </div>
         ) : versions.length === 0 ? (
           <div className="rounded-card border border-outline bg-surface-raised p-card-pad">
-            <p className="font-body text-body-sm text-text-secondary">{t.profile.empty}</p>
+            <p className="font-body text-body-sm text-text-secondary">{t.resume.empty}</p>
           </div>
         ) : (
           <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
@@ -100,7 +100,7 @@ export default function VersionHistoryDrawer({
                 </div>
                 {index === 0 && (
                   <span className="shrink-0 rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
-                    {t.profile.active}
+                    {t.resume.active}
                   </span>
                 )}
               </li>

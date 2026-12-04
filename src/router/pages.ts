@@ -6,6 +6,7 @@ export const HomePage = lazy(() => import('../pages/home'));
 export const JobDetailPage = lazy(() => import('../pages/job-detail'));
 export const JobsPage = lazy(() => import('../pages/jobs'));
 export const LoginPage = lazy(() => import('../pages/login'));
+export const MyResumePage = lazy(() => import('../pages/my-resume'));
 export const MyProfilePage = lazy(() => import('../pages/my-profile'));
 export const RegisterPage = lazy(() => import('../pages/register'));
 export const RegisterCodePage = lazy(() => import('../pages/register/code'));

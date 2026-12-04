@@ -86,7 +86,7 @@ function EditorFormBar({
   return (
     <div className="sticky bottom-0 z-10 mt-grid-4 flex flex-wrap items-center justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad">
       <span className="font-mono text-mono-meta text-text-secondary">
-        {dirty ? t.profile.unsavedStatus : t.profile.savedStatus}
+        {dirty ? t.resume.unsavedStatus : t.resume.savedStatus}
       </span>
       <div className="flex items-center gap-grid-3">
         <button
@@ -94,14 +94,14 @@ function EditorFormBar({
           onClick={onCancel}
           className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
         >
-          {t.profile.cancel}
+          {t.resume.cancel}
         </button>
         <button
           type="submit"
           disabled={saving}
           className="min-h-10 rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? t.profile.saving : t.profile.save}
+          {saving ? t.resume.saving : t.resume.save}
         </button>
       </div>
     </div>
@@ -138,19 +138,19 @@ function PersonalEditorPane({
     ? liveValues.positions.filter(Boolean).join(' · ')
     : '';
   if (positions) {
-    previewItems.push({ title: t.profile.fields.positions, subtitle: positions });
+    previewItems.push({ title: t.resume.fields.positions, subtitle: positions });
   }
   const highestEducation = toText(liveValues.highest_education);
   if (highestEducation) {
-    previewItems.push({ title: t.profile.fields.highestEducation, subtitle: highestEducation });
+    previewItems.push({ title: t.resume.fields.highestEducation, subtitle: highestEducation });
   }
   const gender = toText(liveValues.gender);
   if (gender) {
-    previewItems.push({ title: t.profile.fields.gender, subtitle: gender });
+    previewItems.push({ title: t.resume.fields.gender, subtitle: gender });
   }
   const address = toText(liveValues.address);
   if (address) {
-    previewItems.push({ title: t.profile.fields.address, description: address });
+    previewItems.push({ title: t.resume.fields.address, description: address });
   }
 
   async function handleFinish(values: Record<string, unknown>) {
@@ -185,7 +185,7 @@ function PersonalEditorPane({
               filled ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-text-secondary',
             ].join(' ')}
           >
-            {filled ? t.profile.filled : t.profile.notFilled}
+            {filled ? t.resume.filled : t.resume.notFilled}
           </span>
         </div>
 
@@ -270,11 +270,11 @@ function UploadResumePane({
     const isPdf =
       selected.type === 'application/pdf' || selected.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      setError(t.profile.uploadCv.notPdf);
+      setError(t.resume.uploadCv.notPdf);
       return;
     }
     if (selected.size > MAX_CV_BYTES) {
-      setError(t.profile.uploadCv.tooLarge);
+      setError(t.resume.uploadCv.tooLarge);
       return;
     }
     setFile(selected);
@@ -289,7 +289,7 @@ function UploadResumePane({
 
   async function handleImport() {
     if (!file) return;
-    if (mode === 'replace' && !window.confirm(t.profile.uploadCv.replaceConfirm)) return;
+    if (mode === 'replace' && !window.confirm(t.resume.uploadCv.replaceConfirm)) return;
 
     setUploading(true);
     setError(null);
@@ -328,7 +328,7 @@ function UploadResumePane({
             filled ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-text-secondary',
           ].join(' ')}
         >
-          {filled ? t.profile.filled : t.profile.notFilled}
+          {filled ? t.resume.filled : t.resume.notFilled}
         </span>
       </div>
 
@@ -343,10 +343,10 @@ function UploadResumePane({
         />
         <div className="flex min-w-0 flex-col gap-grid-1">
           <span className="truncate font-title text-title-sm text-on-surface">
-            {file ? file.name : t.profile.uploadCv.dropTitle}
+            {file ? file.name : t.resume.uploadCv.dropTitle}
           </span>
           <span className="font-body text-body-sm text-text-secondary">
-            {t.profile.uploadCv.dropHint}
+            {t.resume.uploadCv.dropHint}
           </span>
         </div>
         <div className="flex items-center gap-grid-3">
@@ -356,7 +356,7 @@ function UploadResumePane({
             disabled={uploading}
             className="min-h-10 rounded-control bg-primary px-grid-4 py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {file ? t.profile.uploadCv.replace : t.profile.uploadCv.choose}
+            {file ? t.resume.uploadCv.replace : t.resume.uploadCv.choose}
           </button>
           <button
             type="button"
@@ -364,7 +364,7 @@ function UploadResumePane({
             disabled={!file || uploading}
             className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {t.profile.uploadCv.clear}
+            {t.resume.uploadCv.clear}
           </button>
         </div>
       </div>
@@ -392,12 +392,12 @@ function UploadResumePane({
             />
             <span className="flex flex-col gap-grid-1">
               <span className="font-label text-label-md text-on-surface">
-                {value === 'merge' ? t.profile.uploadCv.modeMerge : t.profile.uploadCv.modeReplace}
+                {value === 'merge' ? t.resume.uploadCv.modeMerge : t.resume.uploadCv.modeReplace}
               </span>
               <span className="font-body text-body-sm text-text-secondary">
                 {value === 'merge'
-                  ? t.profile.uploadCv.modeMergeHint
-                  : t.profile.uploadCv.modeReplaceHint}
+                  ? t.resume.uploadCv.modeMergeHint
+                  : t.resume.uploadCv.modeReplaceHint}
               </span>
             </span>
           </label>
@@ -408,11 +408,11 @@ function UploadResumePane({
       {result && (
         <div className="flex flex-col gap-grid-3 rounded-card border border-primary/40 bg-surface-raised p-card-pad-lg">
           <span className="font-title text-title-sm text-on-surface">
-            {t.profile.uploadCv.resultTitle}
+            {t.resume.uploadCv.resultTitle}
           </span>
           {importedRows.length === 0 ? (
             <span className="font-body text-body-sm text-text-secondary">
-              {t.profile.uploadCv.resultEmpty}
+              {t.resume.uploadCv.resultEmpty}
             </span>
           ) : (
             <ul className="divide-y divide-outline">
@@ -421,7 +421,7 @@ function UploadResumePane({
                   key={row.moduleKey}
                   className="flex items-center justify-between py-grid-2 font-body text-body-sm text-on-surface"
                 >
-                  <span>{t.profile.modules[row.moduleKey]}</span>
+                  <span>{t.resume.modules[row.moduleKey]}</span>
                   <span className="font-mono text-mono-meta tabular-nums">{row.value}</span>
                 </li>
               ))}
@@ -435,7 +435,7 @@ function UploadResumePane({
       {/* Action bar */}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad">
         <span className="font-mono text-mono-meta text-text-secondary">
-          {uploading ? t.profile.uploadCv.importing : result ? t.profile.savedStatus : ''}
+          {uploading ? t.resume.uploadCv.importing : result ? t.resume.savedStatus : ''}
         </span>
         <div className="flex items-center gap-grid-3">
           <button
@@ -443,7 +443,7 @@ function UploadResumePane({
             onClick={onClose}
             className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
           >
-            {result ? t.profile.uploadCv.done : t.profile.cancel}
+            {result ? t.resume.uploadCv.done : t.resume.cancel}
           </button>
           {!result && (
             <button
@@ -452,7 +452,7 @@ function UploadResumePane({
               disabled={!file || uploading}
               className="min-h-10 rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {uploading ? t.profile.uploadCv.importing : t.profile.uploadCv.import}
+              {uploading ? t.resume.uploadCv.importing : t.resume.uploadCv.import}
             </button>
           )}
         </div>
@@ -523,7 +523,7 @@ function SingletonEditorPane<T extends object>({
       const value = toText(watched?.[field.name]);
       if (!value) return null;
       return {
-        title: t.profile.fields[field.labelKey] ?? field.labelKey,
+        title: t.resume.fields[field.labelKey] ?? field.labelKey,
         description: value,
       };
     })
@@ -555,7 +555,7 @@ function SingletonEditorPane<T extends object>({
               filled ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-text-secondary',
             ].join(' ')}
           >
-            {filled ? t.profile.filled : t.profile.notFilled}
+            {filled ? t.resume.filled : t.resume.notFilled}
           </span>
         </div>
 
@@ -683,7 +683,7 @@ function ListModuleEditorPane({
   }
 
   function handleDelete(id: string) {
-    if (!window.confirm(t.profile.removeConfirm)) return;
+    if (!window.confirm(t.resume.removeConfirm)) return;
     remove(id)
       .then(() => {
         if (editing?.id === id) {
@@ -719,7 +719,7 @@ function ListModuleEditorPane({
               filled ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-text-secondary',
             ].join(' ')}
           >
-            {filled ? t.profile.filled : t.profile.notFilled}
+            {filled ? t.resume.filled : t.resume.notFilled}
           </span>
         </div>
 
@@ -756,7 +756,7 @@ function ListModuleEditorPane({
                     >
                       <div className="flex items-center justify-between gap-grid-3 border-b border-outline pb-grid-2">
                         <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                          {format(t.profile.entryLabel, {
+                          {format(t.resume.entryLabel, {
                             n: String(idx + 1).padStart(2, '0'),
                           })}
                         </span>
@@ -766,14 +766,14 @@ function ListModuleEditorPane({
                             onClick={() => startEdit(entry)}
                             className="font-label text-meta-md text-on-surface underline underline-offset-4 hover:text-primary"
                           >
-                            {t.profile.edit}
+                            {t.resume.edit}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(entry.id)}
                             className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 hover:text-primary"
                           >
-                            {t.profile.delete}
+                            {t.resume.delete}
                           </button>
                         </div>
                       </div>
@@ -781,7 +781,7 @@ function ListModuleEditorPane({
                       <div className="flex flex-col gap-grid-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-grid-2">
                           <span className="font-title text-title-sm text-on-surface">
-                            {preview.title || t.profile.notFilled}
+                            {preview.title || t.resume.notFilled}
                           </span>
                           {preview.meta && (
                             <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
@@ -813,7 +813,7 @@ function ListModuleEditorPane({
                 <div className="flex flex-col gap-grid-4 rounded-card border border-primary/40 bg-surface-raised p-card-pad-lg">
                   <div className="flex items-center justify-between border-b border-outline pb-grid-3">
                     <span className="font-mono text-mono-meta text-on-surface">
-                      {effectiveMode === 'edit' ? t.profile.edit : t.profile.add} · {moduleTitle}
+                      {effectiveMode === 'edit' ? t.resume.edit : t.resume.add} · {moduleTitle}
                     </span>
                   </div>
                   <ResumeFields fields={config.fields} />
@@ -829,7 +829,7 @@ function ListModuleEditorPane({
                   className="inline-flex min-h-11 items-center gap-grid-2 rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
                 >
                   <span>+</span>
-                  <span>{format(t.profile.addEntry, { module: moduleTitle })}</span>
+                  <span>{format(t.resume.addEntry, { module: moduleTitle })}</span>
                 </button>
 
                 <button
@@ -837,7 +837,7 @@ function ListModuleEditorPane({
                   onClick={onClose}
                   className="min-h-11 rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
                 >
-                  {t.profile.close}
+                  {t.resume.close}
                 </button>
               </div>
             )}
@@ -888,10 +888,10 @@ export default function ModuleEditorModal({
   if (!moduleKey || moduleKey === 'version_history') return null;
 
   const currentKey = moduleKey;
-  const moduleTitle = t.profile.modules[currentKey];
+  const moduleTitle = t.resume.modules[currentKey];
 
   async function handleDeleteModule() {
-    if (!window.confirm(t.profile.removeConfirm)) return;
+    if (!window.confirm(t.resume.removeConfirm)) return;
     setDeleting(true);
     setDeleteError(false);
     try {
@@ -1013,7 +1013,7 @@ export default function ModuleEditorModal({
               aria-label="Breadcrumb"
               className="flex min-w-0 items-center gap-grid-2 truncate font-mono text-mono-meta text-text-secondary"
             >
-              <span>{t.profile.pageTitle}</span>
+              <span>{t.resume.pageTitle}</span>
               <span>/</span>
               <span className="truncate text-on-surface">
                 {moduleNumber} {moduleTitle}
@@ -1035,7 +1035,7 @@ export default function ModuleEditorModal({
                 onClick={handleDeleteModule}
                 className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-2 font-mono text-mono-meta text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {t.profile.deleteAll}
+                {t.resume.deleteAll}
               </button>
             )}
 
@@ -1044,15 +1044,15 @@ export default function ModuleEditorModal({
               onClick={onOpenVersions}
               className="inline-flex min-h-10 items-center gap-grid-2 rounded-control bg-dark-tan px-grid-3 py-grid-2 font-mono text-mono-meta text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-primary hover:text-on-primary"
             >
-              <span>{t.profile.modules.version_history}</span>
+              <span>{t.resume.modules.version_history}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label={t.profile.close}
+              aria-label={t.resume.close}
               className="inline-flex min-h-10 items-center justify-center rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
             >
-              {t.profile.close}
+              {t.resume.close}
             </button>
           </div>
         </div>

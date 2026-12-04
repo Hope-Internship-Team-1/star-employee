@@ -26,7 +26,7 @@ export default function SiteLayout() {
       <Footer />
       <ResumeWelcomeModal
         userKey={userKey}
-        resumeHref={path('/my-profile')}
+        resumeHref={path('/my-resume')}
         jobsHref={path('/jobs')}
       />
     </div>

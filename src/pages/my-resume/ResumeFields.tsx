@@ -65,7 +65,7 @@ export default function ResumeFields({ fields }: { fields: FieldDef[] }) {
         <div key={field.name} className={isFullWidth(field) ? 'sm:col-span-2' : undefined}>
           <Form.Item
             name={field.name}
-            label={t.profile.fields[field.labelKey] ?? field.labelKey}
+            label={t.resume.fields[field.labelKey] ?? field.labelKey}
             rules={[
               ...(field.required ? [{ required: true, message: t.errors.generic }] : []),
               ...(field.type === 'url'
@@ -73,7 +73,7 @@ export default function ResumeFields({ fields }: { fields: FieldDef[] }) {
                 : []),
             ]}
           >
-            {controlFor(field, t.profile.tagsPlaceholder)}
+            {controlFor(field, t.resume.tagsPlaceholder)}
           </Form.Item>
         </div>
       ))}
