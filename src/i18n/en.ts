@@ -251,10 +251,11 @@ export const en: Messages = {
     resendIn: 'Send a new code in {seconds}s',
     backToLogin: 'Back to login',
   },
- profile: {
+  profile: {
     linkPortfolio: 'Portfolio',
     coverEyebrow: 'CANDIDATE DOSSIER · /U/{handle} · 2026',
-    gateHeading: 'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
+    gateHeading:
+      'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
     intRoleLbl: 'Expected role',
     intSalaryLbl: 'Salary',
     intCityLbl: 'City',
@@ -271,7 +272,7 @@ export const en: Messages = {
     footerVersion: 'Version v{version}',
     footerUpdated: 'Last updated {date}',
     present: 'present',
-    yearsShort: 'yearsShort'
+    yearsShort: 'yearsShort',
   },
   resume: {
     title: 'My resume',

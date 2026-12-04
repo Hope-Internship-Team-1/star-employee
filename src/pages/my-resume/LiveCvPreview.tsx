@@ -38,9 +38,7 @@ export default function LiveCvPreview({
   return (
     <aside className="flex flex-col gap-grid-2 lg:sticky lg:top-4">
       <div className="flex items-center justify-between gap-grid-2">
-        <span className="font-mono text-mono-meta text-text-secondary">
-          {t.resume.livePreview}
-        </span>
+        <span className="font-mono text-mono-meta text-text-secondary">{t.resume.livePreview}</span>
         <span className="font-mono text-mono-meta text-text-secondary">{t.resume.cvSheet}</span>
       </div>
 

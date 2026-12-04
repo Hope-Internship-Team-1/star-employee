@@ -254,7 +254,8 @@ export const id: Messages = {
   profile: {
     linkPortfolio: 'Portfolio',
     coverEyebrow: 'CANDIDATE DOSSIER · /U/{handle} · 2026',
-    gateHeading: 'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
+    gateHeading:
+      'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
     intRoleLbl: 'Expected role',
     intSalaryLbl: 'Salary',
     intCityLbl: 'City',
@@ -270,8 +271,8 @@ export const id: Messages = {
     footerProfileId: 'Profile ID · {id}',
     footerVersion: 'Version v{version}',
     footerUpdated: 'Last updated {date}',
-    present : 'present',
-    yearsShort: 'yearsShort'
+    present: 'present',
+    yearsShort: 'yearsShort',
   },
   resume: {
     title: 'Resume saya',

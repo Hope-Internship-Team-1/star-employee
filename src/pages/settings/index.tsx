@@ -249,7 +249,7 @@ function SettingsScreen({ session }: { session: User }) {
 
             <div className="flex min-w-0 flex-col gap-grid-1">
               <h1 className="text-balance font-display text-page-lg-mobile text-on-primary lg:text-page-lg">
-                {name || t.profile.pageTitle}
+                {name || t.resume.pageTitle}
               </h1>
               <p className="truncate font-mono text-mono-figure tabular-nums text-on-primary">
                 {handle || session.email}

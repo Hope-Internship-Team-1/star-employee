@@ -250,7 +250,6 @@ export interface ProfileMessages {
   yearsShort: string;
 }
 
-
 export interface SettingsMessages {
   title: string;
   backProfile: string;

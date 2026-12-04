@@ -383,7 +383,9 @@ export default function MyProfilePage() {
                 <p className="font-lead text-lead-md text-on-primary">{positions.join(' · ')}</p>
               )}
               {contactLine && (
-                <p className="font-mono text-mono-meta tabular-nums text-on-primary">{contactLine}</p>
+                <p className="font-mono text-mono-meta tabular-nums text-on-primary">
+                  {contactLine}
+                </p>
               )}
             </div>
           </div>
@@ -406,7 +408,13 @@ export default function MyProfilePage() {
               <g clipPath={`url(#${starClipId})`}>
                 <rect x="0" y={starFillTop} width="180" height={180 - starFillTop} fill="#FAF7F2" />
               </g>
-              <path d={STAR_PATH} fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
+              <path
+                d={STAR_PATH}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
               <text
                 x="90"
                 y="110"
@@ -492,7 +500,9 @@ function ListSection({
   ...frame
 }: SectionProps & { resource: ResumeResource<ResumeEntry> }) {
   const { items, loading, error, reload } = useResumeResource(resource);
-  return <SectionBody {...frame} items={items ?? []} loading={loading} error={error} onRetry={reload} />;
+  return (
+    <SectionBody {...frame} items={items ?? []} loading={loading} error={error} onRetry={reload} />
+  );
 }
 
 /** Single-record modules (self_evaluation, career_plan): fetched with useResumeSingleton. */
@@ -599,7 +609,9 @@ function DatedBlock({ entry }: { entry: DatedEntry }) {
   return (
     <div className="flex flex-col gap-grid-1 border-b border-outline/60 pb-grid-3 last:border-b-0 last:pb-0">
       {entry.period && (
-        <span className="font-mono text-mono-meta tabular-nums text-text-secondary">{entry.period}</span>
+        <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+          {entry.period}
+        </span>
       )}
       <span className="font-label text-title-sm font-semibold text-on-surface">{entry.title}</span>
       {entry.subtitle && (
