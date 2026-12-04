@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { Form, Modal } from 'antd';
 import ErrorBanner from '../../components/ErrorBanner';
 import FormError from '../../components/FormError';
@@ -13,12 +13,19 @@ import {
   SELF_EVALUATION_FIELDS,
 } from '../../lib/resumeModules';
 import type { ListModuleConfig } from '../../lib/resumeModules';
+import {
+  careerPlan,
+  clearModule,
+  importResume,
+  isClearable,
+  selfEvaluation,
+} from '../../services/resume';
+import type { ImportMode, ImportResumeResult, ResumeModuleKey } from '../../services/resume';
 import { buildPayload } from '../../lib/resumePayload';
 import type { FieldDef } from '../../lib/resumePayload';
 import { updateMe } from '../../services/auth';
 import { ApiError } from '../../services/client';
-import { careerPlan, clearModule, isClearable, selfEvaluation } from '../../services/resume';
-import type { ResumeModuleKey } from '../../services/resume';
+
 import { refreshSession } from '../../services/session';
 import type { UpdateUserInput, User } from '../../services/types';
 import LiveCvPreview from './LiveCvPreview';
@@ -210,6 +217,243 @@ function PersonalEditorPane({
             .filter(Boolean)
             .join(' · ')}
         />
+      </div>
+    </div>
+  );
+}
+
+const IMPORTED_COUNTS: Array<[keyof ImportResumeResult['imported'], ResumeModuleKey]> = [
+  ['educations', 'education'],
+  ['work_histories', 'work_history'],
+  ['project_experiences', 'project_experience'],
+  ['professional_skills', 'professional_skills'],
+  ['honours', 'honours'],
+  ['languages', 'language_proficiency'],
+  ['certificates', 'certificates'],
+  ['internships', 'internship_experience'],
+];
+
+const IMPORTED_FLAGS: Array<[keyof ImportResumeResult['imported'], ResumeModuleKey]> = [
+  ['personal_information', 'personal_information'],
+  ['self_evaluation', 'self_evaluation'],
+  ['career_plan', 'career_plan'],
+];
+
+const MAX_CV_BYTES = 5 * 1024 * 1024;
+
+function UploadResumePane({
+  moduleTitle,
+  filled,
+  onSaved,
+  onClose,
+}: {
+  moduleTitle: string;
+  filled: boolean;
+  onSaved: () => void;
+  onClose: () => void;
+}) {
+  const t = useMessages();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<ImportMode>('merge');
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ImportResumeResult | null>(null);
+
+  function handleFile(selected: File | undefined) {
+    if (!selected) return;
+    setError(null);
+    setResult(null);
+
+    const isPdf =
+      selected.type === 'application/pdf' || selected.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setError(t.profile.uploadCv.notPdf);
+      return;
+    }
+    if (selected.size > MAX_CV_BYTES) {
+      setError(t.profile.uploadCv.tooLarge);
+      return;
+    }
+    setFile(selected);
+  }
+
+  function handleClear() {
+    setFile(null);
+    setError(null);
+    setResult(null);
+    if (inputRef.current) inputRef.current.value = '';
+  }
+
+  async function handleImport() {
+    if (!file) return;
+    if (mode === 'replace' && !window.confirm(t.profile.uploadCv.replaceConfirm)) return;
+
+    setUploading(true);
+    setError(null);
+    try {
+      const data = await importResume(file, mode);
+      setResult(data);
+      await refreshSession(); // personal info may have changed
+      onSaved(); // page refreshes status and completeness
+    } catch (err) {
+      setError(err instanceof ApiError && err.message ? err.message : t.state.error);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const importedRows = result
+    ? [
+        ...IMPORTED_FLAGS.filter(([k]) => result.imported[k]).map(([, moduleKey]) => ({
+          moduleKey,
+          value: '✓',
+        })),
+        ...IMPORTED_COUNTS.filter(([k]) => Number(result.imported[k]) > 0).map(
+          ([k, moduleKey]) => ({ moduleKey, value: String(result.imported[k]) }),
+        ),
+      ]
+    : [];
+
+  return (
+    <div className="flex flex-col gap-card-pad">
+      {/* Title card */}
+      <div className="flex flex-wrap items-center justify-between gap-grid-3 rounded-card border border-outline bg-surface-raised px-card-pad py-grid-3">
+        <h2 className="font-page text-page-md text-on-surface">{moduleTitle}</h2>
+        <span
+          className={[
+            'rounded-control px-grid-3 py-grid-1 font-mono text-mono-meta',
+            filled ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-text-secondary',
+          ].join(' ')}
+        >
+          {filled ? t.profile.filled : t.profile.notFilled}
+        </span>
+      </div>
+
+      {/* File card */}
+      <div className="flex flex-wrap items-center justify-between gap-grid-3 rounded-card border border-outline bg-surface-raised p-card-pad">
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf,.pdf"
+          className="hidden"
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+        <div className="flex min-w-0 flex-col gap-grid-1">
+          <span className="truncate font-title text-title-sm text-on-surface">
+            {file ? file.name : t.profile.uploadCv.dropTitle}
+          </span>
+          <span className="font-body text-body-sm text-text-secondary">
+            {t.profile.uploadCv.dropHint}
+          </span>
+        </div>
+        <div className="flex items-center gap-grid-3">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className="min-h-10 rounded-control bg-primary px-grid-4 py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {file ? t.profile.uploadCv.replace : t.profile.uploadCv.choose}
+          </button>
+          <button
+            type="button"
+            onClick={handleClear}
+            disabled={!file || uploading}
+            className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t.profile.uploadCv.clear}
+          </button>
+        </div>
+      </div>
+
+      {/* Mode card */}
+      <fieldset
+        disabled={uploading}
+        className="flex flex-col gap-grid-3 rounded-card border border-outline bg-surface-raised p-card-pad"
+      >
+        {(['merge', 'replace'] as const).map((value) => (
+          <label
+            key={value}
+            className={[
+              'flex cursor-pointer items-start gap-grid-3 rounded-control border p-grid-3',
+              mode === value ? 'border-primary bg-surface-subtle' : 'border-outline bg-surface',
+            ].join(' ')}
+          >
+            <input
+              type="radio"
+              name="import-mode"
+              value={value}
+              checked={mode === value}
+              onChange={() => setMode(value)}
+              className="mt-1"
+            />
+            <span className="flex flex-col gap-grid-1">
+              <span className="font-label text-label-md text-on-surface">
+                {value === 'merge' ? t.profile.uploadCv.modeMerge : t.profile.uploadCv.modeReplace}
+              </span>
+              <span className="font-body text-body-sm text-text-secondary">
+                {value === 'merge'
+                  ? t.profile.uploadCv.modeMergeHint
+                  : t.profile.uploadCv.modeReplaceHint}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      {/* Result card */}
+      {result && (
+        <div className="flex flex-col gap-grid-3 rounded-card border border-primary/40 bg-surface-raised p-card-pad-lg">
+          <span className="font-title text-title-sm text-on-surface">
+            {t.profile.uploadCv.resultTitle}
+          </span>
+          {importedRows.length === 0 ? (
+            <span className="font-body text-body-sm text-text-secondary">
+              {t.profile.uploadCv.resultEmpty}
+            </span>
+          ) : (
+            <ul className="divide-y divide-outline">
+              {importedRows.map((row) => (
+                <li
+                  key={row.moduleKey}
+                  className="flex items-center justify-between py-grid-2 font-body text-body-sm text-on-surface"
+                >
+                  <span>{t.profile.modules[row.moduleKey]}</span>
+                  <span className="font-mono text-mono-meta tabular-nums">{row.value}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {error && <FormError message={error} />}
+
+      {/* Action bar */}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad">
+        <span className="font-mono text-mono-meta text-text-secondary">
+          {uploading ? t.profile.uploadCv.importing : result ? t.profile.savedStatus : ''}
+        </span>
+        <div className="flex items-center gap-grid-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+          >
+            {result ? t.profile.uploadCv.done : t.profile.cancel}
+          </button>
+          {!result && (
+            <button
+              type="button"
+              onClick={handleImport}
+              disabled={!file || uploading}
+              className="min-h-10 rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {uploading ? t.profile.uploadCv.importing : t.profile.uploadCv.import}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -688,6 +932,17 @@ export default function ModuleEditorModal({
           fields={SELF_EVALUATION_FIELDS}
           load={() => selfEvaluation.get()}
           save={(body) => selfEvaluation.save(body)}
+          onSaved={onChanged}
+          onClose={onClose}
+        />
+      );
+    }
+
+    if (currentKey === 'upload_resume') {
+      return (
+        <UploadResumePane
+          moduleTitle={moduleTitle}
+          filled={filled}
           onSaved={onChanged}
           onClose={onClose}
         />
