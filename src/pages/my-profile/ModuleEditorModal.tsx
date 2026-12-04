@@ -896,11 +896,10 @@ export default function ModuleEditorModal({
       await clearModule(currentKey);
       onChanged(); // page refreshes status and completeness
       setRefreshKey((k) => k + 1); // remounts the pane so it refetches its list
-    } catch (err) {
-      console.error('Delete failed:', err);
+    } catch {
       setDeleteError(true);
       onChanged();
-      setRefreshKey((k) => k + 1); // some deletes may have succeeded, so resync
+      setRefreshKey((k) => k + 1);
     } finally {
       setDeleting(false);
     }
@@ -1061,9 +1060,3 @@ export default function ModuleEditorModal({
     </Modal>
   );
 }
-
-/** 
-function uploadCV(){
-  return 
-}
-*/
