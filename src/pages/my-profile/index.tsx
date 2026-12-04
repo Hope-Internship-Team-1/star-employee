@@ -1,86 +1,402 @@
-import { Fragment } from 'react';
+import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import Container from '../../components/Container';
-import CompletenessMeter from '../../components/CompletenessMeter';
+import { ArrowRightIcon, StarIcon } from '../../components/Icon';
+import { ErrorPanel } from '../../components/StateBlock';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import { useSession } from '../../hooks/useSession';
-import { useMessages } from '../../i18n';
-import {
-  CAREER_PLAN_FIELDS,
-  LIST_MODULES,
-  RESUME_MODULE_ORDER,
-  SELF_EVALUATION_FIELDS,
-} from '../../lib/resumeModules';
-import { careerPlan, selfEvaluation } from '../../services/resume';
+import { format, useLocalePath, useMessages } from '../../i18n';
+import { initialsOf } from '../../lib/initials';
+import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
 import type { ResumeModuleKey } from '../../services/resume';
-import ModuleSection from './ModuleSection';
-import PersonalInformationSection from './PersonalInformationSection';
-import SingletonSection from './SingletonSection';
-import VersionHistorySection from './VersionHistorySection';
+import ModuleEditorModal from './ModuleEditorModal';
+import VersionHistoryDrawer from './VersionHistoryDrawer';
+
+const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
 
 export default function MyProfilePage() {
   const t = useMessages();
+  const path = useLocalePath();
   const session = useSession();
-  const { status, reload } = useResumeStatus();
+  const { status, loading, error, reload } = useResumeStatus();
+  const starClipId = useId().replace(/:/g, '');
 
-  const filled = new Map(status.modules.map((module) => [module.key, module.status === 'filled']));
-  const listByKey = new Map(LIST_MODULES.map((config) => [config.key, config]));
+  const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
+  const [versionsOpen, setVersionsOpen] = useState(false);
 
-  function renderSection(key: ResumeModuleKey) {
-    const isFilled = filled.get(key) ?? false;
+  const filledMap = new Map(
+    status.modules.map((module) => [module.key, module.status === 'filled']),
+  );
 
-    switch (key) {
-      case 'personal_information':
-        return session ? (
-          <PersonalInformationSection user={session} filled={isFilled} onSaved={reload} />
-        ) : null;
-      case 'self_evaluation':
-        return (
-          <SingletonSection
-            title={t.profile.modules.self_evaluation}
-            filled={isFilled}
-            fields={SELF_EVALUATION_FIELDS}
-            load={() => selfEvaluation.get()}
-            save={(body) => selfEvaluation.save(body)}
-            onSaved={reload}
-          />
-        );
-      case 'career_plan':
-        return (
-          <SingletonSection
-            title={t.profile.modules.career_plan}
-            filled={isFilled}
-            fields={CAREER_PLAN_FIELDS}
-            load={() => careerPlan.get()}
-            save={(body) => careerPlan.save(body)}
-            onSaved={reload}
-          />
-        );
-      case 'version_history':
-        return <VersionHistorySection filled={isFilled} />;
-      default: {
-        const config = listByKey.get(key);
-        return config ? (
-          <ModuleSection config={config} filled={isFilled} onChanged={reload} />
-        ) : null;
-      }
-    }
-  }
+  const editableModules = RESUME_MODULE_ORDER.filter((key) => key !== 'version_history');
+  const filledEditableCount = editableModules.filter((key) => filledMap.get(key)).length;
+  const missingEditableModules = editableModules.filter((key) => !filledMap.get(key));
+
+  const percent = Math.min(100, Math.max(0, Math.round(status.completeness)));
+  const meetsGate = percent >= COMPLETENESS_GATE;
+  const starFillHeight = (percent / 100) * 48;
+
+  const firstEmptyModule = missingEditableModules[0] ?? 'personal_information';
+  const missingPreviewNames = missingEditableModules
+    .slice(0, 2)
+    .map((key) => t.profile.modules[key])
+    .join(', ');
+
+  const intentionParts = [
+    session?.positions && session.positions.length > 0 ? session.positions.join(', ') : null,
+    session?.city || null,
+    session?.highest_education || null,
+  ].filter(Boolean);
+  const hasIntention = intentionParts.length > 0;
+
+  const activeIndex = activeModule ? RESUME_MODULE_ORDER.indexOf(activeModule) : -1;
+  const activeNumber = activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '01';
+
+  const tools = [
+    {
+      title: t.profile.tools.smartMatching,
+      desc: t.profile.tools.smartMatchingDesc,
+    },
+    {
+      title: t.profile.tools.growthRecord,
+      desc: t.profile.tools.growthRecordDesc,
+    },
+    {
+      title: t.profile.tools.messages,
+      desc: t.profile.tools.messagesDesc,
+    },
+  ];
 
   return (
-    <Container className="flex flex-col gap-section-sm py-section-md">
-      <header className="flex flex-col gap-grid-3 border-b border-outline pb-section-sm">
-        <h1 className="font-page text-page-md text-on-surface">{t.profile.title}</h1>
-        <p className="max-w-2xl font-body text-body-md text-text-secondary">{t.profile.lead}</p>
-        <div className="max-w-sm">
-          <CompletenessMeter percent={status.completeness} />
+    <Container className="es-page-enter py-section-md">
+      {error && (
+        <div className="mb-card-pad">
+          <ErrorPanel onRetry={reload} />
         </div>
-      </header>
+      )}
+      <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[280px_1fr]">
+        <aside className="flex flex-col gap-card-pad lg:sticky lg:top-8">
+          <div className="flex flex-col gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg">
+            <div className="flex items-center gap-grid-4">
+              {session?.image ? (
+                <img
+                  src={session.image}
+                  alt={session.name || t.profile.pageTitle}
+                  className="h-14 w-14 shrink-0 rounded-full border border-outline object-cover"
+                />
+              ) : (
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary font-title text-title-sm text-on-primary">
+                  {initialsOf(session?.name, session?.email)}
+                </div>
+              )}
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate font-title text-title-sm text-on-surface">
+                  {session?.name || session?.email || t.profile.notFilled}
+                </span>
+                <span className="truncate font-body text-body-sm text-text-secondary">
+                  {session?.city || session?.email || ''}
+                </span>
+              </div>
+            </div>
 
-      <div className="flex flex-col gap-card-pad">
-        {RESUME_MODULE_ORDER.map((key) => (
-          <Fragment key={key}>{renderSection(key)}</Fragment>
-        ))}
+            <div className="flex flex-col gap-grid-3 border-t border-outline pt-grid-4">
+              <div className="flex items-center justify-between gap-grid-3">
+                <div
+                  role="progressbar"
+                  aria-valuenow={percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuetext={`${percent}%`}
+                  aria-label={t.profile.completeness}
+                  className="shrink-0"
+                >
+                  <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+                    <defs>
+                      <clipPath id={starClipId}>
+                        <path d={STAR_PATH} />
+                      </clipPath>
+                    </defs>
+                    <path d={STAR_PATH} className="fill-paper-shadow" />
+                    <g clipPath={`url(#${starClipId})`}>
+                      <rect
+                        x="0"
+                        y={48 - starFillHeight}
+                        width="48"
+                        height={starFillHeight}
+                        className="fill-primary"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <span className="font-mono text-[56px] leading-none tracking-[-0.02em] tabular-nums text-on-surface sm:text-[64px]">
+                  {loading ? '--' : `${percent}%`}
+                </span>
+              </div>
+
+              {loading ? (
+                <div className="h-5 w-40 animate-pulse rounded-control bg-surface-subtle" />
+              ) : (
+                <p className="font-label text-label-md text-primary">
+                  {meetsGate
+                    ? t.profile.gateMet
+                    : format(t.profile.gateRemaining, { missing: missingEditableModules.length })}
+                </p>
+              )}
+              <p className="font-meta text-meta-sm text-text-secondary">{t.profile.railHelper}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-grid-2 rounded-card bg-dark-tan p-card-pad">
+            <span className="font-label text-label-md text-on-surface">{t.profile.gateTarget}</span>
+            <span className="font-mono text-mono-meta tabular-nums text-on-surface">
+              {t.profile.gateMeta}
+            </span>
+            <Link
+              to={path('/jobs')}
+              className="mt-grid-1 inline-flex items-center gap-grid-2 font-label text-label-md text-on-surface underline underline-offset-4 hover:text-primary-hover"
+            >
+              <span>{t.profile.browseJobs}</span>
+              <ArrowRightIcon size={16} />
+            </Link>
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-section-sm">
+          <div className="flex flex-col gap-card-pad">
+            <div className="flex flex-wrap items-center justify-between gap-grid-3">
+              <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-lg">
+                {t.profile.pageTitle}
+              </h1>
+              <Link
+                to={path('/my-profile/settings')}
+                className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+              >
+                {t.settings.title}
+              </Link>
+            </div>
+
+            <div className="flex flex-col justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-col gap-grid-1">
+                <span className="font-meta text-meta-sm text-text-secondary">
+                  {t.profile.jobIntention}
+                </span>
+                <p
+                  className={
+                    hasIntention
+                      ? 'font-title text-title-sm text-on-surface'
+                      : 'font-body text-body-md text-text-secondary'
+                  }
+                >
+                  {hasIntention ? intentionParts.join(' · ') : t.profile.intentionEmpty}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-row flex-wrap items-center gap-grid-3 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setActiveModule('personal_information')}
+                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  {hasIntention ? t.profile.edit : t.profile.add}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveModule('upload_resume')}
+                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  {t.profile.uploadResume}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <section aria-labelledby="resume-index-heading" className="flex flex-col gap-grid-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-grid-4">
+              <h2 id="resume-index-heading" className="font-title text-title-md text-on-surface">
+                {t.profile.resumeIndexTitle}
+              </h2>
+              <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+                {format(t.profile.modulesCount, {
+                  filled: filledEditableCount,
+                  total: editableModules.length,
+                })}
+              </span>
+            </div>
+
+            <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
+              {RESUME_MODULE_ORDER.map((key, index) => {
+                const number = String(index + 1).padStart(2, '0');
+                const isVersion = key === 'version_history';
+                const isFilled = filledMap.get(key) ?? false;
+
+                return (
+                  <li
+                    key={key}
+                    className="flex flex-wrap items-center justify-between gap-grid-4 px-card-pad py-grid-4 transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                  >
+                    <div className="flex min-w-0 items-center gap-card-pad">
+                      <span className="w-7 shrink-0 font-mono text-mono-meta tabular-nums text-text-secondary">
+                        {number}
+                      </span>
+                      <span className="truncate font-title text-title-sm text-on-surface">
+                        {t.profile.modules[key]}
+                      </span>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-grid-2">
+                      {loading && !isVersion ? (
+                        <span className="h-8 w-20 animate-pulse rounded-control bg-surface-subtle" />
+                      ) : isVersion ? (
+                        <>
+                          <span className="rounded-control bg-surface-subtle px-grid-3 py-grid-1 font-mono text-mono-meta text-text-secondary">
+                            {t.profile.auto}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setVersionsOpen(true)}
+                            className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-raised"
+                          >
+                            {t.profile.view}
+                          </button>
+                        </>
+                      ) : isFilled ? (
+                        <>
+                          <span className="rounded-control bg-primary px-grid-3 py-grid-1 font-mono text-mono-meta text-on-primary">
+                            {t.profile.filled}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveModule(key)}
+                            className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-raised"
+                          >
+                            {t.profile.edit}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setActiveModule(key)}
+                          className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-mono text-mono-meta text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
+                        >
+                          {t.profile.add}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section
+            aria-label={t.profile.tools.heading}
+            className="grid grid-cols-1 gap-grid-4 md:grid-cols-3"
+          >
+            {tools.map((tool) => (
+              <div
+                key={tool.title}
+                aria-disabled="true"
+                className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface p-card-pad opacity-80"
+              >
+                <div className="flex items-center justify-between gap-grid-2">
+                  <StarIcon size={16} className="shrink-0 text-primary" />
+                  <span className="rounded-control bg-surface-subtle px-grid-2 py-grid-1 font-mono text-meta-sm text-text-secondary">
+                    {t.profile.comingSoon}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-grid-1">
+                  <span className="font-title text-title-sm text-on-surface">{tool.title}</span>
+                  <span className="font-body text-body-sm text-text-secondary">{tool.desc}</span>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {loading ? (
+            <div
+              aria-busy="true"
+              className="flex h-24 animate-pulse items-center justify-between gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg"
+            >
+              <div className="flex flex-1 flex-col gap-grid-2">
+                <div className="h-5 w-52 max-w-full rounded-control bg-paper-shadow" />
+                <div className="h-4 w-80 max-w-full rounded-control bg-surface-subtle" />
+              </div>
+              <div className="h-11 w-36 shrink-0 rounded-control bg-paper-shadow" />
+            </div>
+          ) : percent === 0 ? (
+            <section className="flex flex-col justify-between gap-card-pad rounded-card bg-primary p-card-pad-lg text-on-primary sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-grid-1">
+                <h2 className="font-title text-title-sm text-on-primary">
+                  {t.profile.gateBannerZeroTitle}
+                </h2>
+                <p className="font-body text-body-sm text-on-primary">
+                  {t.profile.gateBannerZeroBody}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModule(firstEmptyModule)}
+                className="min-h-11 shrink-0 rounded-control bg-surface px-card-pad py-grid-3 text-center font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-dark-tan"
+              >
+                {t.profile.completeResume}
+              </button>
+            </section>
+          ) : !meetsGate ? (
+            <section className="flex flex-col justify-between gap-card-pad rounded-card border border-primary/25 bg-terracotta-soft p-card-pad-lg sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-grid-1">
+                <h2 className="font-title text-title-sm text-on-surface">
+                  {t.profile.gateBannerTitle}
+                </h2>
+                <p className="font-body text-body-sm text-text-secondary">
+                  {format(t.profile.gateBannerBody, {
+                    modules: missingPreviewNames || t.profile.modules.personal_information,
+                  })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModule(firstEmptyModule)}
+                className="min-h-11 shrink-0 rounded-control bg-primary px-card-pad py-grid-3 text-center font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+              >
+                {t.profile.completeResume}
+              </button>
+            </section>
+          ) : (
+            <section className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-grid-1">
+                <h2 className="font-title text-title-sm text-on-surface">
+                  {t.profile.gateBannerReadyTitle}
+                </h2>
+                <p className="font-body text-body-sm text-text-secondary">
+                  {t.profile.gateBannerReadyBody}
+                </p>
+              </div>
+              <Link
+                to={path('/jobs')}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-grid-2 rounded-control bg-primary px-card-pad py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+              >
+                <span>{t.profile.browseJobs}</span>
+                <ArrowRightIcon size={16} />
+              </Link>
+            </section>
+          )}
+        </div>
       </div>
+
+      <ModuleEditorModal
+        moduleKey={activeModule}
+        moduleNumber={activeNumber}
+        filled={activeModule ? (filledMap.get(activeModule) ?? false) : false}
+        user={session ?? null}
+        completeness={percent}
+        onChanged={reload}
+        onOpenVersions={() => setVersionsOpen(true)}
+        onClose={() => setActiveModule(null)}
+      />
+
+      <VersionHistoryDrawer open={versionsOpen} onClose={() => setVersionsOpen(false)} />
     </Container>
   );
 }

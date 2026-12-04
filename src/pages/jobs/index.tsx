@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Container from '../../components/Container';
 import JobCard from '../../components/JobCard';
 import SearchBar from '../../components/SearchBar';
+import { ListSkeleton } from '../../components/StateBlock';
 import { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import { ArrowRightIcon, FileTextIcon, StarIcon } from '../../components/Icon';
 import { useJobsFilters } from '../../hooks/useJobsFilters';
@@ -15,8 +16,15 @@ import type { EmploymentType, Industry, JobSummary, WorkingLanguage } from '../.
 import { PROVINCES, citiesOf } from '../../lib/geo';
 import { formatSalary, postedLabel } from '../../lib/format';
 import { resourcePath } from '../../lib/slug';
-import { listJobs, listRandomJobs, listRecommendedJobs } from '../../services/jobs';
-import type { JobSort, Page } from '../../services/jobs';
+import {
+  listJobs,
+  listRandomJobs,
+  listRecommendedJobs,
+  peekJobs,
+  peekRandomJobs,
+  peekRecommendedJobs,
+} from '../../services/jobs';
+import type { JobSort, ListJobsParams, Page } from '../../services/jobs';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import type { ResumeStatus } from '../../services/resume';
 
@@ -50,18 +58,12 @@ export default function JobsPage() {
   const { filters, update, reset } = useJobsFilters();
   const session = useSession();
 
-  const { status: resume } = useResumeStatus();
+  const { status: resume, loading: resumeLoading } = useResumeStatus();
   const percent = resume.completeness;
   const profileComplete = percent >= COMPLETENESS_GATE;
 
-  const [result, setResult] = useState<Page<JobSummary> | null>(null);
-  const [recommended, setRecommended] = useState<JobSummary[] | null>(null);
-  const [view, setView] = useState<'cards' | 'list'>('cards');
-
-  useEffect(() => {
-    let active = true;
-
-    listJobs({
+  const listParams: ListJobsParams = useMemo(
+    () => ({
       query: {
         keyword: filters.kw,
         industry: filters.industry,
@@ -75,19 +77,45 @@ export default function JobsPage() {
       sort: filters.sort,
       page: filters.page,
       pageSize: PAGE_SIZE,
-    })
+    }),
+    [filters],
+  );
+
+  const paramsKey = JSON.stringify(listParams);
+  const cachedPage = peekJobs(listParams);
+  const cachedRecommended = session
+    ? peekRecommendedJobs(RECOMMENDATION_LIMIT)?.slice(0, RECOMMENDATION_LIMIT)
+    : session === null
+      ? peekRandomJobs(RECOMMENDATION_LIMIT)?.slice(0, RECOMMENDATION_LIMIT)
+      : undefined;
+
+  const [fetchedPage, setFetchedPage] = useState<{ key: string; page: Page<JobSummary> } | null>(
+    null,
+  );
+  const [fetchedRecommended, setFetchedRecommended] = useState<JobSummary[] | null>(null);
+  const [view, setView] = useState<'cards' | 'list'>('cards');
+
+  const result = cachedPage ?? fetchedPage?.page ?? null;
+  const fetching = !cachedPage && fetchedPage?.key !== paramsKey;
+  const recommended = cachedRecommended ?? fetchedRecommended;
+
+  useEffect(() => {
+    if (cachedPage) return;
+    let active = true;
+
+    listJobs(listParams)
       .catch(() => EMPTY_PAGE)
       .then((page) => {
-        if (active) setResult(page);
+        if (active) setFetchedPage({ key: paramsKey, page });
       });
 
     return () => {
       active = false;
     };
-  }, [filters]);
+  }, [listParams, paramsKey, cachedPage]);
 
   useEffect(() => {
-    if (!profileComplete || session === undefined) return;
+    if (!profileComplete || session === undefined || cachedRecommended) return;
     let active = true;
 
     const request = session
@@ -97,13 +125,13 @@ export default function JobsPage() {
     request
       .catch(() => [])
       .then((jobs) => {
-        if (active) setRecommended(jobs.slice(0, RECOMMENDATION_LIMIT));
+        if (active) setFetchedRecommended(jobs.slice(0, RECOMMENDATION_LIMIT));
       });
 
     return () => {
       active = false;
     };
-  }, [profileComplete, session]);
+  }, [profileComplete, session, cachedRecommended]);
 
   const cityOptions = filters.city ? [filters.city] : citiesOf(filters.province || undefined);
 
@@ -253,7 +281,9 @@ export default function JobsPage() {
         </div>
 
         <div className="lg:col-span-5">
-          {profileComplete ? (
+          {resumeLoading ? (
+            <ProfilePanelSkeleton />
+          ) : profileComplete ? (
             <RecommendationPanel jobs={recommended} percent={percent} />
           ) : (
             <IncompleteProfilePanel resume={resume} percent={percent} />
@@ -366,23 +396,31 @@ export default function JobsPage() {
           </div>
 
           {result === null ? (
-            <div
-              aria-busy="true"
-              className="flex flex-col divide-y divide-outline border-y border-outline"
-            >
-              {[0, 1, 2, 3].map((row) => (
-                <div
-                  key={row}
-                  className="flex items-center justify-between gap-grid-4 px-grid-4 py-card-pad"
-                >
-                  <div className="flex w-full flex-col gap-grid-1">
-                    <div className="h-6 w-56 rounded-control bg-paper-shadow" />
-                    <div className="h-5 w-80 rounded-control bg-surface-subtle" />
+            view === 'cards' ? (
+              <ListSkeleton
+                count={4}
+                variant="job"
+                className="grid-cols-1 gap-grid-4 md:grid-cols-2"
+              />
+            ) : (
+              <div
+                aria-busy="true"
+                className="flex animate-pulse flex-col divide-y divide-outline border-y border-outline"
+              >
+                {[0, 1, 2, 3].map((row) => (
+                  <div
+                    key={row}
+                    className="flex items-center justify-between gap-grid-4 px-grid-4 py-card-pad"
+                  >
+                    <div className="flex w-full flex-col gap-grid-1">
+                      <div className="h-6 w-56 max-w-full rounded-control bg-paper-shadow" />
+                      <div className="h-5 w-80 max-w-full rounded-control bg-surface-subtle" />
+                    </div>
+                    <div className="h-5 w-24 shrink-0 rounded-control bg-surface-subtle" />
                   </div>
-                  <div className="h-5 w-24 shrink-0 rounded-control bg-surface-subtle" />
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )
           ) : result.items.length === 0 ? (
             <div className="flex flex-col items-start gap-grid-3 rounded-card border border-outline p-card-pad-lg">
               <p className="font-body text-body-md text-text-secondary">
@@ -402,7 +440,13 @@ export default function JobsPage() {
               </button>
             </div>
           ) : view === 'cards' ? (
-            <ul className="grid grid-cols-1 gap-grid-4 md:grid-cols-2">
+            <ul
+              aria-busy={fetching}
+              className={[
+                'grid grid-cols-1 gap-grid-4 transition-opacity duration-150 md:grid-cols-2',
+                fetching ? 'opacity-60' : '',
+              ].join(' ')}
+            >
               {result.items.map((job) => (
                 <li key={job.id}>
                   <JobCard job={job} />
@@ -410,7 +454,13 @@ export default function JobsPage() {
               ))}
             </ul>
           ) : (
-            <ul className="divide-y divide-outline border-y border-outline">
+            <ul
+              aria-busy={fetching}
+              className={[
+                'divide-y divide-outline border-y border-outline transition-opacity duration-150',
+                fetching ? 'opacity-60' : '',
+              ].join(' ')}
+            >
               {result.items.map((job) => (
                 <li key={job.id}>
                   <Link
@@ -519,14 +569,14 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
       </div>
 
       {jobs === null ? (
-        <div aria-busy="true" className="flex flex-col gap-grid-2">
+        <div aria-busy="true" className="flex animate-pulse flex-col gap-grid-2">
           {[0, 1, 2].map((row) => (
             <div
               key={row}
               className="flex flex-col gap-grid-1 rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-2"
             >
-              <div className="h-4 w-40 rounded-control bg-paper-shadow" />
-              <div className="h-4 w-52 rounded-control bg-surface-subtle" />
+              <div className="h-4 w-40 max-w-full rounded-control bg-paper-shadow" />
+              <div className="h-4 w-52 max-w-full rounded-control bg-surface-subtle" />
             </div>
           ))}
         </div>
@@ -560,6 +610,31 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
         </ul>
       )}
     </section>
+  );
+}
+
+function ProfilePanelSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      className="flex h-full animate-pulse flex-col justify-between gap-grid-4 rounded-panel border border-outline bg-dark-tan p-card-pad-lg"
+    >
+      <div className="flex flex-col gap-grid-3">
+        <div className="flex items-center justify-between gap-grid-3">
+          <div className="flex items-center gap-grid-3">
+            <div className="h-9 w-9 shrink-0 rounded-control bg-paper-shadow" />
+            <div className="h-5 w-44 rounded-control bg-paper-shadow" />
+          </div>
+          <div className="h-6 w-12 rounded-control bg-paper-shadow" />
+        </div>
+        <div className="h-2.5 w-full rounded-full bg-surface-raised" />
+        <div className="h-4 w-5/6 rounded-control bg-surface-subtle" />
+      </div>
+      <div className="flex items-center justify-between gap-grid-3 border-t border-outline pt-grid-2">
+        <div className="h-4 w-32 rounded-control bg-surface-subtle" />
+        <div className="h-9 w-36 rounded-control bg-paper-shadow" />
+      </div>
+    </div>
   );
 }
 

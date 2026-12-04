@@ -1,3 +1,4 @@
+import { cachedFetch, getCached } from './cache';
 import { ApiError, apiFetch } from './client';
 import type {
   Company,
@@ -50,32 +51,60 @@ async function orUndefinedIfMissing<T>(request: Promise<T>): Promise<T | undefin
   }
 }
 
-export function listJobs(params: {
+export interface ListJobsParams {
   query: JobQuery;
   sort?: JobSort;
   page?: number;
   pageSize?: number;
-}): Promise<Page<JobSummary>> {
+}
+
+function jobsSearch(params: ListJobsParams): string {
   const { query, sort = 'default', page, pageSize } = params;
-  const search = toQueryString({
+  return toQueryString({
     ...query,
     sort: sort === 'default' ? undefined : sort,
     page,
     pageSize,
   });
-  return apiFetch(`/jobs${search}`);
+}
+
+export function peekJobs(params: ListJobsParams): Page<JobSummary> | undefined {
+  return getCached<Page<JobSummary>>(`public:jobs:${jobsSearch(params)}`);
+}
+
+export function listJobs(params: ListJobsParams): Promise<Page<JobSummary>> {
+  const search = jobsSearch(params);
+  return cachedFetch(`public:jobs:${search}`, () => apiFetch<Page<JobSummary>>(`/jobs${search}`));
+}
+
+export function peekRecommendedJobs(limit = 5): RecommendedJob[] | undefined {
+  return getCached<RecommendedJob[]>(`user:jobs:recommendations:${limit}`);
 }
 
 export function listRecommendedJobs(limit = 5): Promise<RecommendedJob[]> {
-  return apiFetch(`/jobs/recommendations${toQueryString({ limit })}`);
+  return cachedFetch(`user:jobs:recommendations:${limit}`, () =>
+    apiFetch<RecommendedJob[]>(`/jobs/recommendations${toQueryString({ limit })}`),
+  );
+}
+
+export function peekRandomJobs(limit = 5): JobSummary[] | undefined {
+  return getCached<JobSummary[]>(`public:jobs:random:${limit}`);
 }
 
 export function listRandomJobs(limit = 5): Promise<JobSummary[]> {
-  return apiFetch(`/jobs/recommendations/random${toQueryString({ limit })}`);
+  return cachedFetch(`public:jobs:random:${limit}`, () =>
+    apiFetch<JobSummary[]>(`/jobs/recommendations/random${toQueryString({ limit })}`),
+  );
+}
+
+export function peekJob(id: string): JobDetail | undefined {
+  return getCached<JobDetail | undefined>(`public:job:${id}`);
 }
 
 export function getJob(id: string): Promise<JobDetail | undefined> {
-  return orUndefinedIfMissing(apiFetch<JobDetail>(`/jobs/${encodeURIComponent(id)}`));
+  return cachedFetch(`public:job:${id}`, () =>
+    orUndefinedIfMissing(apiFetch<JobDetail>(`/jobs/${encodeURIComponent(id)}`)),
+  );
 }
 
 // Unlike /jobs and the recommendation endpoints, /similar wraps each item as { job, company }.
@@ -87,21 +116,46 @@ export function toJobSummary(item: SimilarItem): JobSummary {
   return { ...item.job, company: { id, name, initials, logoUrl } };
 }
 
-export async function listSimilarJobs(id: string, limit = 5): Promise<JobSummary[]> {
-  const items = await apiFetch<SimilarItem[]>(
-    `/jobs/${encodeURIComponent(id)}/similar${toQueryString({ limit })}`,
-  );
-  return items.map(toJobSummary);
+export function peekSimilarJobs(id: string, limit = 5): JobSummary[] | undefined {
+  return getCached<JobSummary[]>(`public:job:${id}:similar:${limit}`);
+}
+
+export function listSimilarJobs(id: string, limit = 5): Promise<JobSummary[]> {
+  return cachedFetch(`public:job:${id}:similar:${limit}`, async () => {
+    const items = await apiFetch<SimilarItem[]>(
+      `/jobs/${encodeURIComponent(id)}/similar${toQueryString({ limit })}`,
+    );
+    return items.map(toJobSummary);
+  });
+}
+
+export function peekJobsOfCompany(companyId: string): Job[] | undefined {
+  return getCached<Job[]>(`public:company:${companyId}:jobs`);
 }
 
 export function listJobsOfCompany(companyId: string): Promise<Job[]> {
-  return apiFetch(`/companies/${encodeURIComponent(companyId)}/jobs?status=open`);
+  return cachedFetch(`public:company:${companyId}:jobs`, () =>
+    apiFetch<Job[]>(`/companies/${encodeURIComponent(companyId)}/jobs?status=open`),
+  );
+}
+
+export function peekCompanies(params: { industry?: Industry | '' } = {}): Company[] | undefined {
+  return getCached<Company[]>(`public:companies:${toQueryString(params)}`);
 }
 
 export function listCompanies(params: { industry?: Industry | '' } = {}): Promise<Company[]> {
-  return apiFetch(`/companies${toQueryString(params)}`);
+  const search = toQueryString(params);
+  return cachedFetch(`public:companies:${search}`, () =>
+    apiFetch<Company[]>(`/companies${search}`),
+  );
+}
+
+export function peekCompany(id: string): Company | undefined {
+  return getCached<Company | undefined>(`public:company:${id}`);
 }
 
 export function getCompany(id: string): Promise<Company | undefined> {
-  return orUndefinedIfMissing(apiFetch<Company>(`/companies/${encodeURIComponent(id)}`));
+  return cachedFetch(`public:company:${id}`, () =>
+    orUndefinedIfMissing(apiFetch<Company>(`/companies/${encodeURIComponent(id)}`)),
+  );
 }

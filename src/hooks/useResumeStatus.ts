@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RESUME_MODULE_KEYS, getResumeStatus } from '../services/resume';
+import { RESUME_MODULE_KEYS, getResumeStatus, peekResumeStatus } from '../services/resume';
 import type { ResumeStatus } from '../services/resume';
 import { useSession } from './useSession';
 
@@ -10,7 +10,7 @@ const EMPTY_STATUS: ResumeStatus = {
 
 export function useResumeStatus() {
   const session = useSession();
-  const [data, setData] = useState<ResumeStatus | null>(null);
+  const [data, setData] = useState<ResumeStatus | null>(() => peekResumeStatus() ?? null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -18,7 +18,7 @@ export function useResumeStatus() {
     if (!session) return;
     let active = true;
 
-    getResumeStatus()
+    getResumeStatus({ force: attempt > 0 })
       .then((next) => {
         if (!active) return;
         setData(next);

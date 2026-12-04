@@ -40,20 +40,27 @@ export default function UploadField({
   }
 
   return (
-    <div className="flex flex-col gap-grid-2">
-      <input
-        type="file"
-        accept=".pdf,.jpg,.jpeg,.png"
-        onChange={handleFile}
-        disabled={uploading}
-        className="font-body text-body-sm"
-      />
-      <span className="font-meta text-meta-sm text-text-muted">{t.profile.uploadHint}</span>
-      {uploading && <span className="font-meta text-meta-sm">{t.profile.saving}</span>}
+    <div className="flex flex-col gap-grid-2 rounded-control border border-dashed border-outline bg-surface p-grid-3">
+      <div className="flex flex-wrap items-center gap-grid-3">
+        <label className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle">
+          <span>{uploading ? t.profile.saving : t.profile.uploadCta}</span>
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={handleFile}
+            disabled={uploading}
+            className="sr-only"
+          />
+        </label>
+
+        {value && (
+          <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
+            {t.profile.uploadedFile}
+          </span>
+        )}
+      </div>
+      <span className="font-meta text-meta-sm text-text-secondary">{t.profile.uploadHint}</span>
       {error && <span className="font-meta text-meta-sm text-primary">{t.state.error}</span>}
-      {value && (
-        <span className="font-meta text-meta-sm text-text-secondary">{t.profile.uploadedFile}</span>
-      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ export interface NavMessages {
   classes: string;
   messages: string;
   profile: string;
+  settings: string;
   login: string;
   logout: string;
 }
@@ -145,11 +146,63 @@ export interface EnumsMessages {
 
 export interface ProfileMessages {
   title: string;
+  pageTitle: string;
   lead: string;
   completeness: string;
+  modulesCount: string;
+  resumeIndexTitle: string;
+  gateTarget: string;
+  gateMeta: string;
+  gateRemaining: string;
+  gateMet: string;
+  railHelper: string;
+  browseJobs: string;
+  jobIntention: string;
+  intentionEmpty: string;
+  gateBannerZeroTitle: string;
+  gateBannerZeroBody: string;
+  gateBannerTitle: string;
+  gateBannerBody: string;
+  gateBannerReadyTitle: string;
+  gateBannerReadyBody: string;
+  completeResume: string;
+  comingSoon: string;
+  uploadCv: {
+    dropTitle: string;
+    dropHint: string;
+    choose: string;
+    replace: string;
+    clear: string;
+    import: string;
+    importing: string;
+    done: string;
+    modeMerge: string;
+    modeMergeHint: string;
+    modeReplace: string;
+    modeReplaceHint: string;
+    replaceConfirm: string;
+    resultTitle: string;
+    resultEmpty: string;
+    notPdf: string;
+    tooLarge: string;
+  };
+  tools: {
+    heading: string;
+    smartMatching: string;
+    smartMatchingDesc: string;
+    growthRecord: string;
+    growthRecordDesc: string;
+    messages: string;
+    messagesDesc: string;
+  };
   add: string;
   edit: string;
   delete: string;
+  deleteAll: string;
+  view: string;
+  auto: string;
+  active: string;
+  close: string;
   save: string;
   saving: string;
   cancel: string;
@@ -157,6 +210,8 @@ export interface ProfileMessages {
   filled: string;
   notFilled: string;
   removeConfirm: string;
+  updateResume: string;
+  uploadResume: string;
   uploadHint: string;
   uploadCta: string;
   uploadedFile: string;
@@ -165,8 +220,131 @@ export interface ProfileMessages {
   version: string;
   change: string;
   updatedAt: string;
+  entryLabel: string;
+  addEntry: string;
+  livePreview: string;
+  cvSheet: string;
+  previewEmpty: string;
+  savedStatus: string;
+  unsavedStatus: string;
   modules: Record<ResumeModuleKey, string>;
   fields: Record<string, string>;
+}
+
+export interface SettingsMessages {
+  title: string;
+  backProfile: string;
+  heroLabel: string;
+  networkError: string;
+  retry: string;
+  saveSuccess: string;
+  dismiss: string;
+  sections: {
+    account: string;
+    security: string;
+    notifications: string;
+    privacy: string;
+    preferences: string;
+    danger: string;
+  };
+  account: {
+    emailLabel: string;
+    verified: string;
+    changeEmail: string;
+    otpTitle: string;
+    cancel: string;
+    verify: string;
+    emailPlaceholder: string;
+    codePlaceholder: string;
+    emailUpdated: string;
+    otpInvalid: string;
+    displayNameLabel: string;
+    usernameLabel: string;
+    usernameAvailable: string;
+    usernameTaken: string;
+    usernameInvalid: string;
+  };
+  security: {
+    changePassword: string;
+    currentPlaceholder: string;
+    newPlaceholder: string;
+    confirmPlaceholder: string;
+    strengthIdle: string;
+    strengthWeak: string;
+    strengthFair: string;
+    strengthStrong: string;
+    mismatch: string;
+    twoFactor: string;
+    twoFactorHint: string;
+    sessions: string;
+    thisDevice: string;
+    logout: string;
+    noSessions: string;
+    sessionEmpty: string;
+  };
+  notifications: {
+    channels: { email: string; push: string; off: string };
+    applications: { title: string; desc: string };
+    interviews: { title: string; desc: string };
+    system: { title: string; desc: string };
+    courses: { title: string; desc: string };
+    weekly: { title: string; desc: string };
+  };
+  privacy: {
+    visibilityLabel: string;
+    visibility: { public: string; unlisted: string; 'apply-only': string };
+    visibilityExplain: { public: string; unlisted: string; 'apply-only': string };
+    publicFieldsLabel: string;
+    publicFields: { photo: string; phone: string; birthDate: string; salary: string };
+    hideFromEmployer: string;
+    hideFromEmployerHint: string;
+  };
+  preferences: {
+    language: string;
+    dateFormat: string;
+    timezone: string;
+  };
+  danger: {
+    description: string;
+    deleteAccount: string;
+    warning: string;
+    confirmPlaceholder: string;
+    confirm: string;
+    unavailable: string;
+  };
+  rail: {
+    title: string;
+    description: string;
+    photo: string;
+    settings: string;
+    contact: string;
+    links: string;
+    salary: string;
+    jobIntention: string;
+    resumeOne: string;
+    resumeTen: string;
+  };
+  unsavedOne: string;
+  unsavedMany: string;
+  discard: string;
+  save: string;
+  saving: string;
+  photo: {
+    title: string;
+    dropTitle: string;
+    dropHint: string;
+    browse: string;
+    zoom: string;
+    uploading: string;
+    success: string;
+    tooLarge: string;
+    invalidType: string;
+    remove: string;
+    cancel: string;
+    save: string;
+    apply: string;
+    close: string;
+  };
 }
 
 export interface Messages {
@@ -257,6 +435,7 @@ export interface Messages {
     backToLogin: string;
   };
   profile: ProfileMessages;
+  settings: SettingsMessages;
   welcome: {
     title: string;
     greeting: string;
