@@ -73,12 +73,6 @@ export interface ResumeResource<T extends ResumeEntry> {
   remove(id: string): Promise<void>;
 }
 
-/** 
-export function insertResumeEntry<T extends ResumeEntry>() {
-  return apiFetch<T>(`/users/me/${Resume}`, { method: 'POST', body: JSON.stringify(body) });
-}
-*/
-
 export function createResumeResource<T extends ResumeEntry>(path: string): ResumeResource<T> {
   const base = `/users/me/${path}`;
   const cacheKey = `user:resume:${path}`;
