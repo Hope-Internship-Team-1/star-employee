@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { invalidateCache } from '../services/cache';
 import {
   careerPlan,
   educations,
@@ -11,6 +12,7 @@ import {
 beforeEach(() => vi.stubEnv('VITE_API_BASE_URL', 'https://api.test'));
 
 afterEach(() => {
+  invalidateCache();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });

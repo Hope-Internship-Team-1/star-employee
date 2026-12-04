@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import CompanyLogo from '../CompanyLogo';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import type { JobSummary } from '../../services/types';
 import { formatSalary, postedLabel } from '../../lib/format';
@@ -17,12 +18,7 @@ export default function JobCard({ job }: { job: JobSummary }) {
     >
       <div className="flex items-start justify-between gap-grid-3">
         <div className="flex min-w-0 items-center gap-grid-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary font-title text-title-sm text-on-primary"
-          >
-            {company.initials}
-          </span>
+          <CompanyLogo company={company} size="sm" />
           <div className="min-w-0">
             <h3 className="truncate font-title text-title-sm text-on-surface">
               {job.title[locale]}

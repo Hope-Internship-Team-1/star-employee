@@ -8,18 +8,23 @@ export function useResumeResource<T extends ResumeEntry>(resource: ResumeResourc
   const [error, setError] = useState(false);
 
   const load = useCallback(() => {
+    let active = true;
     resource
       .list()
       .then((next) => {
+        if (!active) return;
         setItems(next);
         setError(false);
       })
-      .catch(() => setError(true));
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [resource]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => load(), [load]);
 
   return {
     items,

@@ -167,6 +167,25 @@ export interface ProfileMessages {
   gateBannerReadyBody: string;
   completeResume: string;
   comingSoon: string;
+  uploadCv: {
+    dropTitle: string;
+    dropHint: string;
+    choose: string;
+    replace: string;
+    clear: string;
+    import: string;
+    importing: string;
+    done: string;
+    modeMerge: string;
+    modeMergeHint: string;
+    modeReplace: string;
+    modeReplaceHint: string;
+    replaceConfirm: string;
+    resultTitle: string;
+    resultEmpty: string;
+    notPdf: string;
+    tooLarge: string;
+  };
   tools: {
     heading: string;
     smartMatching: string;

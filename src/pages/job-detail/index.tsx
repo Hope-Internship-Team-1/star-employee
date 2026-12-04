@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
+import CompanyLogo from '../../components/CompanyLogo';
 import CompletenessMeter, { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import { ArrowRightIcon, ChevronLeftIcon, MapPinIcon, StarIcon } from '../../components/Icon';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary, postedLabel } from '../../lib/format';
 import { idFromResourcePath, resourcePath } from '../../lib/slug';
-import { getJob, listJobsOfCompany, listSimilarJobs } from '../../services/jobs';
+import {
+  getJob,
+  listJobsOfCompany,
+  listSimilarJobs,
+  peekJob,
+  peekJobsOfCompany,
+  peekSimilarJobs,
+} from '../../services/jobs';
 import type { Job, JobDetail, JobSummary } from '../../services/types';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 
@@ -16,42 +24,101 @@ export default function JobDetailPage() {
   const path = useLocalePath();
   const { jobId } = useParams();
 
-  const [record, setRecord] = useState<JobDetail | null | undefined>(undefined);
-  const [similar, setSimilar] = useState<JobSummary[]>([]);
-  const [siblings, setSiblings] = useState<Job[]>([]);
+  const id = idFromResourcePath(jobId);
+  const cachedRecord = id ? peekJob(id) : undefined;
+  const cachedSimilar = id ? peekSimilarJobs(id) : undefined;
+  const cachedSiblings = cachedRecord ? peekJobsOfCompany(cachedRecord.job.companyId) : undefined;
+
+  const [loaded, setLoaded] = useState<{
+    id: string;
+    record: JobDetail | null;
+    similar: JobSummary[];
+    siblings: Job[];
+  } | null>(null);
   const { status: resume } = useResumeStatus();
 
-  const id = idFromResourcePath(jobId);
+  const current = loaded?.id === id ? loaded : null;
+  const record = !id ? null : (cachedRecord ?? (current ? current.record : undefined));
+  const similar = cachedSimilar ?? current?.similar ?? [];
+  const siblings = cachedSiblings ?? current?.siblings ?? [];
 
   useEffect(() => {
+    if (!id) return;
+    if (cachedRecord && cachedSimilar && cachedSiblings) return;
     let active = true;
 
     (async () => {
-      const found = id ? await getJob(id).catch(() => undefined) : undefined;
+      const found = cachedRecord ?? (await getJob(id).catch(() => undefined));
       if (!active) return;
-      setRecord(found ?? null);
 
-      if (found) {
-        const [near, all] = await Promise.all([
-          listSimilarJobs(found.job.id).catch(() => []),
-          listJobsOfCompany(found.job.companyId).catch(() => []),
-        ]);
-        if (active) {
-          setSimilar(near);
-          setSiblings(all);
-        }
+      if (!found) {
+        setLoaded({ id, record: null, similar: [], siblings: [] });
+        return;
+      }
+
+      setLoaded({
+        id,
+        record: found,
+        similar: peekSimilarJobs(found.job.id) ?? [],
+        siblings: peekJobsOfCompany(found.job.companyId) ?? [],
+      });
+
+      const [near, all] = await Promise.all([
+        listSimilarJobs(found.job.id).catch(() => []),
+        listJobsOfCompany(found.job.companyId).catch(() => []),
+      ]);
+      if (active) {
+        setLoaded({ id, record: found, similar: near, siblings: all });
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, cachedRecord, cachedSimilar, cachedSiblings]);
 
   if (record === undefined) {
     return (
       <Container className="py-section-md">
-        <p className="font-body text-body-md text-text-secondary">{t.state.loading}</p>
+        <div className="flex animate-pulse flex-col gap-card-pad-lg" aria-busy="true">
+          <span role="status" className="sr-only">
+            {t.state.loading}
+          </span>
+          <div className="h-5 w-28 rounded-control bg-surface-subtle" />
+          <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[1fr_320px]">
+            <div className="flex flex-col gap-section-sm">
+              <div className="flex flex-col gap-card-pad border-b border-outline pb-section-sm">
+                <div className="h-10 w-2/3 max-w-full rounded-control bg-paper-shadow" />
+                <div className="flex flex-wrap gap-grid-2">
+                  {[0, 1, 2, 3].map((chip) => (
+                    <div key={chip} className="h-7 w-24 rounded-full bg-surface-subtle" />
+                  ))}
+                </div>
+                <div className="h-24 w-full rounded-panel bg-dark-tan" />
+                <div className="h-11 w-32 rounded-control bg-paper-shadow" />
+              </div>
+              <div className="flex flex-col gap-grid-3">
+                <div className="h-6 w-44 rounded-control bg-paper-shadow" />
+                <div className="h-4 w-full rounded-control bg-surface-subtle" />
+                <div className="h-4 w-11/12 rounded-control bg-surface-subtle" />
+                <div className="h-4 w-4/5 rounded-control bg-surface-subtle" />
+              </div>
+            </div>
+            <div className="flex flex-col gap-card-pad">
+              <div className="h-16 rounded-card border border-outline bg-surface-raised" />
+              <div className="h-28 rounded-card bg-dark-tan" />
+              <div className="flex flex-col gap-grid-3 border-t border-outline pt-grid-4">
+                <div className="h-5 w-32 rounded-control bg-paper-shadow" />
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="flex flex-col gap-grid-1">
+                    <div className="h-4 w-44 rounded-control bg-paper-shadow" />
+                    <div className="h-3 w-56 rounded-control bg-surface-subtle" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </Container>
     );
   }
@@ -206,12 +273,7 @@ export default function JobDetailPage() {
             className="flex flex-col justify-between gap-grid-4 rounded-card border border-dark-tan bg-surface-raised p-card-pad-lg sm:flex-row sm:items-center"
           >
             <div className="flex min-w-0 items-center gap-grid-4">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary font-title text-title-sm text-on-primary"
-              >
-                {company.initials}
-              </span>
+              <CompanyLogo company={company} size="md" />
               <div className="flex min-w-0 flex-col gap-grid-1">
                 <h2 className="font-title text-title-sm text-on-surface">{company.name}</h2>
                 <p className="font-body text-body-sm text-text-secondary">

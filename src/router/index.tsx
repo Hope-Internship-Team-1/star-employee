@@ -1,20 +1,22 @@
 import { createBrowserRouter } from 'react-router-dom';
 import SiteLayout from '../layouts/SiteLayout';
 import { LocaleProvider } from '../i18n/LocaleProvider';
-import CompaniesPage from '../pages/companies';
-import CompanyPage from '../pages/company-detail';
 import ErrorPage from '../pages/error';
-import HomePage from '../pages/home';
-import JobDetailPage from '../pages/job-detail';
-import JobsPage from '../pages/jobs';
-import LoginPage from '../pages/login';
-import MyProfilePage from '../pages/my-profile';
-import RegisterPage from '../pages/register';
-import RegisterCodePage from '../pages/register/code';
-import RegisterSetupPage from '../pages/register/setup';
-import SettingsPage from '../pages/settings';
-import WelcomePage from '../pages/welcome';
 import { localeLoader } from './localeLoader';
+import {
+  CompaniesPage,
+  CompanyPage,
+  HomePage,
+  JobDetailPage,
+  JobsPage,
+  LoginPage,
+  MyProfilePage,
+  RegisterCodePage,
+  RegisterPage,
+  RegisterSetupPage,
+  SettingsPage,
+  WelcomePage,
+} from './pages';
 import { requireAuth } from './requireAuth';
 
 const router = createBrowserRouter([

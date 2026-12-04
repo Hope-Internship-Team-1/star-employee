@@ -1,3 +1,4 @@
+import { invalidateCache } from './cache';
 import { ApiError, apiFetch } from './client';
 import type { User } from './types';
 
@@ -48,11 +49,13 @@ export function refreshSession(): Promise<User | null> {
 }
 
 export function setSession(user: User | null) {
+  invalidateCache('user:');
   pending = Promise.resolve(user);
   publish(user);
 }
 
 export function clearSession() {
+  invalidateCache('user:');
   pending = null;
   publish(undefined);
 }
