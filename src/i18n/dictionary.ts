@@ -13,6 +13,7 @@ export interface NavMessages {
   settings: string;
   login: string;
   logout: string;
+  resume: string;
 }
 
 export interface HomeMessages {
@@ -144,7 +145,7 @@ export interface EnumsMessages {
   scale: Record<string, string>;
 }
 
-export interface ProfileMessages {
+export interface ResumeMessages {
   title: string;
   pageTitle: string;
   lead: string;
@@ -230,6 +231,25 @@ export interface ProfileMessages {
   modules: Record<ResumeModuleKey, string>;
   fields: Record<string, string>;
 }
+
+export interface ProfileMessages {
+  linkPortfolio: string;
+  coverEyebrow: string; // {handle}
+  gateHeading: string; // {gate}, {missing}
+  intRoleLbl: string;
+  intSalaryLbl: string;
+  intCityLbl: string;
+  intStatusLbl: string;
+  jobStatus: Record<'active' | 'open' | 'not-looking', string>;
+  missingPanelTitle: string;
+  missingPanelDesc: string; // {missing}, {gate}
+  footerProfileId: string; // {id}
+  footerVersion: string; // {version}
+  footerUpdated: string; // {date}
+  present: string;
+  yearsShort: string;
+}
+
 
 export interface SettingsMessages {
   title: string;
@@ -434,6 +454,7 @@ export interface Messages {
     resendIn: string;
     backToLogin: string;
   };
+  resume: ResumeMessages;
   profile: ProfileMessages;
   settings: SettingsMessages;
   welcome: {

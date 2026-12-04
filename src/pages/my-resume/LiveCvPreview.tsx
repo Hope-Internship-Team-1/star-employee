@@ -29,7 +29,7 @@ export default function LiveCvPreview({
   overrideMeta,
 }: Props) {
   const t = useMessages();
-  const displayName = overrideName || user?.name || user?.email || t.profile.notFilled;
+  const displayName = overrideName || user?.name || user?.email || t.resume.notFilled;
   const displayMeta =
     overrideMeta ?? ([user?.city, user?.phone].filter(Boolean).join(' · ') || user?.email || '');
 
@@ -39,9 +39,9 @@ export default function LiveCvPreview({
     <aside className="flex flex-col gap-grid-2 lg:sticky lg:top-4">
       <div className="flex items-center justify-between gap-grid-2">
         <span className="font-mono text-mono-meta text-text-secondary">
-          {t.profile.livePreview}
+          {t.resume.livePreview}
         </span>
-        <span className="font-mono text-mono-meta text-text-secondary">{t.profile.cvSheet}</span>
+        <span className="font-mono text-mono-meta text-text-secondary">{t.resume.cvSheet}</span>
       </div>
 
       <div className="flex min-h-[360px] flex-col gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg">
@@ -71,7 +71,7 @@ export default function LiveCvPreview({
                 <div key={`${item.title}-${idx}`} className="flex flex-col gap-grid-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-grid-2">
                     <span className="font-label text-label-md text-on-surface">
-                      {item.title || t.profile.notFilled}
+                      {item.title || t.resume.notFilled}
                     </span>
                     {item.meta && (
                       <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
@@ -97,7 +97,7 @@ export default function LiveCvPreview({
               <div className="h-5 w-3/4 rounded-control border border-dashed border-outline bg-surface-subtle" />
               <div className="h-4 w-1/2 rounded-control border border-dashed border-outline bg-surface-subtle" />
               <p className="font-mono text-mono-meta text-text-secondary">
-                {t.profile.previewEmpty}
+                {t.resume.previewEmpty}
               </p>
             </div>
           )}

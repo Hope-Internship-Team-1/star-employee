@@ -57,7 +57,7 @@ export default function Header() {
     { to: path('/companies'), label: t.nav.companies },
     { to: path('/career-classes'), label: t.nav.classes },
     { to: path('/messages'), label: t.nav.messages },
-    { to: path('/my-profile'), label: t.nav.profile },
+    { to: path('/my-resume'), label: t.nav.resume },
   ];
 
   return (
