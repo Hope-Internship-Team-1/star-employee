@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
+import CompanyLogo from '../../components/CompanyLogo';
 import { ChevronLeftIcon, StarIcon } from '../../components/Icon';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary } from '../../lib/format';
@@ -136,12 +137,7 @@ export default function CompanyPage() {
 
         <header className="flex flex-col justify-between gap-card-pad-lg rounded-panel border border-outline bg-dark-tan p-card-pad-lg sm:flex-row sm:items-center">
           <div className="flex items-center gap-card-pad">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-control bg-primary font-title text-title-md text-on-primary"
-            >
-              {company.initials}
-            </span>
+            <CompanyLogo company={company} size="lg" />
             <div className="flex min-w-0 flex-col gap-grid-1">
               <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-lg">
                 {company.name}
