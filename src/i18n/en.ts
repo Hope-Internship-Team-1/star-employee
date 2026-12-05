@@ -19,6 +19,8 @@ export const en: Messages = {
     settings: 'Settings',
     login: 'Log in',
     logout: 'Log out',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
   },
   home: {
     title: 'Find IT work in Indonesia, in your language',

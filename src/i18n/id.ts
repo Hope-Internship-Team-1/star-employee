@@ -19,6 +19,8 @@ export const id: Messages = {
     login: 'Masuk',
     resume: 'Resume',
     logout: 'Keluar',
+    openMenu: 'Buka menu navigasi',
+    closeMenu: 'Tutup menu navigasi',
   },
   home: {
     title: 'Temukan kerja IT di Indonesia, dalam bahasamu',

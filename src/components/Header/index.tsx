@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Brand from '../Brand';
 import Container from '../Container';
+import {
+  BookOpenIcon,
+  BriefcaseIcon,
+  BuildingIcon,
+  ChevronDownIcon,
+  FileTextIcon,
+  HomeIcon,
+  MessageSquareIcon,
+} from '../Icon';
+import { StarIcon } from '../Icons';
 import LocaleSwitch from '../LocaleSwitch';
 import { useLocalePath, useMessages } from '../../i18n';
 import { useSession } from '../../hooks/useSession';
@@ -21,10 +31,14 @@ const menuItemClass =
 export default function Header() {
   const t = useMessages();
   const path = useLocalePath();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const session = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavPath, setMobileNavPath] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const mobileNavOpen = mobileNavPath === pathname;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -45,25 +59,122 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!mobileNavRef.current?.contains(event.target as Node)) setMobileNavPath(null);
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileNavPath(null);
+    }
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileNavOpen]);
+
   async function onLogout() {
     setMenuOpen(false);
+    setMobileNavPath(null);
     await logout();
     navigate(path(), { replace: true });
   }
 
   const links = [
-    { to: path(), label: t.nav.home, end: true },
-    { to: path('/jobs'), label: t.nav.jobs },
-    { to: path('/companies'), label: t.nav.companies },
-    { to: path('/career-classes'), label: t.nav.classes },
-    { to: path('/messages'), label: t.nav.messages },
-    { to: path('/my-resume'), label: t.nav.resume },
+    { to: path(), label: t.nav.home, end: true, icon: HomeIcon },
+    { to: path('/jobs'), label: t.nav.jobs, icon: BriefcaseIcon },
+    { to: path('/companies'), label: t.nav.companies, icon: BuildingIcon },
+    { to: path('/career-classes'), label: t.nav.classes, icon: BookOpenIcon },
+    { to: path('/messages'), label: t.nav.messages, icon: MessageSquareIcon },
+    { to: path('/my-resume'), label: t.nav.resume, icon: FileTextIcon },
   ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-outline bg-surface">
-      <Container className="flex h-24 items-center justify-between gap-card-pad-lg">
-        <Brand compact />
+      <Container className="flex h-[72px] items-center justify-between gap-grid-4 lg:h-24 lg:gap-card-pad-lg">
+        <div className="hidden lg:inline-flex">
+          <Brand compact />
+        </div>
+
+        <div ref={mobileNavRef} className="relative lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setMobileNavPath((current) => (current === pathname ? null : pathname));
+            }}
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-nav"
+            aria-label={mobileNavOpen ? t.nav.closeMenu : t.nav.openMenu}
+            className="group inline-flex items-center gap-grid-3 rounded-control text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className="flex flex-col items-center gap-0.5 pt-1">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary transition-colors duration-hover-colour ease-hover-colour group-hover:bg-primary-hover">
+                <StarIcon size={18} />
+              </span>
+              <ChevronDownIcon
+                size={12}
+                strokeWidth={2}
+                className={`transition-transform duration-hover-colour ease-hover-colour ${
+                  mobileNavOpen
+                    ? 'rotate-180 text-primary'
+                    : 'text-text-secondary group-hover:text-on-surface'
+                }`}
+              />
+            </span>
+            <span className="hidden whitespace-nowrap font-title text-title-md text-on-surface sm:inline">
+              {t.brand.name}
+            </span>
+          </button>
+
+          {mobileNavOpen && (
+            <nav
+              id="mobile-nav"
+              aria-label="Primary"
+              className="page-enter absolute left-0 top-[calc(100%+10px)] z-40 w-60 rounded-card border border-outline bg-surface-raised p-grid-2 shadow-[0_12px_32px_-8px_rgba(36,33,29,0.14)]"
+            >
+              <div className="mb-grid-1 border-b border-outline px-grid-3 pb-grid-2 pt-grid-1 font-mono text-meta-sm text-text-muted sm:hidden">
+                {t.brand.name}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {links.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      end={link.end}
+                      onClick={() => setMobileNavPath(null)}
+                      className={({ isActive }) =>
+                        [
+                          'flex w-full items-center gap-grid-3 rounded-control px-grid-3 py-2.5 text-label-md transition-colors duration-hover-colour ease-hover-colour focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                          isActive
+                            ? 'bg-terracotta-soft/75 font-label text-primary'
+                            : 'font-body text-on-surface hover:bg-surface-subtle',
+                        ].join(' ')
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <Icon
+                            size={16}
+                            className={isActive ? 'text-primary' : 'text-text-secondary'}
+                          />
+                          <span>{link.label}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
+        </div>
 
         <nav aria-label="Primary" className="hidden items-center gap-section-sm lg:flex">
           {links.map((link) => (
@@ -85,7 +196,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-card-pad-lg">
+        <div className="flex items-center gap-grid-4 lg:gap-card-pad-lg">
           <LocaleSwitch />
           {session === null && (
             <Link
@@ -99,7 +210,10 @@ export default function Header() {
             <div ref={menuRef} className="relative">
               <button
                 type="button"
-                onClick={() => setMenuOpen((open) => !open)}
+                onClick={() => {
+                  setMobileNavPath(null);
+                  setMenuOpen((open) => !open);
+                }}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={t.nav.profile}

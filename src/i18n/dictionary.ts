@@ -14,6 +14,8 @@ export interface NavMessages {
   login: string;
   logout: string;
   resume: string;
+  openMenu: string;
+  closeMenu: string;
 }
 
 export interface HomeMessages {
