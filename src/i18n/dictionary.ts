@@ -160,6 +160,17 @@ export interface ResumeMessages {
   browseJobs: string;
   jobIntention: string;
   intentionEmpty: string;
+  intentionTitle: string;
+  intentionEdit: string;
+  intentionRole: string;
+  intentionSalary: string;
+  intentionSalaryMonth: string;
+  intentionCity: string;
+  intentionStatus: string;
+  intentionSalaryEmpty: string;
+  intentionPerMonth: string;
+  intentionNotSet: string;
+  jobStatusLabels: Record<string, string>;
   gateBannerZeroTitle: string;
   gateBannerZeroBody: string;
   gateBannerTitle: string;

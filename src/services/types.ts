@@ -1,5 +1,12 @@
 export type Gender = 'male' | 'female';
 export type Education = 'SMA' | 'SMK' | 'D3' | 'D4' | 'S1' | 'S2';
+export type JobIntentStatus = 'actively_looking' | 'open_to_offers' | 'not_looking';
+
+export const JOB_INTENT_STATUSES: JobIntentStatus[] = [
+  'actively_looking',
+  'open_to_offers',
+  'not_looking',
+];
 
 export interface User {
   id?: number | string;
@@ -12,6 +19,8 @@ export interface User {
   gender?: Gender;
   highest_education?: Education;
   positions?: string[];
+  expected_salary?: number;
+  job_status?: JobIntentStatus;
   image?: string;
   role?: string;
   verified?: boolean;
@@ -33,6 +42,8 @@ export interface UpdateUserInput {
   gender?: Gender;
   highest_education?: Education;
   positions?: string[];
+  expected_salary?: number;
+  job_status?: JobIntentStatus;
   image?: string;
 }
 
