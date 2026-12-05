@@ -60,6 +60,14 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function RotateIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
@@ -181,6 +189,37 @@ export function AsteriskIcon(props: IconProps) {
   return (
     <svg {...base({ ...props, strokeWidth: 2 })}>
       <path d="M12 4v16M5 8l14 8M19 8 5 16" />
+    </svg>
+  );
+}
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.5 21v-6.5h5V21" />
+    </svg>
+  );
+}
+
+export function BriefcaseIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M3 12.5h18" />
+    </svg>
+  );
+}
+
+export function BuildingIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+      <path d="M16 11h4a1 1 0 0 1 1 1v9" />
+      <path d="M2 21h20" />
+      <path d="M8 7h1M12 7h1M8 11h1M12 11h1M8 15h1M12 15h1" />
     </svg>
   );
 }

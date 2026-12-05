@@ -14,6 +14,8 @@ export interface NavMessages {
   login: string;
   logout: string;
   resume: string;
+  openMenu: string;
+  closeMenu: string;
 }
 
 export interface HomeMessages {
@@ -249,7 +251,12 @@ export interface ResumeMessages {
 
 export interface ProfileMessages {
   linkPortfolio: string;
-  coverEyebrow: string; // {handle}
+  coverEyebrow: string; // {handle}, {year}
+  privateBanner: string;
+  manageVisibility: string;
+  notFoundTitle: string;
+  notFoundDesc: string;
+  backHome: string;
   gateHeading: string; // {gate}, {missing}
   intRoleLbl: string;
   intSalaryLbl: string;
@@ -262,7 +269,7 @@ export interface ProfileMessages {
   footerVersion: string; // {version}
   footerUpdated: string; // {date}
   present: string;
-  yearsShort: string;
+  yearsShort: string; // {n}
 }
 
 export interface SettingsMessages {
@@ -296,7 +303,10 @@ export interface SettingsMessages {
     usernameLabel: string;
     usernameAvailable: string;
     usernameTaken: string;
+    usernameReserved: string;
+    usernameChecking: string;
     usernameInvalid: string;
+    viewProfile: string;
   };
   security: {
     changePassword: string;
