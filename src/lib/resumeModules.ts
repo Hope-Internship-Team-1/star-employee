@@ -10,7 +10,6 @@ import {
 } from '../services/resume';
 import type { ResumeModuleKey, ResumeResource } from '../services/resume';
 import { RESUME_MODULE_KEYS } from '../services/resume';
-import { JOB_INTENT_STATUSES } from '../services/types';
 import type { FieldDef } from './resumePayload';
 
 export const RESUME_MODULE_ORDER = RESUME_MODULE_KEYS;
@@ -36,9 +35,7 @@ export interface ModuleProgress {
  * so the "x of n filled" counter always agrees with the completeness figure.
  * `version_history` and `upload_resume` are never counted.
  */
-export function contentModuleProgress(
-  reported: { key: string; status: string }[],
-): ModuleProgress {
+export function contentModuleProgress(reported: { key: string; status: string }[]): ModuleProgress {
   const modules = RESUME_CONTENT_MODULES;
 
   const isFilled = (key: ResumeModuleKey) =>
@@ -205,13 +202,6 @@ export const LIST_MODULES: ListModuleConfig[] = [
       { name: 'end_date', labelKey: 'endDate', type: 'date' },
     ],
   },
-];
-
-export const JOB_INTENTION_FIELDS: FieldDef[] = [
-  { name: 'positions', labelKey: 'positions', type: 'tags', options: DESIRED_POSITIONS },
-  { name: 'expected_salary', labelKey: 'expectedSalary', type: 'number', min: 0, max: 1_000_000_000 },
-  { name: 'city', labelKey: 'city', type: 'text' },
-  { name: 'job_status', labelKey: 'jobStatus', type: 'select', options: JOB_INTENT_STATUSES },
 ];
 
 export const PERSONAL_FIELDS: FieldDef[] = [

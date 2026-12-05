@@ -146,7 +146,9 @@ export default function JobIntentionModal({
           <div className="grid grid-cols-1 items-start gap-card-pad-lg lg:grid-cols-12">
             <div className="flex flex-col gap-card-pad lg:col-span-7">
               <div className="flex flex-wrap items-baseline justify-between gap-grid-3">
-                <h2 className="font-page text-page-md text-on-surface">{t.resume.intentionTitle}</h2>
+                <h2 className="font-page text-page-md text-on-surface">
+                  {t.resume.intentionTitle}
+                </h2>
                 <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
                   {t.resume.jobIntention}
                 </span>
