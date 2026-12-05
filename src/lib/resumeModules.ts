@@ -10,9 +10,44 @@ import {
 } from '../services/resume';
 import type { ResumeModuleKey, ResumeResource } from '../services/resume';
 import { RESUME_MODULE_KEYS } from '../services/resume';
+import { JOB_INTENT_STATUSES } from '../services/types';
 import type { FieldDef } from './resumePayload';
 
 export const RESUME_MODULE_ORDER = RESUME_MODULE_KEYS;
+
+/**
+ * The 11 résumé modules. `version_history` is an automatic log and
+ * `upload_resume` is an import action, so neither is content the user fills —
+ * counting them would disagree with the completeness percentage.
+ */
+export const RESUME_CONTENT_MODULES = RESUME_MODULE_ORDER.filter(
+  (key) => key !== 'version_history' && key !== 'upload_resume',
+);
+
+export interface ModuleProgress {
+  modules: ResumeModuleKey[];
+  filled: number;
+  total: number;
+  missing: ResumeModuleKey[];
+}
+
+/**
+ * Progress over the 11 content modules, derived from the API's own module list
+ * so the "x of n filled" counter always agrees with the completeness figure.
+ * `version_history` and `upload_resume` are never counted.
+ */
+export function contentModuleProgress(
+  reported: { key: string; status: string }[],
+): ModuleProgress {
+  const modules = RESUME_CONTENT_MODULES;
+
+  const isFilled = (key: ResumeModuleKey) =>
+    reported.some((module) => module.key === key && module.status === 'filled');
+
+  const missing = modules.filter((key) => !isFilled(key));
+
+  return { modules, filled: modules.length - missing.length, total: modules.length, missing };
+}
 
 export const WELCOME_MODULE_KEYS: ResumeModuleKey[] = [
   'personal_information',
@@ -170,6 +205,13 @@ export const LIST_MODULES: ListModuleConfig[] = [
       { name: 'end_date', labelKey: 'endDate', type: 'date' },
     ],
   },
+];
+
+export const JOB_INTENTION_FIELDS: FieldDef[] = [
+  { name: 'positions', labelKey: 'positions', type: 'tags', options: DESIRED_POSITIONS },
+  { name: 'expected_salary', labelKey: 'expectedSalary', type: 'number', min: 0, max: 1_000_000_000 },
+  { name: 'city', labelKey: 'city', type: 'text' },
+  { name: 'job_status', labelKey: 'jobStatus', type: 'select', options: JOB_INTENT_STATUSES },
 ];
 
 export const PERSONAL_FIELDS: FieldDef[] = [
