@@ -6,7 +6,8 @@ import { useResumeResource } from '../../hooks/useResumeResource';
 import { useResumeSingleton } from '../../hooks/useResumeSingleton';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import { useSession } from '../../hooks/useSession';
-import { format, useMessages } from '../../i18n';
+import { format, useLocale, useMessages } from '../../i18n';
+import { formatSalaryAmount } from '../../lib/format';
 import { initialsOf } from '../../lib/initials';
 import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
 import {
@@ -310,13 +311,16 @@ const STAR_PATH =
 
 export default function MyProfilePage() {
   const t = useMessages();
+  const { locale } = useLocale();
   const session = useSession();
   const { status } = useResumeStatus();
   const starClipId = useId().replace(/:/g, '');
 
-  const editableModules = RESUME_MODULE_ORDER.filter((key) => key !== 'version_history');
   const filledMap = new Map(status.modules.map((m) => [m.key, m.status === 'filled']));
-  const filledCount = editableModules.filter((key) => filledMap.get(key)).length;
+  const displayedModules = RESUME_MODULE_ORDER.filter(
+    (key) => key !== 'version_history' && key !== 'upload_resume',
+  );
+  const filledCount = displayedModules.filter((key) => filledMap.get(key)).length;
 
   const percent = Math.min(100, Math.max(0, Math.round(status.completeness)));
   const starFillTop = Math.round(168.4 - 158.4 * (percent / 100));
@@ -329,9 +333,18 @@ export default function MyProfilePage() {
   const contactLine = joinParts([session?.city, session?.phone, session?.email]);
 
   const intention = [
-    { label: t.resume.fields.positions, value: positions.join(', ') },
-    { label: t.resume.fields.city, value: session?.city || '' },
-    { label: t.resume.fields.highestEducation, value: session?.highest_education || '' },
+    { label: t.profile.intRoleLbl, value: positions.join(', ') },
+    {
+      label: t.profile.intSalaryLbl,
+      value: formatSalaryAmount(session?.expected_salary, locale),
+    },
+    { label: t.profile.intCityLbl, value: session?.city || '' },
+    {
+      label: t.profile.intStatusLbl,
+      value: session?.job_status
+        ? (t.resume.jobStatusLabels[session.job_status] ?? session.job_status)
+        : '',
+    },
   ];
 
   /** One numbered, self-fetching section per mapped RESUME_MODULE_KEY in the given column. */
@@ -432,7 +445,7 @@ export default function MyProfilePage() {
 
       {/* Job intention strip */}
       <section className="border-b border-outline bg-dark-tan/20">
-        <Container className="grid grid-cols-1 divide-y divide-outline md:grid-cols-3 md:divide-x md:divide-y-0">
+        <Container className="grid grid-cols-1 divide-y divide-outline md:grid-cols-4 md:divide-x md:divide-y-0">
           {intention.map((item, i) => (
             <div
               key={item.label}
@@ -468,7 +481,7 @@ export default function MyProfilePage() {
           <span>
             {format(t.resume.modulesCount, {
               filled: filledCount,
-              total: editableModules.length,
+              total: displayedModules.length,
             })}
           </span>
         </Container>
