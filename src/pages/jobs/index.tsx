@@ -693,7 +693,7 @@ function IncompleteProfilePanel({ resume, percent }: { resume: ResumeStatus; per
           {format(t.jobs.incompleteModules, { missing, total: totalModules })}
         </span>
         <Link
-          to={path('/my-profile')}
+          to={path('/my-resume')}
           className="inline-flex shrink-0 items-center gap-grid-2 rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
         >
           {t.jobs.completeProfile}

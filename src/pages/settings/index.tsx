@@ -777,7 +777,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">
@@ -789,7 +789,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">
@@ -801,7 +801,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">

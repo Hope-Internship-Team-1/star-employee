@@ -165,7 +165,7 @@ export default function HomePage() {
         <Container className="pb-12 pt-16">
           <h2 className="sr-only">{t.home.quickActionTitle}</h2>
           <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <QuickAction to={path('/my-profile')} title={t.home.quickActions.resume} />
+            <QuickAction to={path('/my-resume')} title={t.home.quickActions.resume} />
             <QuickAction to={path('/messages')} title={t.home.quickActions.status} />
             <QuickAction to={path('/career-classes')} title={t.home.quickActions.classes} />
             <QuickAction to={path('/share-experience')} title={t.home.quickActions.experience} />
