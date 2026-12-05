@@ -66,7 +66,7 @@ export default function WelcomePage() {
         <button
           type="button"
           className={primaryButtonClassName}
-          onClick={() => navigate(path('/my-profile'))}
+          onClick={() => navigate(path('/my-resume'))}
         >
           {t.welcome.completeResume}
         </button>

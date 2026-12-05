@@ -220,7 +220,7 @@ export default function JobDetailPage() {
               </button>
               {blocked && !closed && (
                 <Link
-                  to={path('/my-profile')}
+                  to={path('/my-resume')}
                   className="inline-flex items-center gap-grid-2 rounded-control border border-outline bg-surface-raised px-card-pad py-grid-3 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-dark-tan"
                 >
                   {t.jobDetail.completeResume}
