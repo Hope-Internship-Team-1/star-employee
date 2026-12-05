@@ -245,7 +245,10 @@ export default function MyResumePage() {
                   const shown = item.value || item.empty || t.resume.intentionNotSet;
 
                   return (
-                    <div key={item.label} className="flex min-w-0 flex-col gap-grid-2 px-card-pad py-grid-4">
+                    <div
+                      key={item.label}
+                      className="flex min-w-0 flex-col gap-grid-2 px-card-pad py-grid-4"
+                    >
                       <dt className="font-mono text-meta-sm font-medium uppercase tracking-wider text-text-secondary">
                         {item.label}
                       </dt>
