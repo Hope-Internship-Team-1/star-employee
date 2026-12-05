@@ -175,7 +175,7 @@ export default function MyResumePage() {
                 {t.resume.pageTitle}
               </h1>
               <Link
-                to={path('/my-resume/settings')}
+                to={path('/my-profile/settings')}
                 className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
               >
                 {t.settings.title}
