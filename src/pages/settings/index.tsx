@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CameraIcon, CheckIcon, StarIcon } from '../../components/Icon';
@@ -8,6 +8,12 @@ import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import { initialsOf } from '../../lib/initials';
 import { setPassword, updateMe } from '../../services/auth';
 import { ApiError } from '../../services/client';
+import {
+  checkHandleAvailability,
+  isHandleFormatValid,
+  normalizeHandle,
+  updateProfileSettings,
+} from '../../services/profiles';
 import {
   diffCount,
   isEmailValid,
@@ -19,7 +25,6 @@ import {
   saveSettings,
   TIMEZONES,
   usernameFromEmail,
-  usernameStatus,
   VISIBILITY_OPTIONS,
 } from '../../services/settings';
 import type {
@@ -31,10 +36,11 @@ import type {
   Timezone,
 } from '../../services/settings';
 import { refreshSession } from '../../services/session';
-import type { User } from '../../services/types';
+import type { HandleUnavailableReason, User } from '../../services/types';
 import PhotoUploadModal from './PhotoUploadModal';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+type HandleCheckState = 'empty' | 'checking' | 'available' | HandleUnavailableReason;
 
 function SectionCard({
   number,
@@ -76,15 +82,29 @@ function SettingsScreen({ session }: { session: User }) {
 
   const scope = session.email ?? '';
   const fullName = session.name ?? '';
+  const initialHandle = normalizeHandle(session.handle || usernameFromEmail(session.email));
+  const initialIsPublic = Boolean(session.is_public);
 
-  const initialSettings = loadSettings(scope, usernameFromEmail(session.email));
+  const initialSettings = loadSettings(scope, initialHandle);
   if (session.email && !initialSettings.email) initialSettings.email = session.email;
+  initialSettings.username = initialHandle;
+  if (initialIsPublic && initialSettings.visibility === 'apply-only') {
+    initialSettings.visibility = 'public';
+  } else if (!initialIsPublic) {
+    initialSettings.visibility = 'apply-only';
+  }
 
   const [settings, setSettings] = useState<AccountSettings>(initialSettings);
   const [saved, setSaved] = useState<AccountSettings>(initialSettings);
+  const [savedHandle, setSavedHandle] = useState(initialHandle);
+  const [savedIsPublic, setSavedIsPublic] = useState(initialIsPublic);
   const [savedName, setSavedName] = useState(fullName);
   const [displayName, setDisplayName] = useState(fullName);
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [remoteHandleCheck, setRemoteHandleCheck] = useState<{
+    handle: string;
+    result: 'available' | HandleUnavailableReason;
+  } | null>(null);
   const [photoOpen, setPhotoOpen] = useState(false);
 
   const [otpOpen, setOtpOpen] = useState(false);
@@ -125,19 +145,84 @@ function SettingsScreen({ session }: { session: User }) {
     setSaveState('idle');
   }
 
+  const normalizedHandle = normalizeHandle(settings.username);
+  const needsRemoteCheck =
+    Boolean(normalizedHandle) &&
+    isHandleFormatValid(normalizedHandle) &&
+    normalizedHandle !== savedHandle;
+
+  useEffect(() => {
+    if (!needsRemoteCheck) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      checkHandleAvailability(normalizedHandle)
+        .then((res) => {
+          if (!active) return;
+          setRemoteHandleCheck({
+            handle: normalizedHandle,
+            result: res.available ? 'available' : (res.reason ?? 'taken'),
+          });
+        })
+        .catch(() => {
+          if (active) setRemoteHandleCheck({ handle: normalizedHandle, result: 'available' });
+        });
+    }, 350);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [needsRemoteCheck, normalizedHandle]);
+
+  const handleCheck: HandleCheckState = !normalizedHandle
+    ? 'empty'
+    : !isHandleFormatValid(normalizedHandle)
+      ? 'invalid_format'
+      : normalizedHandle === savedHandle
+        ? 'available'
+        : remoteHandleCheck?.handle === normalizedHandle
+          ? remoteHandleCheck.result
+          : 'checking';
+
+  const handleBlocked =
+    handleCheck === 'checking' ||
+    handleCheck === 'taken' ||
+    handleCheck === 'reserved' ||
+    handleCheck === 'invalid_format' ||
+    handleCheck === 'empty';
+
   async function handleSave() {
+    if (handleBlocked) return;
     setSaveState('saving');
     try {
-      if (scope) saveSettings(scope, settings);
+      const nextIsPublic = settings.visibility !== 'apply-only';
+      const handleChanged = normalizedHandle !== savedHandle;
+      const visibilityChanged = nextIsPublic !== savedIsPublic;
+
+      if (handleChanged || visibilityChanged) {
+        const res = await updateProfileSettings({
+          ...(handleChanged ? { handle: normalizedHandle } : {}),
+          ...(visibilityChanged ? { is_public: nextIsPublic } : {}),
+        });
+        setSavedHandle(res.handle);
+        setSavedIsPublic(res.is_public);
+      }
+
+      if (scope) saveSettings(scope, { ...settings, username: normalizedHandle });
       const nextName = displayName.trim();
       if (nextName && nextName !== savedName) {
         await updateMe({ name: nextName });
         await refreshSession();
       }
-      setSaved(settings);
+      const nextSaved = { ...settings, username: normalizedHandle };
+      setSettings(nextSaved);
+      setSaved(nextSaved);
       setSavedName(nextName || savedName);
       setSaveState('saved');
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setRemoteHandleCheck({ handle: normalizedHandle, result: 'taken' });
+      }
       setSaveState('error');
     }
   }
@@ -202,8 +287,19 @@ function SettingsScreen({ session }: { session: User }) {
   }
 
   const name = session.name || session.email || '';
-  const handle = settings.username ? `@${settings.username}` : '';
-  const userStatus = usernameStatus(settings.username);
+  const handle = normalizedHandle ? `/${locale}/${normalizedHandle}` : '';
+  const handleStatusText =
+    handleCheck === 'available'
+      ? t.settings.account.usernameAvailable
+      : handleCheck === 'checking'
+        ? t.settings.account.usernameChecking
+        : handleCheck === 'taken'
+          ? t.settings.account.usernameTaken
+          : handleCheck === 'reserved'
+            ? t.settings.account.usernameReserved
+            : handleCheck === 'invalid_format'
+              ? t.settings.account.usernameInvalid
+              : '';
 
   return (
     <div className="page-enter pb-section-sm">
@@ -257,9 +353,19 @@ function SettingsScreen({ session }: { session: User }) {
             </div>
           </div>
 
-          <span className="shrink-0 font-mono text-mono-figure text-on-primary">
-            {t.settings.heroLabel}
-          </span>
+          <div className="flex shrink-0 items-center gap-grid-3">
+            {savedHandle && (
+              <Link
+                to={path(`/${savedHandle}`)}
+                className="rounded-control border border-on-primary/40 px-grid-3 py-grid-1 font-label text-body-sm text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-on-primary/10"
+              >
+                {t.settings.account.viewProfile}
+              </Link>
+            )}
+            <span className="font-mono text-mono-figure text-on-primary">
+              {t.settings.heroLabel}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -404,23 +510,19 @@ function SettingsScreen({ session }: { session: User }) {
                       {t.settings.account.usernameLabel}
                     </label>
                     <span className="font-mono text-meta-sm text-primary-hover">
-                      {userStatus === 'available'
-                        ? t.settings.account.usernameAvailable
-                        : userStatus === 'invalid'
-                          ? t.settings.account.usernameInvalid
-                          : ''}
+                      {handleStatusText}
                     </span>
                   </div>
                   <div className="flex min-h-12 items-center overflow-hidden rounded-control border border-outline bg-surface-raised focus-within:border-primary">
-                    <span className="flex h-full items-center border-r border-outline bg-surface-subtle px-grid-3 font-mono text-mono-figure text-text-secondary">
-                      @
+                    <span className="flex h-full items-center border-r border-outline bg-surface-subtle px-grid-3 font-mono text-mono-meta text-text-secondary">
+                      /{locale}/
                     </span>
                     <input
                       id="settings-username"
                       type="text"
                       value={settings.username}
                       onChange={(event) =>
-                        update({ username: event.target.value.replace(/\s/g, '').toLowerCase() })
+                        update({ username: normalizeHandle(event.target.value) })
                       }
                       className="w-full border-0 bg-transparent px-grid-3 font-mono text-mono-figure text-on-surface focus:outline-none"
                     />
@@ -777,7 +879,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">
@@ -789,7 +891,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">
@@ -801,7 +903,7 @@ function SettingsScreen({ session }: { session: User }) {
                   <li className="flex items-center gap-grid-2">
                     <StarIcon size={12} className="shrink-0 text-primary" />
                     <Link
-                      to={path('/my-profile')}
+                      to={path('/my-resume')}
                       className="transition-colors hover:text-primary-hover"
                     >
                       <strong className="font-medium text-on-surface">
@@ -835,7 +937,7 @@ function SettingsScreen({ session }: { session: User }) {
           <button
             type="button"
             onClick={handleSave}
-            disabled={saveState === 'saving'}
+            disabled={saveState === 'saving' || handleBlocked}
             className="rounded-full bg-primary px-grid-4 py-grid-1 font-label text-body-sm text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:opacity-50"
           >
             {saveState === 'saving' ? t.settings.saving : t.settings.save}

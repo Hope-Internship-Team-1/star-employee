@@ -14,6 +14,38 @@ import type { FieldDef } from './resumePayload';
 
 export const RESUME_MODULE_ORDER = RESUME_MODULE_KEYS;
 
+/**
+ * The 11 résumé modules. `version_history` is an automatic log and
+ * `upload_resume` is an import action, so neither is content the user fills —
+ * counting them would disagree with the completeness percentage.
+ */
+export const RESUME_CONTENT_MODULES = RESUME_MODULE_ORDER.filter(
+  (key) => key !== 'version_history' && key !== 'upload_resume',
+);
+
+export interface ModuleProgress {
+  modules: ResumeModuleKey[];
+  filled: number;
+  total: number;
+  missing: ResumeModuleKey[];
+}
+
+/**
+ * Progress over the 11 content modules, derived from the API's own module list
+ * so the "x of n filled" counter always agrees with the completeness figure.
+ * `version_history` and `upload_resume` are never counted.
+ */
+export function contentModuleProgress(reported: { key: string; status: string }[]): ModuleProgress {
+  const modules = RESUME_CONTENT_MODULES;
+
+  const isFilled = (key: ResumeModuleKey) =>
+    reported.some((module) => module.key === key && module.status === 'filled');
+
+  const missing = modules.filter((key) => !isFilled(key));
+
+  return { modules, filled: modules.length - missing.length, total: modules.length, missing };
+}
+
 export const WELCOME_MODULE_KEYS: ResumeModuleKey[] = [
   'personal_information',
   'education',

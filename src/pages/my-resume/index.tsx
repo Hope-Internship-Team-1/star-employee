@@ -6,14 +6,26 @@ import { ArrowRightIcon, StarIcon } from '../../components/Icon';
 import { ErrorPanel } from '../../components/StateBlock';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import { useSession } from '../../hooks/useSession';
-import { format, useLocalePath, useMessages } from '../../i18n';
+import { formatSalaryAmount } from '../../lib/format';
+import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { initialsOf } from '../../lib/initials';
-import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
+import { RESUME_MODULE_ORDER, contentModuleProgress } from '../../lib/resumeModules';
 import type { ResumeModuleKey } from '../../services/resume';
+import type { JobIntentStatus } from '../../services/types';
+import JobIntentionModal from './JobIntentionModal';
 import ModuleEditorModal from './ModuleEditorModal';
 import VersionHistoryDrawer from './VersionHistoryDrawer';
 
 const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
+
+interface IntentionCell {
+  label: string;
+  value: string;
+  empty?: string;
+  mono?: boolean;
+  isStatus?: boolean;
+  status?: JobIntentStatus;
+}
 
 export default function MyResumePage() {
   const t = useMessages();
@@ -24,7 +36,9 @@ export default function MyResumePage() {
 
   const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
+  const [intentionOpen, setIntentionOpen] = useState(false);
   const [revision, setRevision] = useState(0);
+  const { locale } = useLocale();
 
   function handleRestored() {
     reload();
@@ -35,26 +49,47 @@ export default function MyResumePage() {
     status.modules.map((module) => [module.key, module.status === 'filled']),
   );
 
-  const editableModules = RESUME_MODULE_ORDER.filter((key) => key !== 'version_history');
-  const filledEditableCount = editableModules.filter((key) => filledMap.get(key)).length;
-  const missingEditableModules = editableModules.filter((key) => !filledMap.get(key));
+  // Derived from the API's own module list so the counter and the percentage
+  // can never disagree. Falls back to the local list while the status loads.
+  const progress = contentModuleProgress(status.modules);
+  const contentModules = progress.modules;
+  const missingModules = progress.missing;
 
   const percent = Math.min(100, Math.max(0, Math.round(status.completeness)));
   const meetsGate = percent >= COMPLETENESS_GATE;
   const starFillHeight = (percent / 100) * 48;
 
-  const firstEmptyModule = missingEditableModules[0] ?? 'personal_information';
-  const missingPreviewNames = missingEditableModules
+  const firstEmptyModule = missingModules[0] ?? 'personal_information';
+  const missingPreviewNames = missingModules
     .slice(0, 2)
     .map((key) => t.resume.modules[key])
     .join(', ');
 
-  const intentionParts = [
-    session?.positions && session.positions.length > 0 ? session.positions.join(', ') : null,
-    session?.city || null,
-    session?.highest_education || null,
-  ].filter(Boolean);
-  const hasIntention = intentionParts.length > 0;
+  const intention: IntentionCell[] = [
+    {
+      label: t.resume.intentionRole,
+      value: session?.positions?.length ? session.positions.join(', ') : '',
+    },
+    {
+      label: t.resume.intentionSalaryMonth,
+      value: formatSalaryAmount(session?.expected_salary, locale),
+      empty: t.resume.intentionSalaryEmpty,
+      mono: true,
+    },
+    {
+      label: t.resume.intentionCity,
+      value: session?.city || '',
+    },
+    {
+      label: t.resume.intentionStatus,
+      value: session?.job_status
+        ? (t.resume.jobStatusLabels[session.job_status] ?? session.job_status)
+        : '',
+      empty: t.resume.intentionNotSet,
+      isStatus: true,
+      status: session?.job_status,
+    },
+  ];
 
   const activeIndex = activeModule ? RESUME_MODULE_ORDER.indexOf(activeModule) : -1;
   const activeNumber = activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '01';
@@ -146,7 +181,7 @@ export default function MyResumePage() {
                 <p className="font-label text-label-md text-primary">
                   {meetsGate
                     ? t.resume.gateMet
-                    : format(t.resume.gateRemaining, { missing: missingEditableModules.length })}
+                    : format(t.resume.gateRemaining, { missing: missingModules.length })}
                 </p>
               )}
               <p className="font-meta text-meta-sm text-text-secondary">{t.resume.railHelper}</p>
@@ -175,46 +210,79 @@ export default function MyResumePage() {
                 {t.resume.pageTitle}
               </h1>
               <Link
-                to={path('/my-resume/settings')}
+                to={path('/my-profile/settings')}
                 className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
               >
                 {t.settings.title}
               </Link>
             </div>
 
-            <div className="flex flex-col justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-col gap-grid-1">
-                <span className="font-meta text-meta-sm text-text-secondary">
+            <div className="flex flex-col gap-grid-3">
+              <div className="flex flex-wrap items-center justify-between gap-grid-3">
+                <span className="font-label text-label-md text-on-surface">
                   {t.resume.jobIntention}
                 </span>
-                <p
-                  className={
-                    hasIntention
-                      ? 'font-title text-title-sm text-on-surface'
-                      : 'font-body text-body-md text-text-secondary'
-                  }
-                >
-                  {hasIntention ? intentionParts.join(' · ') : t.resume.intentionEmpty}
-                </p>
+                <div className="flex flex-wrap items-center gap-grid-2">
+                  <button
+                    type="button"
+                    onClick={() => setIntentionOpen(true)}
+                    className="min-h-10 rounded-control border border-primary bg-primary px-grid-4 py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+                  >
+                    {t.resume.intentionEdit}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModule('upload_resume')}
+                    className="min-h-10 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                  >
+                    {t.resume.uploadResume}
+                  </button>
+                </div>
               </div>
 
-              <div className="flex shrink-0 flex-row flex-wrap items-center gap-grid-3 self-start sm:self-center">
-                <button
-                  type="button"
-                  onClick={() => setActiveModule('personal_information')}
-                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-                >
-                  {hasIntention ? t.resume.edit : t.resume.add}
-                </button>
+              <dl className="grid grid-cols-1 divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+                {intention.map((item) => {
+                  const shown = item.value || item.empty || t.resume.intentionNotSet;
 
-                <button
-                  type="button"
-                  onClick={() => setActiveModule('upload_resume')}
-                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-                >
-                  {t.resume.uploadResume}
-                </button>
-              </div>
+                  return (
+                    <div
+                      key={item.label}
+                      className="flex min-w-0 flex-col gap-grid-2 px-card-pad py-grid-4"
+                    >
+                      <dt className="font-mono text-meta-sm font-medium uppercase tracking-wider text-text-secondary">
+                        {item.label}
+                      </dt>
+                      <dd
+                        className={
+                          item.value
+                            ? item.mono
+                              ? 'truncate font-mono text-title-sm tabular-nums text-on-surface'
+                              : 'truncate font-title text-title-sm text-on-surface'
+                            : 'truncate font-body text-body-sm text-text-muted'
+                        }
+                      >
+                        {item.isStatus && item.status ? (
+                          <span className="inline-flex items-center gap-grid-2">
+                            <span
+                              aria-hidden="true"
+                              className={
+                                item.status === 'actively_looking'
+                                  ? 'h-2 w-2 shrink-0 rounded-full bg-primary'
+                                  : item.status === 'open_to_offers'
+                                    ? 'h-2 w-2 shrink-0 rounded-full bg-dark-tan'
+                                    : 'h-2 w-2 shrink-0 rounded-full bg-text-muted'
+                              }
+                            />
+                            {shown}
+                          </span>
+                        ) : (
+                          shown
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
             </div>
           </div>
 
@@ -225,16 +293,15 @@ export default function MyResumePage() {
               </h2>
               <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
                 {format(t.resume.modulesCount, {
-                  filled: filledEditableCount,
-                  total: editableModules.length,
+                  filled: progress.filled,
+                  total: progress.total,
                 })}
               </span>
             </div>
 
             <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
-              {RESUME_MODULE_ORDER.map((key, index) => {
+              {contentModules.map((key, index) => {
                 const number = String(index + 1).padStart(2, '0');
-                const isVersion = key === 'version_history';
                 const isFilled = filledMap.get(key) ?? false;
 
                 return (
@@ -252,21 +319,8 @@ export default function MyResumePage() {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-grid-2">
-                      {loading && !isVersion ? (
+                      {loading ? (
                         <span className="h-8 w-20 animate-pulse rounded-control bg-surface-subtle" />
-                      ) : isVersion ? (
-                        <>
-                          <span className="rounded-control bg-surface-subtle px-grid-3 py-grid-1 font-mono text-mono-meta text-text-secondary">
-                            {t.resume.auto}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setVersionsOpen(true)}
-                            className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-raised"
-                          >
-                            {t.resume.view}
-                          </button>
-                        </>
                       ) : isFilled ? (
                         <>
                           <span className="rounded-control bg-primary px-grid-3 py-grid-1 font-mono text-mono-meta text-on-primary">
@@ -294,6 +348,25 @@ export default function MyResumePage() {
                 );
               })}
             </ul>
+
+            <div className="flex flex-col gap-grid-2 rounded-card border border-dashed border-outline bg-surface-subtle p-card-pad sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-grid-3">
+                <StarIcon size={14} className="shrink-0 text-text-muted" />
+                <span className="min-w-0 font-body text-body-sm text-text-secondary">
+                  {t.resume.modules.version_history}
+                </span>
+                <span className="shrink-0 rounded-control bg-surface-raised px-grid-2 py-grid-1 font-mono text-meta-sm text-text-secondary">
+                  {t.resume.auto}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVersionsOpen(true)}
+                className="min-h-9 shrink-0 self-start rounded-control border border-outline bg-surface-raised px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:self-auto"
+              >
+                {t.resume.view}
+              </button>
+            </div>
           </section>
 
           <section
@@ -407,6 +480,15 @@ export default function MyResumePage() {
         open={versionsOpen}
         onClose={() => setVersionsOpen(false)}
         onRestored={handleRestored}
+      />
+
+      <JobIntentionModal
+        open={intentionOpen}
+        user={session ?? null}
+        completeness={percent}
+        onSaved={reload}
+        onOpenVersions={() => setVersionsOpen(true)}
+        onClose={() => setIntentionOpen(false)}
       />
     </Container>
   );
