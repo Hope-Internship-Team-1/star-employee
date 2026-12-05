@@ -240,7 +240,7 @@ export default function Header() {
                 >
                   <Link
                     role="menuitem"
-                    to={path('/my-profile')}
+                    to={session.handle ? path(`/${session.handle}`) : path('/settings')}
                     onClick={() => setMenuOpen(false)}
                     className={menuItemClass}
                   >
@@ -248,7 +248,7 @@ export default function Header() {
                   </Link>
                   <Link
                     role="menuitem"
-                    to={path('/my-profile/settings')}
+                    to={path('/settings')}
                     onClick={() => setMenuOpen(false)}
                     className={menuItemClass}
                   >

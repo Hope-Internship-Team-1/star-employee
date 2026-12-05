@@ -22,6 +22,8 @@ export interface User {
   expected_salary?: number;
   job_status?: JobIntentStatus;
   image?: string;
+  handle?: string;
+  is_public?: boolean;
   role?: string;
   verified?: boolean;
 }
@@ -228,4 +230,57 @@ export interface ResumeVersion {
   change: string;
   updated_at: string;
   restorable?: boolean;
+}
+
+export interface PublicProfileInfo {
+  handle: string;
+  name?: string;
+  image?: string;
+  city?: string;
+  positions?: string[];
+  job_status?: JobIntentStatus | '';
+  highest_education?: Education | '';
+  expected_salary?: number;
+  email?: string;
+  phone?: string;
+  completeness: number;
+  updated_at?: string;
+}
+
+export interface PublicProfileModules {
+  educations: EducationEntry[];
+  work_histories: WorkHistory[];
+  project_experiences: ProjectExperience[];
+  professional_skills: ProfessionalSkill[];
+  honours: Honour[];
+  languages: LanguageProficiency[];
+  certificates: Certificate[];
+  internships: Internship[];
+  self_evaluation: SelfEvaluation | null;
+  career_plan: CareerPlan | null;
+}
+
+export interface PublicProfileResponse {
+  is_owner: boolean;
+  is_public: boolean;
+  profile: PublicProfileInfo;
+  modules: PublicProfileModules;
+}
+
+export interface ProfileSettingsInput {
+  handle?: string;
+  is_public?: boolean;
+}
+
+export interface ProfileSettingsResponse {
+  handle: string;
+  is_public: boolean;
+  user?: User;
+}
+
+export type HandleUnavailableReason = 'taken' | 'reserved' | 'invalid_format';
+
+export interface HandleAvailabilityResponse {
+  available: boolean;
+  reason?: HandleUnavailableReason;
 }

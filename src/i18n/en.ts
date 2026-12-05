@@ -255,7 +255,13 @@ export const en: Messages = {
   },
   profile: {
     linkPortfolio: 'Portfolio',
-    coverEyebrow: 'CANDIDATE DOSSIER · /U/{handle} · 2026',
+    coverEyebrow: 'CANDIDATE DOSSIER · /{handle} · {year}',
+    privateBanner:
+      'Your profile is currently private. Only you can see this page — enable public visibility in Settings to share it.',
+    manageVisibility: 'Manage in Settings',
+    notFoundTitle: 'Profile not available',
+    notFoundDesc: 'This profile does not exist or is set to private.',
+    backHome: 'Back to home',
     gateHeading:
       'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
     intRoleLbl: 'Expected role',
@@ -273,8 +279,8 @@ export const en: Messages = {
     footerProfileId: 'Profile ID · {id}',
     footerVersion: 'Version v{version}',
     footerUpdated: 'Last updated {date}',
-    present: 'present',
-    yearsShort: 'yearsShort',
+    present: 'Present',
+    yearsShort: '{n} yr',
   },
   resume: {
     title: 'My resume',
@@ -474,10 +480,13 @@ export const en: Messages = {
       emailUpdated: 'Email updated.',
       otpInvalid: 'Enter a valid email and 6-digit code.',
       displayNameLabel: 'Display name',
-      usernameLabel: 'Username',
+      usernameLabel: 'Profile handle',
       usernameAvailable: 'Available',
       usernameTaken: 'Already taken',
-      usernameInvalid: '3–20 letters, numbers or underscores',
+      usernameReserved: 'Reserved URL',
+      usernameChecking: 'Checking...',
+      usernameInvalid: '3–30 letters, numbers, hyphens or underscores',
+      viewProfile: 'View profile',
     },
     security: {
       changePassword: 'Change password',
