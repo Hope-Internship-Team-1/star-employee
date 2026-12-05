@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Drawer } from 'antd';
+import FormError from '../../components/FormError';
 import { ErrorPanel } from '../../components/StateBlock';
-import { useMessages } from '../../i18n';
-import { getResumeVersions } from '../../services/resume';
+import { format, useMessages } from '../../i18n';
+import { ApiError } from '../../services/client';
+import { getResumeVersions, restoreResumeVersion } from '../../services/resume';
+import { refreshSession } from '../../services/session';
 import type { ResumeVersion } from '../../services/types';
 
 function formatVersionDate(value: string): string {
@@ -13,14 +16,19 @@ function formatVersionDate(value: string): string {
 export default function VersionHistoryDrawer({
   open,
   onClose,
+  onRestored,
 }: {
   open: boolean;
   onClose: () => void;
+  onRestored?: () => void;
 }) {
   const t = useMessages();
   const [versions, setVersions] = useState<ResumeVersion[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoredNotice, setRestoredNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -44,16 +52,45 @@ export default function VersionHistoryDrawer({
   function retry() {
     setVersions(null);
     setError(false);
+    setRestoreError(null);
+    setRestoredNotice(null);
     setAttempt((n) => n + 1);
+  }
+
+  function handleClose() {
+    setRestoreError(null);
+    setRestoredNotice(null);
+    onClose();
+  }
+
+  async function handleRestore(entry: ResumeVersion) {
+    if (!entry.id || !entry.restorable || restoringId !== null) return;
+    if (!window.confirm(format(t.resume.restoreConfirm, { version: entry.version }))) return;
+
+    setRestoringId(entry.id);
+    setRestoreError(null);
+    setRestoredNotice(null);
+    try {
+      await restoreResumeVersion(entry.id);
+      await refreshSession();
+      const next = await getResumeVersions({ force: true });
+      setVersions(next);
+      setRestoredNotice(format(t.resume.restoreSuccess, { version: entry.version }));
+      onRestored?.();
+    } catch (err) {
+      setRestoreError(err instanceof ApiError && err.message ? err.message : t.state.error);
+    } finally {
+      setRestoringId(null);
+    }
   }
 
   return (
     <Drawer
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title={
         <span className="font-title text-title-sm text-on-surface">
-          {t.profile.modules.version_history}
+          {t.resume.modules.version_history}
         </span>
       }
       width={420}
@@ -63,7 +100,18 @@ export default function VersionHistoryDrawer({
       }}
     >
       <div className="flex flex-col gap-card-pad">
-        <p className="font-body text-body-sm text-text-secondary">{t.profile.readOnly}</p>
+        <p className="font-body text-body-sm text-text-secondary">{t.resume.readOnly}</p>
+
+        {restoreError && <FormError message={restoreError} />}
+
+        {restoredNotice && (
+          <div
+            role="status"
+            className="rounded-control border border-primary/40 bg-terracotta-soft px-grid-4 py-grid-3 font-body text-body-sm text-on-surface"
+          >
+            {restoredNotice}
+          </div>
+        )}
 
         {error ? (
           <ErrorPanel onRetry={retry} />
@@ -81,13 +129,13 @@ export default function VersionHistoryDrawer({
           </div>
         ) : versions.length === 0 ? (
           <div className="rounded-card border border-outline bg-surface-raised p-card-pad">
-            <p className="font-body text-body-sm text-text-secondary">{t.profile.empty}</p>
+            <p className="font-body text-body-sm text-text-secondary">{t.resume.empty}</p>
           </div>
         ) : (
           <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
             {versions.map((entry, index) => (
               <li
-                key={`${entry.version}-${entry.updated_at}`}
+                key={entry.id ?? `${entry.version}-${entry.updated_at}`}
                 className="flex items-start justify-between gap-grid-3 p-card-pad"
               >
                 <div className="flex min-w-0 flex-col gap-grid-1">
@@ -98,10 +146,22 @@ export default function VersionHistoryDrawer({
                     {formatVersionDate(entry.updated_at)}
                   </span>
                 </div>
-                {index === 0 && (
+                {index === 0 ? (
                   <span className="shrink-0 rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
-                    {t.profile.active}
+                    {t.resume.active}
                   </span>
+                ) : (
+                  entry.id &&
+                  entry.restorable && (
+                    <button
+                      type="button"
+                      disabled={restoringId !== null}
+                      onClick={() => handleRestore(entry)}
+                      className="min-h-8 shrink-0 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-sm text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {restoringId === entry.id ? t.resume.restoring : t.resume.restore}
+                    </button>
+                  )
                 )}
               </li>
             ))}

@@ -212,7 +212,9 @@ export interface CareerPlan {
 }
 
 export interface ResumeVersion {
+  id?: string;
   version: number | string;
   change: string;
   updated_at: string;
+  restorable?: boolean;
 }

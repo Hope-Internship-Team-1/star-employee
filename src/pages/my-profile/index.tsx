@@ -1,402 +1,647 @@
-import { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
+import { useId } from 'react';
+import type { ReactNode } from 'react';
 import Container from '../../components/Container';
-import { ArrowRightIcon, StarIcon } from '../../components/Icon';
 import { ErrorPanel } from '../../components/StateBlock';
+import { useResumeResource } from '../../hooks/useResumeResource';
+import { useResumeSingleton } from '../../hooks/useResumeSingleton';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
 import { useSession } from '../../hooks/useSession';
-import { format, useLocalePath, useMessages } from '../../i18n';
+import { format, useMessages } from '../../i18n';
 import { initialsOf } from '../../lib/initials';
 import { RESUME_MODULE_ORDER } from '../../lib/resumeModules';
-import type { ResumeModuleKey } from '../../services/resume';
-import ModuleEditorModal from './ModuleEditorModal';
-import VersionHistoryDrawer from './VersionHistoryDrawer';
+import {
+  RESUME_MODULE_KEYS,
+  careerPlan,
+  certificates,
+  educations,
+  honours,
+  internships,
+  languages,
+  professionalSkills,
+  projectExperiences,
+  selfEvaluation,
+  workHistories,
+} from '../../services/resume';
+import type { ResumeModuleKey, ResumeResource, SingletonResource } from '../../services/resume';
 
-const STAR_PATH = 'M24 3L29.1 18.9L45 24L29.1 29.1L24 45L18.9 29.1L3 24L18.9 18.9L24 3Z';
+/**
+ * Read-only profile built from the resume resources.
+ *
+ * Structure of this file:
+ *   1. MODULE_FIELDS  – which backend fields feed each RESUME_MODULE_KEY (data mapping only)
+ *   2. renderModule   – turns a field map + fetched items into markup (layout only)
+ *   3. SOURCES        – which services/resume export fetches each key
+ *   4. MyProfilePage  – loops RESUME_MODULE_KEYS and renders one section per mapped key
+ *
+ * ASSUMPTIONS (adjust to your backend):
+ * - Field names in MODULE_FIELDS are the property names on your item types
+ *   (EducationEntry, WorkHistory, ... in services/types).
+ * - `session` has name, email, image, city, phone, positions[], highest_education.
+ */
+
+type ResumeEntry = { id: string; created_at?: string };
+type Messages = ReturnType<typeof useMessages>;
+
+/* ============================ 1. FIELD MAP ============================ */
+
+/** Property name on a resume item, e.g. 'school'. */
+type FieldName = string;
+/** Key of t.resume.fields, used to prefix a value with its label, e.g. "GPA 3.7". */
+type LabelKey = string;
+
+type Column = 'main' | 'aside';
+
+/** Period shown above a dated entry. */
+type PeriodFields = {
+  start: FieldName;
+  end?: FieldName;
+  /** When there is a start but no end, show "start – Present". */
+  openEnded?: boolean;
+};
+
+type ModuleFields =
+  /** Timeline entry: period, title, subtitle, description, optional link. */
+  | {
+      layout: 'dated';
+      column: Column;
+      period: PeriodFields;
+      title: FieldName[];
+      subtitle?: { field: FieldName; label?: LabelKey }[];
+      description?: FieldName;
+      link?: FieldName;
+    }
+  /** Compact tag with an optional "N yr" suffix. */
+  | { layout: 'chips'; column: Column; text: FieldName; years?: FieldName }
+  /** Two-column row: bold name on the left, muted details on the right. */
+  | { layout: 'rows'; column: Column; primary: FieldName; secondary: FieldName[] }
+  /** Free text paragraph followed by labelled text blocks. */
+  | {
+      layout: 'text';
+      column: Column;
+      body: FieldName;
+      labelled: { field: FieldName; label: LabelKey }[];
+    };
+
+/**
+ * Exactly one entry per RESUME_MODULE_KEY (TypeScript enforces this).
+ * `null` = not rendered as a section (shown elsewhere or not display data).
+ */
+const MODULE_FIELDS: Record<ResumeModuleKey, ModuleFields | null> = {
+  /** Cover + intention strip come from the session, not from a resource section. */
+  personal_information: null,
+
+  education: {
+    layout: 'dated',
+    column: 'main',
+    period: { start: 'startYear', end: 'endYear', openEnded: true },
+    title: ['school'],
+    subtitle: [{ field: 'level' }, { field: 'major' }, { field: 'gpa', label: 'gpa' }],
+  },
+
+  work_history: {
+    layout: 'dated',
+    column: 'main',
+    period: { start: 'startDate', end: 'endDate', openEnded: true },
+    title: ['companyName'],
+    subtitle: [{ field: 'position' }],
+    description: 'description',
+  },
+
+  project_experience: {
+    layout: 'dated',
+    column: 'main',
+    period: { start: 'startDate', end: 'endDate', openEnded: true },
+    title: ['projectName'],
+    subtitle: [{ field: 'role' }],
+    description: 'description',
+    link: 'link',
+  },
+
+  professional_skills: {
+    layout: 'chips',
+    column: 'aside',
+    text: 'skillName',
+    years: 'years',
+  },
+
+  honours: {
+    layout: 'dated',
+    column: 'aside',
+    period: { start: 'date' },
+    title: ['title'],
+    subtitle: [{ field: 'issuer' }],
+    description: 'description',
+  },
+
+  language_proficiency: {
+    layout: 'rows',
+    column: 'aside',
+    primary: 'language',
+    secondary: ['certificate', 'score'],
+  },
+
+  certificates: {
+    layout: 'dated',
+    column: 'aside',
+    period: { start: 'date', end: 'expiry' },
+    title: ['certificateName'],
+    subtitle: [{ field: 'issuer' }],
+  },
+
+  self_evaluation: {
+    layout: 'text',
+    column: 'main',
+    body: 'summary',
+    labelled: [
+      { field: 'strengths', label: 'strengths' },
+      { field: 'developmentArea', label: 'developmentArea' },
+    ],
+  },
+
+  internship_experience: {
+    layout: 'dated',
+    column: 'main',
+    period: { start: 'startDate', end: 'endDate', openEnded: true },
+    title: ['companyName'],
+    subtitle: [{ field: 'position' }],
+    description: 'description',
+  },
+
+  career_plan: {
+    layout: 'dated',
+    column: 'main',
+    period: { start: 'timeline' },
+    title: ['targetRole', 'targetCity'],
+    description: 'plan',
+  },
+
+  /** Generated automatically, not part of the public profile. */
+  version_history: null,
+  /** Upload action, nothing to display. */
+  upload_resume: null,
+};
+
+/* ============================ 2. RENDERING ============================ */
+
+/** Safe string read from a resource item. */
+function field(item: unknown, key: string): string {
+  const value = (item as Record<string, unknown> | null)?.[key];
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
+function itemKey(item: unknown, index: number): string {
+  return field(item, 'id') || String(index);
+}
+
+function joinParts(parts: (string | false | undefined)[], separator = ' · '): string {
+  return parts.filter(Boolean).join(separator);
+}
+
+function periodOf(item: unknown, p: PeriodFields, t: Messages): string {
+  const start = field(item, p.start);
+  const end = p.end ? field(item, p.end) : '';
+  if (start && end) return `${start} – ${end}`;
+  if (start) return p.openEnded && p.end ? `${start} – ${t.profile.present}` : start;
+  return end;
+}
+
+/** Turns one module's field map into a render function for its fetched items. */
+function renderModule(def: ModuleFields, t: Messages): (items: unknown[]) => ReactNode {
+  switch (def.layout) {
+    case 'dated':
+      return (items) =>
+        items.map((item, i) => (
+          <DatedBlock
+            key={itemKey(item, i)}
+            entry={{
+              period: periodOf(item, def.period, t),
+              title: joinParts(def.title.map((f) => field(item, f))),
+              subtitle: joinParts(
+                (def.subtitle ?? []).map((s) => {
+                  const value = field(item, s.field);
+                  return value && (s.label ? `${t.resume.fields[s.label]} ${value}` : value);
+                }),
+              ),
+              description: def.description ? field(item, def.description) : '',
+              href: def.link ? field(item, def.link) : '',
+            }}
+          />
+        ));
+
+    case 'chips':
+      return (items) => (
+        <ul className="flex flex-wrap gap-grid-2">
+          {items.map((item, i) => {
+            const years = def.years ? field(item, def.years) : '';
+            return (
+              <li
+                key={itemKey(item, i)}
+                className="rounded-control border border-outline bg-surface-subtle px-grid-3 py-grid-1 font-mono text-meta-sm font-medium uppercase tracking-[0.04em] text-on-surface"
+              >
+                {joinParts([
+                  field(item, def.text),
+                  years && format(t.profile.yearsShort, { n: years }),
+                ])}
+              </li>
+            );
+          })}
+        </ul>
+      );
+
+    case 'rows':
+      return (items) =>
+        items.map((item, i) => (
+          <div
+            key={itemKey(item, i)}
+            className="flex items-baseline justify-between gap-grid-4 border-b border-outline/60 pb-grid-2 last:border-b-0 last:pb-0"
+          >
+            <span className="font-label text-body-md font-semibold text-on-surface">
+              {field(item, def.primary)}
+            </span>
+            <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+              {joinParts(def.secondary.map((f) => field(item, f)))}
+            </span>
+          </div>
+        ));
+
+    case 'text':
+      return (items) =>
+        items.map((item, i) => (
+          <div key={itemKey(item, i)} className="flex flex-col gap-grid-3">
+            {field(item, def.body) && (
+              <p className="font-body text-body-md text-on-surface">{field(item, def.body)}</p>
+            )}
+            {def.labelled.map((l) => (
+              <LabelledText
+                key={l.field}
+                label={t.resume.fields[l.label]}
+                value={field(item, l.field)}
+              />
+            ))}
+          </div>
+        ));
+  }
+}
+
+/* ============================ 3. SOURCES ============================ */
+
+type Source =
+  | { kind: 'list'; resource: ResumeResource<ResumeEntry> }
+  | { kind: 'single'; resource: SingletonResource<unknown> };
+
+/** Which services/resume export fetches each module. Keys without a source are not fetched. */
+const SOURCES: Partial<Record<ResumeModuleKey, Source>> = {
+  education: { kind: 'list', resource: educations },
+  work_history: { kind: 'list', resource: workHistories },
+  project_experience: { kind: 'list', resource: projectExperiences },
+  professional_skills: { kind: 'list', resource: professionalSkills },
+  honours: { kind: 'list', resource: honours },
+  language_proficiency: { kind: 'list', resource: languages },
+  certificates: { kind: 'list', resource: certificates },
+  internship_experience: { kind: 'list', resource: internships },
+  self_evaluation: { kind: 'single', resource: selfEvaluation },
+  career_plan: { kind: 'single', resource: careerPlan },
+};
+
+const STAR_PATH =
+  'M90 10L111.5 66.8L172 70.6L124.8 109.2L140.2 168.4L90 134.2L39.8 168.4L55.2 109.2L8 70.6L68.5 66.8L90 10Z';
+
+/* ============================ 4. PAGE ============================ */
 
 export default function MyProfilePage() {
   const t = useMessages();
-  const path = useLocalePath();
   const session = useSession();
-  const { status, loading, error, reload } = useResumeStatus();
+  const { status } = useResumeStatus();
   const starClipId = useId().replace(/:/g, '');
 
-  const [activeModule, setActiveModule] = useState<ResumeModuleKey | null>(null);
-  const [versionsOpen, setVersionsOpen] = useState(false);
-
-  const filledMap = new Map(
-    status.modules.map((module) => [module.key, module.status === 'filled']),
-  );
-
   const editableModules = RESUME_MODULE_ORDER.filter((key) => key !== 'version_history');
-  const filledEditableCount = editableModules.filter((key) => filledMap.get(key)).length;
-  const missingEditableModules = editableModules.filter((key) => !filledMap.get(key));
+  const filledMap = new Map(status.modules.map((m) => [m.key, m.status === 'filled']));
+  const filledCount = editableModules.filter((key) => filledMap.get(key)).length;
 
   const percent = Math.min(100, Math.max(0, Math.round(status.completeness)));
-  const meetsGate = percent >= COMPLETENESS_GATE;
-  const starFillHeight = (percent / 100) * 48;
+  const starFillTop = Math.round(168.4 - 158.4 * (percent / 100));
 
-  const firstEmptyModule = missingEditableModules[0] ?? 'personal_information';
-  const missingPreviewNames = missingEditableModules
-    .slice(0, 2)
-    .map((key) => t.profile.modules[key])
-    .join(', ');
+  const numberOf = (key: ResumeModuleKey) =>
+    String(RESUME_MODULE_ORDER.indexOf(key) + 1).padStart(2, '0');
 
-  const intentionParts = [
-    session?.positions && session.positions.length > 0 ? session.positions.join(', ') : null,
-    session?.city || null,
-    session?.highest_education || null,
-  ].filter(Boolean);
-  const hasIntention = intentionParts.length > 0;
+  const displayName = session?.name || session?.email || t.resume.notFilled;
+  const positions = session?.positions && session.positions.length > 0 ? session.positions : [];
+  const contactLine = joinParts([session?.city, session?.phone, session?.email]);
 
-  const activeIndex = activeModule ? RESUME_MODULE_ORDER.indexOf(activeModule) : -1;
-  const activeNumber = activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '01';
-
-  const tools = [
-    {
-      title: t.profile.tools.smartMatching,
-      desc: t.profile.tools.smartMatchingDesc,
-    },
-    {
-      title: t.profile.tools.growthRecord,
-      desc: t.profile.tools.growthRecordDesc,
-    },
-    {
-      title: t.profile.tools.messages,
-      desc: t.profile.tools.messagesDesc,
-    },
+  const intention = [
+    { label: t.resume.fields.positions, value: positions.join(', ') },
+    { label: t.resume.fields.city, value: session?.city || '' },
+    { label: t.resume.fields.highestEducation, value: session?.highest_education || '' },
   ];
 
+  /** One numbered, self-fetching section per mapped RESUME_MODULE_KEY in the given column. */
+  const renderColumn = (column: Column) =>
+    RESUME_MODULE_KEYS.map((key) => {
+      const def = MODULE_FIELDS[key];
+      const source = SOURCES[key];
+      if (!def || !source || def.column !== column) return null;
+
+      const common = {
+        id: key,
+        number: numberOf(key),
+        title: t.resume.modules[key],
+        render: renderModule(def, t),
+      };
+      return source.kind === 'list' ? (
+        <ListSection key={key} resource={source.resource} {...common} />
+      ) : (
+        <SingletonSection key={key} resource={source.resource} {...common} />
+      );
+    });
+
   return (
-    <Container className="es-page-enter py-section-md">
-      {error && (
-        <div className="mb-card-pad">
-          <ErrorPanel onRetry={reload} />
-        </div>
-      )}
-      <div className="grid grid-cols-1 items-start gap-section-md lg:grid-cols-[280px_1fr]">
-        <aside className="flex flex-col gap-card-pad lg:sticky lg:top-8">
-          <div className="flex flex-col gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg">
-            <div className="flex items-center gap-grid-4">
-              {session?.image ? (
-                <img
-                  src={session.image}
-                  alt={session.name || t.profile.pageTitle}
-                  className="h-14 w-14 shrink-0 rounded-full border border-outline object-cover"
-                />
-              ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary font-title text-title-sm text-on-primary">
-                  {initialsOf(session?.name, session?.email)}
-                </div>
-              )}
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-title text-title-sm text-on-surface">
-                  {session?.name || session?.email || t.profile.notFilled}
-                </span>
-                <span className="truncate font-body text-body-sm text-text-secondary">
-                  {session?.city || session?.email || ''}
-                </span>
+    <div className="es-page-enter flex flex-col">
+      {/* Cover */}
+      <section className="flex min-h-[280px] items-center border-b border-primary-hover bg-primary text-on-primary">
+        <Container className="flex w-full flex-col justify-between gap-section-sm py-section-sm lg:flex-row lg:items-center">
+          <div className="flex min-w-0 flex-col items-start gap-section-sm sm:flex-row sm:items-center">
+            {session?.image ? (
+              <img
+                src={session.image}
+                alt={displayName}
+                className="h-[120px] w-[120px] shrink-0 rounded-full border-2 border-on-primary/30 object-cover"
+              />
+            ) : (
+              <div className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full border-2 border-on-primary/30 bg-surface font-display text-[48px] font-medium leading-none text-primary">
+                {initialsOf(session?.name, session?.email)}
               </div>
-            </div>
+            )}
 
-            <div className="flex flex-col gap-grid-3 border-t border-outline pt-grid-4">
-              <div className="flex items-center justify-between gap-grid-3">
-                <div
-                  role="progressbar"
-                  aria-valuenow={percent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuetext={`${percent}%`}
-                  aria-label={t.profile.completeness}
-                  className="shrink-0"
-                >
-                  <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
-                    <defs>
-                      <clipPath id={starClipId}>
-                        <path d={STAR_PATH} />
-                      </clipPath>
-                    </defs>
-                    <path d={STAR_PATH} className="fill-paper-shadow" />
-                    <g clipPath={`url(#${starClipId})`}>
-                      <rect
-                        x="0"
-                        y={48 - starFillHeight}
-                        width="48"
-                        height={starFillHeight}
-                        className="fill-primary"
-                      />
-                    </g>
-                  </svg>
-                </div>
-                <span className="font-mono text-[56px] leading-none tracking-[-0.02em] tabular-nums text-on-surface sm:text-[64px]">
-                  {loading ? '--' : `${percent}%`}
-                </span>
-              </div>
-
-              {loading ? (
-                <div className="h-5 w-40 animate-pulse rounded-control bg-surface-subtle" />
-              ) : (
-                <p className="font-label text-label-md text-primary">
-                  {meetsGate
-                    ? t.profile.gateMet
-                    : format(t.profile.gateRemaining, { missing: missingEditableModules.length })}
-                </p>
-              )}
-              <p className="font-meta text-meta-sm text-text-secondary">{t.profile.railHelper}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-grid-2 rounded-card bg-dark-tan p-card-pad">
-            <span className="font-label text-label-md text-on-surface">{t.profile.gateTarget}</span>
-            <span className="font-mono text-mono-meta tabular-nums text-on-surface">
-              {t.profile.gateMeta}
-            </span>
-            <Link
-              to={path('/jobs')}
-              className="mt-grid-1 inline-flex items-center gap-grid-2 font-label text-label-md text-on-surface underline underline-offset-4 hover:text-primary-hover"
-            >
-              <span>{t.profile.browseJobs}</span>
-              <ArrowRightIcon size={16} />
-            </Link>
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-section-sm">
-          <div className="flex flex-col gap-card-pad">
-            <div className="flex flex-wrap items-center justify-between gap-grid-3">
-              <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-lg">
-                {t.profile.pageTitle}
+            <div className="flex min-w-0 flex-col gap-grid-2">
+              <span className="font-mono text-meta-sm font-medium uppercase tracking-widest text-on-primary">
+                {t.profile.coverEyebrow}
+              </span>
+              <h1 className="text-balance font-display text-[32px] font-semibold uppercase leading-[38px] tracking-tight text-on-primary sm:text-[56px] sm:leading-[60px]">
+                {displayName}
               </h1>
-              <Link
-                to={path('/my-profile/settings')}
-                className="inline-flex min-h-10 items-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-              >
-                {t.settings.title}
-              </Link>
-            </div>
-
-            <div className="flex flex-col justify-between gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad sm:flex-row sm:items-center">
-              <div className="flex min-w-0 flex-col gap-grid-1">
-                <span className="font-meta text-meta-sm text-text-secondary">
-                  {t.profile.jobIntention}
-                </span>
-                <p
-                  className={
-                    hasIntention
-                      ? 'font-title text-title-sm text-on-surface'
-                      : 'font-body text-body-md text-text-secondary'
-                  }
-                >
-                  {hasIntention ? intentionParts.join(' · ') : t.profile.intentionEmpty}
+              {positions.length > 0 && (
+                <p className="font-lead text-lead-md text-on-primary">{positions.join(' · ')}</p>
+              )}
+              {contactLine && (
+                <p className="font-mono text-mono-meta tabular-nums text-on-primary">
+                  {contactLine}
                 </p>
-              </div>
-
-              <div className="flex shrink-0 flex-row flex-wrap items-center gap-grid-3 self-start sm:self-center">
-                <button
-                  type="button"
-                  onClick={() => setActiveModule('personal_information')}
-                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-                >
-                  {hasIntention ? t.profile.edit : t.profile.add}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveModule('upload_resume')}
-                  className="min-h-11 shrink-0 rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-                >
-                  {t.profile.uploadResume}
-                </button>
-              </div>
+              )}
             </div>
           </div>
 
-          <section aria-labelledby="resume-index-heading" className="flex flex-col gap-grid-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-grid-4">
-              <h2 id="resume-index-heading" className="font-title text-title-md text-on-surface">
-                {t.profile.resumeIndexTitle}
-              </h2>
-              <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                {format(t.profile.modulesCount, {
-                  filled: filledEditableCount,
-                  total: editableModules.length,
-                })}
+          <div className="flex shrink-0 items-center justify-start lg:justify-end">
+            <svg
+              width="168"
+              height="168"
+              viewBox="0 0 180 180"
+              role="img"
+              aria-label={`${percent}% ${t.resume.completeness}`}
+              className="shrink-0"
+            >
+              <defs>
+                <clipPath id={starClipId}>
+                  <path d={STAR_PATH} />
+                </clipPath>
+              </defs>
+              <path d={STAR_PATH} fill="#964322" />
+              <g clipPath={`url(#${starClipId})`}>
+                <rect x="0" y={starFillTop} width="180" height={180 - starFillTop} fill="#FAF7F2" />
+              </g>
+              <path
+                d={STAR_PATH}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <text
+                x="90"
+                y="110"
+                textAnchor="middle"
+                fill="#24211D"
+                className="font-mono"
+                style={{ fontSize: 28, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
+              >
+                {percent}%
+              </text>
+            </svg>
+          </div>
+        </Container>
+      </section>
+
+      {/* Job intention strip */}
+      <section className="border-b border-outline bg-dark-tan/20">
+        <Container className="grid grid-cols-1 divide-y divide-outline md:grid-cols-3 md:divide-x md:divide-y-0">
+          {intention.map((item, i) => (
+            <div
+              key={item.label}
+              className={[
+                'flex min-w-0 flex-col gap-grid-2 py-card-pad-lg',
+                i === 0
+                  ? 'md:pr-card-pad-lg'
+                  : i === intention.length - 1
+                    ? 'md:pl-card-pad-lg'
+                    : 'md:px-card-pad-lg',
+              ].join(' ')}
+            >
+              <span className="font-mono text-meta-sm font-medium uppercase tracking-wider text-text-secondary">
+                {item.label}
+              </span>
+              <span className="font-title text-title-sm font-semibold text-on-surface">
+                {item.value || t.resume.notFilled}
               </span>
             </div>
+          ))}
+        </Container>
+      </section>
 
-            <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
-              {RESUME_MODULE_ORDER.map((key, index) => {
-                const number = String(index + 1).padStart(2, '0');
-                const isVersion = key === 'version_history';
-                const isFilled = filledMap.get(key) ?? false;
+      {/* Body: one section per mapped RESUME_MODULE_KEY */}
+      <Container className="grid grid-cols-1 items-start gap-section-md py-section-sm lg:grid-cols-[1fr_420px]">
+        <div className="flex min-w-0 flex-col gap-section-sm">{renderColumn('main')}</div>
+        <aside className="flex min-w-0 flex-col gap-section-sm">{renderColumn('aside')}</aside>
+      </Container>
 
-                return (
-                  <li
-                    key={key}
-                    className="flex flex-wrap items-center justify-between gap-grid-4 px-card-pad py-grid-4 transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
-                  >
-                    <div className="flex min-w-0 items-center gap-card-pad">
-                      <span className="w-7 shrink-0 font-mono text-mono-meta tabular-nums text-text-secondary">
-                        {number}
-                      </span>
-                      <span className="truncate font-title text-title-sm text-on-surface">
-                        {t.profile.modules[key]}
-                      </span>
-                    </div>
+      {/* Footer */}
+      <footer className="border-t border-outline bg-surface-subtle">
+        <Container className="flex flex-wrap items-center justify-end gap-grid-4 py-card-pad font-mono text-mono-meta tabular-nums text-text-secondary">
+          <span>
+            {format(t.resume.modulesCount, {
+              filled: filledCount,
+              total: editableModules.length,
+            })}
+          </span>
+        </Container>
+      </footer>
+    </div>
+  );
+}
 
-                    <div className="flex shrink-0 items-center gap-grid-2">
-                      {loading && !isVersion ? (
-                        <span className="h-8 w-20 animate-pulse rounded-control bg-surface-subtle" />
-                      ) : isVersion ? (
-                        <>
-                          <span className="rounded-control bg-surface-subtle px-grid-3 py-grid-1 font-mono text-mono-meta text-text-secondary">
-                            {t.profile.auto}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setVersionsOpen(true)}
-                            className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-raised"
-                          >
-                            {t.profile.view}
-                          </button>
-                        </>
-                      ) : isFilled ? (
-                        <>
-                          <span className="rounded-control bg-primary px-grid-3 py-grid-1 font-mono text-mono-meta text-on-primary">
-                            {t.profile.filled}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setActiveModule(key)}
-                            className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-raised"
-                          >
-                            {t.profile.edit}
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setActiveModule(key)}
-                          className="min-h-10 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-mono text-mono-meta text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
-                        >
-                          {t.profile.add}
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+/* ----------------------------- Sub-components ----------------------------- */
 
-          <section
-            aria-label={t.profile.tools.heading}
-            className="grid grid-cols-1 gap-grid-4 md:grid-cols-3"
-          >
-            {tools.map((tool) => (
-              <div
-                key={tool.title}
-                aria-disabled="true"
-                className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface p-card-pad opacity-80"
-              >
-                <div className="flex items-center justify-between gap-grid-2">
-                  <StarIcon size={16} className="shrink-0 text-primary" />
-                  <span className="rounded-control bg-surface-subtle px-grid-2 py-grid-1 font-mono text-meta-sm text-text-secondary">
-                    {t.profile.comingSoon}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-grid-1">
-                  <span className="font-title text-title-sm text-on-surface">{tool.title}</span>
-                  <span className="font-body text-body-sm text-text-secondary">{tool.desc}</span>
-                </div>
-              </div>
-            ))}
-          </section>
+type DatedEntry = {
+  period: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  href?: string;
+};
 
-          {loading ? (
-            <div
-              aria-busy="true"
-              className="flex h-24 animate-pulse items-center justify-between gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg"
-            >
-              <div className="flex flex-1 flex-col gap-grid-2">
-                <div className="h-5 w-52 max-w-full rounded-control bg-paper-shadow" />
-                <div className="h-4 w-80 max-w-full rounded-control bg-surface-subtle" />
-              </div>
-              <div className="h-11 w-36 shrink-0 rounded-control bg-paper-shadow" />
-            </div>
-          ) : percent === 0 ? (
-            <section className="flex flex-col justify-between gap-card-pad rounded-card bg-primary p-card-pad-lg text-on-primary sm:flex-row sm:items-center">
-              <div className="flex flex-col gap-grid-1">
-                <h2 className="font-title text-title-sm text-on-primary">
-                  {t.profile.gateBannerZeroTitle}
-                </h2>
-                <p className="font-body text-body-sm text-on-primary">
-                  {t.profile.gateBannerZeroBody}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModule(firstEmptyModule)}
-                className="min-h-11 shrink-0 rounded-control bg-surface px-card-pad py-grid-3 text-center font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-dark-tan"
-              >
-                {t.profile.completeResume}
-              </button>
-            </section>
-          ) : !meetsGate ? (
-            <section className="flex flex-col justify-between gap-card-pad rounded-card border border-primary/25 bg-terracotta-soft p-card-pad-lg sm:flex-row sm:items-center">
-              <div className="flex flex-col gap-grid-1">
-                <h2 className="font-title text-title-sm text-on-surface">
-                  {t.profile.gateBannerTitle}
-                </h2>
-                <p className="font-body text-body-sm text-text-secondary">
-                  {format(t.profile.gateBannerBody, {
-                    modules: missingPreviewNames || t.profile.modules.personal_information,
-                  })}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModule(firstEmptyModule)}
-                className="min-h-11 shrink-0 rounded-control bg-primary px-card-pad py-grid-3 text-center font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
-              >
-                {t.profile.completeResume}
-              </button>
-            </section>
-          ) : (
-            <section className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface-raised p-card-pad-lg sm:flex-row sm:items-center">
-              <div className="flex flex-col gap-grid-1">
-                <h2 className="font-title text-title-sm text-on-surface">
-                  {t.profile.gateBannerReadyTitle}
-                </h2>
-                <p className="font-body text-body-sm text-text-secondary">
-                  {t.profile.gateBannerReadyBody}
-                </p>
-              </div>
-              <Link
-                to={path('/jobs')}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-grid-2 rounded-control bg-primary px-card-pad py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
-              >
-                <span>{t.profile.browseJobs}</span>
-                <ArrowRightIcon size={16} />
-              </Link>
-            </section>
-          )}
+type SectionProps = {
+  id: string;
+  number: string;
+  title: string;
+  render: (items: unknown[]) => ReactNode;
+};
+
+/** List modules (education, work history, ...): fetched with useResumeResource. */
+function ListSection({
+  resource,
+  ...frame
+}: SectionProps & { resource: ResumeResource<ResumeEntry> }) {
+  const { items, loading, error, reload } = useResumeResource(resource);
+  return (
+    <SectionBody {...frame} items={items ?? []} loading={loading} error={error} onRetry={reload} />
+  );
+}
+
+/** Single-record modules (self_evaluation, career_plan): fetched with useResumeSingleton. */
+function SingletonSection({
+  resource,
+  ...frame
+}: SectionProps & { resource: SingletonResource<unknown> }) {
+  const { item, loading, error, reload } = useResumeSingleton(resource);
+  const items = item && hasValues(item) ? [item] : [];
+  return <SectionBody {...frame} items={items} loading={loading} error={error} onRetry={reload} />;
+}
+
+const META_KEYS = new Set(['id', 'created_at', 'updated_at', 'user_id']);
+
+/** True when a singleton record has at least one non-empty content field. */
+function hasValues(record: unknown): boolean {
+  return Object.entries((record ?? {}) as Record<string, unknown>).some(
+    ([key, value]) =>
+      !META_KEYS.has(key) && value !== null && value !== undefined && String(value).trim() !== '',
+  );
+}
+
+/**
+ * Shared section UI: skeleton while loading, error panel with retry on failure,
+ * nothing when there is no data.
+ */
+function SectionBody({
+  id,
+  number,
+  title,
+  render,
+  items,
+  loading,
+  error,
+  onRetry,
+}: SectionProps & {
+  items: unknown[];
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}) {
+  if (loading) {
+    return (
+      <SectionFrame id={id} number={number} title={title}>
+        <div aria-busy="true" className="flex flex-col gap-grid-2">
+          <div className="h-5 w-40 animate-pulse rounded-control bg-surface-subtle" />
+          <div className="h-4 w-64 max-w-full animate-pulse rounded-control bg-surface-subtle" />
         </div>
+      </SectionFrame>
+    );
+  }
+
+  if (error) {
+    return (
+      <SectionFrame id={id} number={number} title={title}>
+        <ErrorPanel onRetry={onRetry} />
+      </SectionFrame>
+    );
+  }
+
+  if (items.length === 0) return null;
+
+  return (
+    <SectionFrame id={id} number={number} title={title}>
+      {render(items)}
+    </SectionFrame>
+  );
+}
+
+function SectionFrame({
+  id,
+  number,
+  title,
+  children,
+}: {
+  id: string;
+  number: string;
+  title: string;
+  children: ReactNode;
+}) {
+  const headingId = `profile-${id}-heading`;
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="grid grid-cols-1 items-baseline gap-grid-2 sm:grid-cols-[36px_1fr] sm:gap-grid-3"
+    >
+      <span className="font-mono text-mono-figure font-medium tabular-nums text-text-secondary">
+        {number}
+      </span>
+      <div className="flex min-w-0 flex-col gap-grid-3">
+        <h2
+          id={headingId}
+          className="border-b-2 border-on-surface/15 pb-grid-2 font-display text-title-sm font-semibold uppercase tracking-[0.06em] text-on-surface"
+        >
+          {title}
+        </h2>
+        <div className="flex flex-col gap-grid-3">{children}</div>
       </div>
+    </section>
+  );
+}
 
-      <ModuleEditorModal
-        moduleKey={activeModule}
-        moduleNumber={activeNumber}
-        filled={activeModule ? (filledMap.get(activeModule) ?? false) : false}
-        user={session ?? null}
-        completeness={percent}
-        onChanged={reload}
-        onOpenVersions={() => setVersionsOpen(true)}
-        onClose={() => setActiveModule(null)}
-      />
+function DatedBlock({ entry }: { entry: DatedEntry }) {
+  return (
+    <div className="flex flex-col gap-grid-1 border-b border-outline/60 pb-grid-3 last:border-b-0 last:pb-0">
+      {entry.period && (
+        <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+          {entry.period}
+        </span>
+      )}
+      <span className="font-label text-title-sm font-semibold text-on-surface">{entry.title}</span>
+      {entry.subtitle && (
+        <span className="font-body text-body-md text-on-surface">{entry.subtitle}</span>
+      )}
+      {entry.description && (
+        <span className="font-body text-body-md text-text-secondary">{entry.description}</span>
+      )}
+      {entry.href && (
+        <a
+          href={entry.href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="w-fit font-mono text-mono-meta text-primary underline underline-offset-4 hover:text-primary-hover"
+        >
+          {entry.href}
+        </a>
+      )}
+    </div>
+  );
+}
 
-      <VersionHistoryDrawer open={versionsOpen} onClose={() => setVersionsOpen(false)} />
-    </Container>
+function LabelledText({ label, value }: { label: string; value: string }) {
+  if (!value) return null;
+  return (
+    <div className="flex flex-col gap-grid-1">
+      <span className="font-mono text-meta-sm font-medium uppercase tracking-wider text-text-secondary">
+        {label}
+      </span>
+      <span className="font-body text-body-md text-text-secondary">{value}</span>
+    </div>
   );
 }

@@ -17,6 +17,7 @@ export const id: Messages = {
     profile: 'Profil Saya',
     settings: 'Pengaturan',
     login: 'Masuk',
+    resume: 'Resume',
     logout: 'Keluar',
   },
   home: {
@@ -251,6 +252,29 @@ export const id: Messages = {
     backToLogin: 'Kembali ke halaman masuk',
   },
   profile: {
+    linkPortfolio: 'Portfolio',
+    coverEyebrow: 'CANDIDATE DOSSIER · /U/{handle} · 2026',
+    gateHeading:
+      'Your profile is below the {gate}% application gate — {missing} modules are still missing.',
+    intRoleLbl: 'Expected role',
+    intSalaryLbl: 'Salary',
+    intCityLbl: 'City',
+    intStatusLbl: 'Status',
+    jobStatus: {
+      active: 'Actively looking',
+      open: 'Open to offers',
+      'not-looking': 'Not looking',
+    },
+    missingPanelTitle: 'Modules not added yet',
+    missingPanelDesc:
+      '{missing} modules are still empty. Add them to pass the {gate}% gate and show fuller context to employers.',
+    footerProfileId: 'Profile ID · {id}',
+    footerVersion: 'Version v{version}',
+    footerUpdated: 'Last updated {date}',
+    present: 'present',
+    yearsShort: 'yearsShort',
+  },
+  resume: {
     title: 'Resume saya',
     pageTitle: 'Profil Saya',
     lead: 'Lengkapi tiap modul untuk menaikkan kelengkapan CV. Capai batas untuk membuka lamaran dan rekomendasi yang dipersonalisasi.',
@@ -327,6 +351,11 @@ export const id: Messages = {
     uploadedFile: 'Berkas terunggah',
     tagsPlaceholder: 'Pilih atau ketik posisi',
     readOnly: 'Modul ini dibuat otomatis.',
+    restore: 'Pulihkan',
+    restoring: 'Memulihkan...',
+    restoreConfirm:
+      'Pulihkan resume ke v{version}? Informasi pribadi dan semua modul resume saat ini akan diganti dan disimpan sebagai versi baru.',
+    restoreSuccess: 'Resume berhasil dipulihkan ke v{version}.',
     version: 'Versi',
     change: 'Perubahan',
     updatedAt: 'Diperbarui',
