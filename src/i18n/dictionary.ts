@@ -418,6 +418,8 @@ export interface ApplyMessages {
   alreadySubmitted: string;
   confirmDelivered: string; // {company}
   duplicateNotice: string;
+  duplicateNoticeDated: string; // {date}
+  trackStatus: string;
   browseMoreJobs: string;
   applyingTo: string;
   salary: string;
