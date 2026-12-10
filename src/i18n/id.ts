@@ -680,6 +680,208 @@ export const id: Messages = {
     },
     browseJobs: 'Lihat lowongan',
   },
+  legal: {
+    readFaq: 'Baca pertanyaan yang sering diajukan',
+    contactHelp: 'Hubungi pusat bantuan',
+    about: {
+      title: 'Tentang Employment Star',
+      intro:
+        'Employment Star adalah platform layanan karier Houpu International. Kami menghubungkan mahasiswa dan lulusan dengan perusahaan di Indonesia. Edisi ini tersedia dalam bahasa Inggris dan Indonesia.',
+      sections: [
+        {
+          id: 'what-you-can-do',
+          heading: 'Yang bisa Anda lakukan di sini',
+          paragraphs: [
+            'Cari dan saring lowongan dari perusahaan Indonesia, susun resume terstruktur, lamar dengan pesan pengantar dan lampiran, lalu ikuti setiap lamaran dari kotak masuk Pesan.',
+            'Kelas Karier dan catatan pertumbuhan digital tersedia di sampingnya, sehingga pekerjaan Anda di antara lamaran juga tercatat.',
+          ],
+        },
+        {
+          id: 'who-it-is-for',
+          heading: 'Untuk siapa',
+          paragraphs: [
+            'Mahasiswa dan lulusan baru di Indonesia yang mencari magang dan posisi pertama, serta perusahaan yang merekrut mereka.',
+          ],
+        },
+        {
+          id: 'languages',
+          heading: 'Dua bahasa',
+          paragraphs: [
+            'Setiap layar tersedia dalam bahasa Inggris dan Indonesia. Bahasa menjadi bagian dari alamat, sehingga tautan yang Anda bagikan terbuka dalam bahasa yang sedang Anda baca.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Ketentuan layanan',
+      intro:
+        'Ketentuan ini mengatur penggunaan Employment Star. Dengan menggunakan platform ini Anda setuju untuk hanya melamar pekerjaan yang sungguh-sungguh, menjaga data kontak tetap akurat, dan tidak mengunggah konten yang menyesatkan atau diskriminatif.',
+      sections: [
+        {
+          id: 'your-account',
+          heading: 'Akun Anda',
+          paragraphs: [
+            'Gunakan data Anda sendiri. Informasi kontak yang Anda isi hanya dibagikan kepada perusahaan saat Anda mengirim lamaran kepada mereka.',
+            'Anda bertanggung jawab atas aktivitas pada akun Anda. Beri tahu pusat bantuan jika Anda menduga ada pihak lain yang memiliki akses.',
+          ],
+        },
+        {
+          id: 'applying',
+          heading: 'Melamar lowongan',
+          paragraphs: [
+            'Lamaran membutuhkan kelengkapan resume minimal 70%. Di bawah batas itu tindakan melamar diblokir dan modul yang masih kurang ditampilkan.',
+            'Satu akun dapat melamar satu lowongan satu kali. Pengiriman ulang ke lowongan yang sama akan ditolak.',
+            'Pesan pengantar opsional dan lampiran yang Anda tambahkan dikirim bersama lamaran tersebut dan disimpan sebagai bagian dari riwayat lamaran Anda.',
+          ],
+        },
+        {
+          id: 'what-you-post',
+          heading: 'Konten yang Anda unggah',
+          paragraphs: [
+            'Pengalaman wawancara harus menggambarkan wawancara Anda sendiri dan sesuai kenyataan. Jangan sertakan nama, nomor telepon, atau data pribadi orang lain.',
+            'Memposting secara anonim menyembunyikan nama dan data kontak Anda dari pembaca lain.',
+          ],
+        },
+        {
+          id: 'for-employers',
+          heading: 'Untuk perusahaan',
+          paragraphs: [
+            'Jelaskan lowongan dengan jujur, termasuk rentang gaji, lokasi, dan bahasa kerja. Gunakan data pelamar hanya untuk perekrutan.',
+          ],
+        },
+        {
+          id: 'changes',
+          heading: 'Perubahan ketentuan',
+          paragraphs: [
+            'Jika ketentuan ini berubah, versi terbaru diterbitkan di halaman ini. Melanjutkan penggunaan platform setelah perubahan berarti Anda menerima ketentuan yang diperbarui.',
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: 'Kebijakan privasi',
+      intro:
+        'Kami hanya mengumpulkan yang dibutuhkan perekrutan: profil, resume, dan aktivitas lamaran Anda. Data pribadi yang sensitif tidak pernah dikumpulkan. Anda dapat meminta data diperbaiki atau dihapus kapan saja melalui pengaturan akun.',
+      sections: [
+        {
+          id: 'what-we-collect',
+          heading: 'Yang kami kumpulkan',
+          paragraphs: [
+            'Data akun seperti nama, email, dan nomor telepon; modul resume yang Anda isi; lamaran yang Anda kirim; serta berkas yang Anda lampirkan.',
+          ],
+        },
+        {
+          id: 'how-it-is-used',
+          heading: 'Cara penggunaannya',
+          paragraphs: [
+            'Hanya untuk layanan karier: mencocokkan lowongan dengan resume dan niat kerja Anda, mengirim lamaran ke perusahaan yang Anda pilih, dan pelaporan kampus.',
+          ],
+        },
+        {
+          id: 'when-you-apply',
+          heading: 'Saat Anda melamar',
+          paragraphs: [
+            'Mengirim lamaran akan meneruskan resume, pesan pengantar, dan lampiran Anda kepada perusahaan tersebut agar mereka dapat menilai Anda untuk lowongan itu. Kami tidak mengirim lamaran Anda ke perusahaan lain.',
+          ],
+        },
+        {
+          id: 'who-can-see',
+          heading: 'Siapa yang dapat melihat resume Anda',
+          paragraphs: [
+            'Anda, perusahaan yang Anda lamar, dan staf operasi Houpu. Resume Anda tidak ditampilkan kepada perusahaan yang belum Anda lamar.',
+          ],
+        },
+        {
+          id: 'session-and-storage',
+          heading: 'Sesi dan penyimpanan lokal',
+          paragraphs: [
+            'Sesi disimpan agar Anda tetap masuk di antara kunjungan. Pilihan bahasa disimpan di browser Anda sehingga platform terbuka dalam bahasa yang terakhir Anda gunakan.',
+          ],
+        },
+        {
+          id: 'your-choices',
+          heading: 'Pilihan Anda',
+          paragraphs: [
+            'Perbaiki atau hapus data Anda dari pengaturan akun. Jika Anda lebih suka tim yang melakukannya, hubungi pusat bantuan.',
+          ],
+        },
+      ],
+    },
+    help: {
+      title: 'Pusat bantuan',
+      intro:
+        'Hubungi guru magang Anda atau tim operasional. Kami menjawab dalam satu hari kerja selama masa magang.',
+      sections: [
+        {
+          id: 'before-you-write',
+          heading: 'Sebelum menghubungi',
+          paragraphs: [
+            'Periksa pertanyaan yang sering diajukan terlebih dahulu. Batas resume 70%, posting wawancara anonim, dan pengaturan akun sudah dijelaskan di sana.',
+          ],
+        },
+        {
+          id: 'report-a-problem',
+          heading: 'Melaporkan masalah',
+          paragraphs: [
+            'Sebutkan layar yang Anda buka, apa yang Anda harapkan, dan apa yang terjadi. Tangkapan layar membantu kami menirunya lebih cepat.',
+          ],
+        },
+        {
+          id: 'report-a-listing',
+          heading: 'Melaporkan lowongan',
+          paragraphs: [
+            'Jika sebuah lowongan terlihat menyesatkan, atau perusahaan meminta pembayaran kepada Anda, laporkan ke tim operasional dan jangan membalas perusahaan tersebut.',
+          ],
+        },
+      ],
+    },
+    faq: {
+      title: 'Pertanyaan yang sering diajukan',
+      intro:
+        'Pertanyaan paling umum tentang melamar, kelengkapan resume, dan berbagi pengalaman wawancara.',
+      items: [
+        {
+          q: 'Bagaimana cara tahu CV saya cukup lengkap untuk melamar?',
+          a: 'Sistem menghitung kelengkapan dari modul resume. Di bawah 70 persen tombol melamar diblokir dan daftar kekurangan ditampilkan.',
+        },
+        {
+          q: 'Bisakah saya melamar lowongan dengan bahasa selain bahasa Indonesia?',
+          a: 'Bisa. Setiap lowongan mencantumkan bahasa kerja, dan produk hanya tersedia dalam bahasa Inggris dan Indonesia.',
+        },
+        {
+          q: 'Siapa saja yang bisa melihat CV saya?',
+          a: 'Anda, perusahaan yang Anda lamar, dan staf operasi Houpu. Resume Anda tidak ditampilkan kepada perusahaan yang belum Anda lamar.',
+        },
+        {
+          q: 'Bisakah saya mencoba kursus berbayar sebelum membeli?',
+          a: 'Bisa. Dua bab pertama setiap kursus berbayar gratis; sisanya terkunci sampai Anda membeli kursus tersebut.',
+        },
+        {
+          q: 'Bagaimana cara berbagi pengalaman wawancara?',
+          a: 'Buka tab Wawancara di halaman Pesan dan pilih untuk membagikan pengalaman Anda. Anda dapat memposting secara anonim.',
+        },
+        {
+          q: 'Bisakah saya mengubah CV yang sudah saya kirim?',
+          a: 'Bisa. Perusahaan melihat versi yang terkirim; perubahan berikutnya berlaku untuk lamaran Anda berikutnya.',
+        },
+        {
+          q: 'Apa itu catatan pertumbuhan digital?',
+          a: 'Catatan ini merekam setiap langkah Anda: lamaran, wawancara, dan pencapaian resume, dalam satu linimasa.',
+        },
+        {
+          q: 'Bagaimana data saya digunakan?',
+          a: 'Hanya untuk layanan karier: pencocokan, lamaran, dan laporan kampus. Data pribadi yang sensitif tidak pernah dikumpulkan.',
+        },
+      ],
+    },
+    partners: {
+      title: 'Mitra kami',
+      intro:
+        'Universitas, perusahaan, dan penyedia pelatihan yang bekerja sama dengan Employment Star di Indonesia.',
+      empty: 'Belum ada mitra yang terdaftar.',
+      error: 'Daftar mitra gagal dimuat.',
+    },
+  },
   shareExperience: {
     backToMessages: 'Kembali ke Pesan',
     eyebrow: 'Catatan komunitas',

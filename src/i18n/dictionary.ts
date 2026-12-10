@@ -516,6 +516,38 @@ export interface ShareExperienceMessages {
   };
 }
 
+export interface LegalSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface LegalDoc {
+  title: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
+export interface LegalMessages {
+  about: LegalDoc;
+  terms: LegalDoc;
+  privacy: LegalDoc;
+  help: LegalDoc;
+  faq: {
+    title: string;
+    intro: string;
+    items: Array<{ q: string; a: string }>;
+  };
+  partners: {
+    title: string;
+    intro: string;
+    empty: string;
+    error: string;
+  };
+  readFaq: string;
+  contactHelp: string;
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -608,6 +640,7 @@ export interface Messages {
   profile: ProfileMessages;
   settings: SettingsMessages;
   messages: MessagesPageMessages;
+  legal: LegalMessages;
   shareExperience: ShareExperienceMessages;
   welcome: {
     title: string;

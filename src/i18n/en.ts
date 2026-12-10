@@ -675,6 +675,207 @@ export const en: Messages = {
     },
     browseJobs: 'Browse jobs',
   },
+  legal: {
+    readFaq: 'Read the frequently asked questions',
+    contactHelp: 'Contact the help desk',
+    about: {
+      title: 'About Employment Star',
+      intro:
+        'Employment Star is the employment services platform of Houpu International. We connect university students and graduates with Indonesian employers. This edition ships in English and Indonesian.',
+      sections: [
+        {
+          id: 'what-you-can-do',
+          heading: 'What you can do here',
+          paragraphs: [
+            'Search and filter open roles from Indonesian employers, build a structured resume, apply with a cover note and an attachment, and follow every application from your Messages inbox.',
+            'Career classes and the digital growth record sit alongside, so the work you do between applications is recorded too.',
+          ],
+        },
+        {
+          id: 'who-it-is-for',
+          heading: 'Who it is for',
+          paragraphs: [
+            'University students and recent graduates in Indonesia looking for internships and first roles, and the employers hiring for them.',
+          ],
+        },
+        {
+          id: 'languages',
+          heading: 'Two languages',
+          paragraphs: [
+            'Every screen exists in English and Indonesian. The language is part of the address, so a link you share opens in the language you were reading.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Terms of service',
+      intro:
+        'These terms cover your use of Employment Star. By using the platform you agree to use it only for genuine job applications, to keep your contact details accurate, and not to post misleading or discriminatory content.',
+      sections: [
+        {
+          id: 'your-account',
+          heading: 'Your account',
+          paragraphs: [
+            'Use your own details. Contact information you enter is shared with an employer only when you submit an application to them.',
+            'You are responsible for activity under your account. Tell the help desk if you believe someone else has access to it.',
+          ],
+        },
+        {
+          id: 'applying',
+          heading: 'Applying for a role',
+          paragraphs: [
+            'An application requires at least 70% resume completeness. Below that threshold the apply action is blocked and the modules that are still missing are listed for you.',
+            'One account may apply to a given role once. Repeat submissions to the same role are rejected.',
+            'The optional cover note and any attachment you add are sent with that application and kept as part of your application history.',
+          ],
+        },
+        {
+          id: 'what-you-post',
+          heading: 'Content you post',
+          paragraphs: [
+            'Interview experiences must describe your own interview and must be truthful. Do not include names, phone numbers or other personal details of other people.',
+            'Posting anonymously hides your name and contact details from other readers.',
+          ],
+        },
+        {
+          id: 'for-employers',
+          heading: 'For employers',
+          paragraphs: [
+            'Describe roles truthfully, including salary range, location and working language. Use candidate information only for recruitment.',
+          ],
+        },
+        {
+          id: 'changes',
+          heading: 'Changes to these terms',
+          paragraphs: [
+            'If these terms change, the updated version is published on this page. Continuing to use the platform after a change means you accept the updated terms.',
+          ],
+        },
+      ],
+    },
+    privacy: {
+      title: 'Privacy policy',
+      intro:
+        'We collect only what recruitment needs: your profile, your resume and your application activity. Sensitive personal data is never collected. You can ask for your data to be corrected or deleted at any time through your account settings.',
+      sections: [
+        {
+          id: 'what-we-collect',
+          heading: 'What we collect',
+          paragraphs: [
+            'Account details such as your name, email address and phone number; the resume modules you choose to fill in; the applications you submit; and the files you attach to them.',
+          ],
+        },
+        {
+          id: 'how-it-is-used',
+          heading: 'How it is used',
+          paragraphs: [
+            'Only for employment services: matching roles against your resume and stated job intention, sending an application to the employer you chose, and campus reporting.',
+          ],
+        },
+        {
+          id: 'when-you-apply',
+          heading: 'What happens when you apply',
+          paragraphs: [
+            'Submitting an application sends your resume, cover note and any attachment to that employer so they can assess you for that role. We do not send your application to any other employer.',
+          ],
+        },
+        {
+          id: 'who-can-see',
+          heading: 'Who can see your resume',
+          paragraphs: [
+            'You, the companies you apply to, and Houpu operations staff. Your resume is not shown to employers you have not applied to.',
+          ],
+        },
+        {
+          id: 'session-and-storage',
+          heading: 'Session and local storage',
+          paragraphs: [
+            'A session is kept so you stay signed in between visits. Your language choice is stored in your browser so the platform opens in the language you last used.',
+          ],
+        },
+        {
+          id: 'your-choices',
+          heading: 'Your choices',
+          paragraphs: [
+            'Correct or delete your information from account settings. If you would rather have the team do it, contact the help desk.',
+          ],
+        },
+      ],
+    },
+    help: {
+      title: 'Help centre',
+      intro:
+        'Write to your internship teacher or the operations team. We answer within one working day during the internship.',
+      sections: [
+        {
+          id: 'before-you-write',
+          heading: 'Before you write',
+          paragraphs: [
+            'Check the frequently asked questions first. The 70% resume gate, anonymous interview posts and account controls are all covered there.',
+          ],
+        },
+        {
+          id: 'report-a-problem',
+          heading: 'Report a problem',
+          paragraphs: [
+            'Tell us the screen you were on, what you expected and what happened instead. A screenshot helps us reproduce it faster.',
+          ],
+        },
+        {
+          id: 'report-a-listing',
+          heading: 'Report a listing',
+          paragraphs: [
+            'If a role looks misleading, or an employer asks you for payment, report it to the operations team rather than replying to the employer.',
+          ],
+        },
+      ],
+    },
+    faq: {
+      title: 'Frequently asked questions',
+      intro: 'The most common questions about applying, resume completeness and interview sharing.',
+      items: [
+        {
+          q: 'How do I know my resume is complete enough to apply?',
+          a: 'The system calculates completeness from the resume modules. Below 70 percent the apply button is blocked and the missing items are listed.',
+        },
+        {
+          q: 'Can I apply to a job with a language other than Indonesian?',
+          a: 'Yes. Each posting states the working language, and the product ships in English and Indonesian only.',
+        },
+        {
+          q: 'Who can see my resume?',
+          a: 'You, the companies you apply to, and Houpu operations staff. Your resume is not shown to employers you have not applied to.',
+        },
+        {
+          q: 'Can I try a paid course before buying it?',
+          a: 'Yes. The first two chapters of every paid course are free; the rest are locked until you buy the course.',
+        },
+        {
+          q: 'How do I share an interview experience?',
+          a: 'Open the Interviews tab on the Messages page and choose to share your experience. You can post anonymously.',
+        },
+        {
+          q: 'Can I edit a resume I already submitted?',
+          a: 'Yes. The employer sees the version that was submitted; later edits apply to your next application.',
+        },
+        {
+          q: 'What is the digital growth record?',
+          a: 'It records every step you take: applications, interviews and resume milestones, in one timeline.',
+        },
+        {
+          q: 'How is my data used?',
+          a: 'Only for employment services: matching, applications and campus reports. Sensitive personal data is never collected.',
+        },
+      ],
+    },
+    partners: {
+      title: 'Our partners',
+      intro:
+        'Universities, employers and training providers that work with Employment Star in Indonesia.',
+      empty: 'No partners are listed yet.',
+      error: 'The partner list could not be loaded.',
+    },
+  },
   shareExperience: {
     backToMessages: 'Back to Messages',
     eyebrow: 'Community notes',
