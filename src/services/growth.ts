@@ -1,0 +1,203 @@
+import { getMessages } from './messages';
+import type { ApplicationState, InterviewMessageItem, ProgressMessageItem } from './messages';
+import { getResumeStatus } from './resume';
+import type { LocalizedText } from './types';
+
+export const GROWTH_WEEK_COUNT = 4;
+export const RESUME_GATE = 70;
+
+export type GrowthEventKind = 'application' | 'interview';
+
+export type GrowthBadgeKey =
+  'first_application' | 'resume_gate' | 'first_interview' | 'three_interviews_in_month';
+
+export interface GrowthCounts {
+  applications: number;
+  interviews: number;
+  invitations: number;
+  courses: number;
+}
+
+export interface GrowthWeek {
+  start: string;
+  end: string;
+  applications: number;
+  interviews: number;
+}
+
+export interface GrowthEvent {
+  id: string;
+  kind: GrowthEventKind;
+  jobId: string;
+  company: string;
+  title: LocalizedText;
+  date: string;
+  state: ApplicationState;
+}
+
+export interface GrowthBadge {
+  key: GrowthBadgeKey;
+  achieved: boolean;
+  date?: string;
+}
+
+export interface GrowthSummary {
+  counts: GrowthCounts;
+  weeks: GrowthWeek[];
+  events: GrowthEvent[];
+  badges: GrowthBadge[];
+  completeness: number;
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function toTimestamp(value: string | undefined): number {
+  if (!value) return NaN;
+  return Date.parse(value);
+}
+
+function earliest(values: string[]): string | undefined {
+  const valid = values.filter((value) => !Number.isNaN(toTimestamp(value)));
+  if (valid.length === 0) return undefined;
+  return valid.reduce((best, value) => (toTimestamp(value) < toTimestamp(best) ? value : best));
+}
+
+export function buildWeeks(
+  progress: ProgressMessageItem[],
+  interviews: InterviewMessageItem[],
+  now: Date,
+  count = GROWTH_WEEK_COUNT,
+): GrowthWeek[] {
+  const nowMs = now.getTime();
+  const weeks: GrowthWeek[] = [];
+
+  for (let index = count - 1; index >= 0; index -= 1) {
+    const end = nowMs - index * WEEK_MS;
+    weeks.push({
+      start: new Date(end - WEEK_MS).toISOString(),
+      end: new Date(end).toISOString(),
+      applications: 0,
+      interviews: 0,
+    });
+  }
+
+  function bucket(value: string | undefined, field: 'applications' | 'interviews') {
+    const ts = toTimestamp(value);
+    if (Number.isNaN(ts)) return;
+    const age = nowMs - ts;
+    if (age < 0 || age >= count * WEEK_MS) return;
+    const offset = Math.floor(age / WEEK_MS);
+    weeks[count - 1 - offset][field] += 1;
+  }
+
+  progress.forEach((item) => bucket(item.applied_at, 'applications'));
+  interviews.forEach((item) => bucket(item.scheduled_at, 'interviews'));
+
+  return weeks;
+}
+
+function monthKey(value: string): string | null {
+  const ts = toTimestamp(value);
+  if (Number.isNaN(ts)) return null;
+  const date = new Date(ts);
+  return `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+}
+
+export function hasThreeInterviewsInMonth(interviews: InterviewMessageItem[]): boolean {
+  const perMonth = new Map<string, number>();
+  interviews.forEach((item) => {
+    const key = monthKey(item.scheduled_at);
+    if (!key) return;
+    perMonth.set(key, (perMonth.get(key) ?? 0) + 1);
+  });
+  return Array.from(perMonth.values()).some((total) => total >= 3);
+}
+
+export function buildEvents(
+  progress: ProgressMessageItem[],
+  interviews: InterviewMessageItem[],
+): GrowthEvent[] {
+  const events: GrowthEvent[] = [
+    ...progress.map<GrowthEvent>((item) => ({
+      id: `application:${item.id}`,
+      kind: 'application',
+      jobId: item.job_id,
+      company: item.company_name,
+      title: item.job_title,
+      date: item.applied_at,
+      state: item.state,
+    })),
+    ...interviews.map<GrowthEvent>((item) => ({
+      id: `interview:${item.id}`,
+      kind: 'interview',
+      jobId: item.job_id,
+      company: item.company_name,
+      title: item.position,
+      date: item.scheduled_at,
+      state: item.state,
+    })),
+  ];
+
+  return events.sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date));
+}
+
+export function buildBadges(
+  progress: ProgressMessageItem[],
+  interviews: InterviewMessageItem[],
+  completeness: number,
+): GrowthBadge[] {
+  const firstApplication = earliest(progress.map((item) => item.applied_at));
+  const firstInterview = earliest(interviews.map((item) => item.scheduled_at));
+
+  return [
+    { key: 'first_application', achieved: Boolean(firstApplication), date: firstApplication },
+    {
+      key: 'resume_gate',
+      achieved: completeness >= RESUME_GATE,
+      date: undefined,
+    },
+    { key: 'first_interview', achieved: Boolean(firstInterview), date: firstInterview },
+    {
+      key: 'three_interviews_in_month',
+      achieved: hasThreeInterviewsInMonth(interviews),
+      date: undefined,
+    },
+  ];
+}
+
+export function buildGrowthSummary(input: {
+  progress: ProgressMessageItem[];
+  interviews: InterviewMessageItem[];
+  completeness: number;
+  now: Date;
+}): GrowthSummary {
+  const { progress, interviews, completeness, now } = input;
+
+  return {
+    counts: {
+      applications: progress.length,
+      interviews: interviews.length,
+      invitations: progress.filter((item) => item.state === 'interview_invited').length,
+      courses: 0,
+    },
+    weeks: buildWeeks(progress, interviews, now),
+    events: buildEvents(progress, interviews),
+    badges: buildBadges(progress, interviews, completeness),
+    completeness,
+  };
+}
+
+export async function getGrowthSummary(options?: { force?: boolean }): Promise<GrowthSummary> {
+  const [progressFeed, interviewFeed, resume] = await Promise.all([
+    getMessages('progress', options),
+    getMessages('interviews', options),
+    getResumeStatus(options),
+  ]);
+
+  return buildGrowthSummary({
+    progress: progressFeed.tab === 'progress' ? progressFeed.items : [],
+    interviews: interviewFeed.tab === 'interviews' ? interviewFeed.items : [],
+    completeness: resume.completeness,
+    now: new Date(),
+  });
+}
