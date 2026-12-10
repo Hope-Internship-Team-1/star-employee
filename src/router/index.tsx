@@ -4,6 +4,7 @@ import { LocaleProvider } from '../i18n/LocaleProvider';
 import ErrorPage from '../pages/error';
 import { localeLoader } from './localeLoader';
 import {
+  ApplyPage,
   CompaniesPage,
   CompanyPage,
   HomePage,
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
                   { path: 'share-experience', element: <ShareExperiencePage /> },
                   { path: 'settings', element: <SettingsPage /> },
                   { path: 'jobs/:jobId', element: <JobDetailPage /> },
+                  { path: 'apply/:jobToken', element: <ApplyPage /> },
                   { path: 'companies/:companyId', element: <CompanyPage /> },
                 ],
               },

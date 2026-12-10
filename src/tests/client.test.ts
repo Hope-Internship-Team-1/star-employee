@@ -54,10 +54,11 @@ test('sets the json content type only when a body is present', async () => {
   expect(withoutBody.has('Content-Type')).toBe(false);
 });
 
-test('ApiError keeps the status and message', () => {
-  const error = new ApiError(422, 'Invalid input');
+test('ApiError keeps the status, message, and code', () => {
+  const error = new ApiError(422, 'Invalid input', 'resume_incomplete');
 
   expect(error.name).toBe('ApiError');
   expect(error.status).toBe(422);
   expect(error.message).toBe('Invalid input');
+  expect(error.code).toBe('resume_incomplete');
 });

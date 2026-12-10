@@ -1,23 +1,35 @@
 export class ApiError extends Error {
   status: number;
+  code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
   }
 }
 
-async function readErrorMessage(res: Response): Promise<string> {
+async function readErrorBody(res: Response): Promise<{ message: string; code?: string }> {
   try {
     const data: unknown = await res.json();
-    if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') {
-      return data.error;
+    if (data && typeof data === 'object') {
+      const record = data as Record<string, unknown>;
+      const code = typeof record.code === 'string' ? record.code : undefined;
+      if (typeof record.error === 'string') {
+        return { message: record.error, code };
+      }
+      if (typeof record.message === 'string') {
+        return { message: record.message, code };
+      }
+      if (code) {
+        return { message: res.statusText || `Request failed with status ${res.status}`, code };
+      }
     }
   } catch {
     // Backend did not send JSON, fall through to the status text.
   }
-  return res.statusText || `Request failed with status ${res.status}`;
+  return { message: res.statusText || `Request failed with status ${res.status}` };
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -35,7 +47,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   });
 
   if (!res.ok) {
-    throw new ApiError(res.status, await readErrorMessage(res));
+    const { message, code } = await readErrorBody(res);
+    throw new ApiError(res.status, message, code);
   }
 
   if (res.status === 204) {

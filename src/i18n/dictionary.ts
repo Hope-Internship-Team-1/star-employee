@@ -391,6 +391,45 @@ export interface SettingsMessages {
   };
 }
 
+export interface ApplyMessages {
+  kicker: string;
+  title: string;
+  alreadyAppliedTitle: string;
+  gateBadge: string;
+  thresholdCleared: string;
+  detailsTitle: string;
+  resumeVersion: string;
+  resumeCurrent: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  portfolioLabel: string;
+  portfolioHint: string;
+  chooseFile: string;
+  replaceFile: string;
+  removeFile: string;
+  uploading: string;
+  uploadedHint: string;
+  invalidFile: string;
+  uploadFailed: string;
+  backToDetail: string;
+  submit: string;
+  submitting: string;
+  submitted: string;
+  alreadySubmitted: string;
+  confirmDelivered: string; // {company}
+  duplicateNotice: string;
+  browseMoreJobs: string;
+  applyingTo: string;
+  salary: string;
+  type: string;
+  language: string;
+  viewFullDescription: string;
+  afterSubmit: string;
+  step1: string;
+  step2: string;
+  step3: string;
+}
+
 export interface MessagesPageMessages {
   eyebrow: string;
   title: string;
@@ -487,6 +526,7 @@ export interface Messages {
   home: HomeMessages;
   jobs: JobsMessages;
   jobDetail: JobDetailMessages;
+  apply: ApplyMessages;
   companies: CompaniesMessages;
   state: StateMessages;
   enums: EnumsMessages;
