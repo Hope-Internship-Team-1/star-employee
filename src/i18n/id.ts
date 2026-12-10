@@ -146,6 +146,8 @@ export const id: Messages = {
     alreadySubmitted: 'Sudah dikirim',
     confirmDelivered: 'Lamaran terkirim ke {company}.',
     duplicateNotice: 'Kamu sudah melamar untuk posisi ini.',
+    duplicateNoticeDated: 'Kamu sudah melamar untuk posisi ini pada {date}.',
+    trackStatus: 'Pantau status',
     browseMoreJobs: 'Lihat lowongan lain',
     applyingTo: 'Melamar ke',
     salary: 'Gaji',
