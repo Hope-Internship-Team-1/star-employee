@@ -517,10 +517,7 @@ export interface ShareExperienceMessages {
 }
 
 export interface GrowthMessages {
-  eyebrow: string;
   title: string;
-  lead: string;
-  summary: string;
   kpi: {
     applications: string;
     applicationsSub: string;

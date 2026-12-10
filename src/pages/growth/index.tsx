@@ -212,23 +212,10 @@ export default function GrowthPage() {
 
         <Container className="relative flex flex-col justify-between gap-grid-4 py-card-pad-lg sm:flex-row sm:items-end sm:py-section-sm">
           <div className="flex flex-col gap-grid-2">
-            <span className="font-mono text-meta-sm uppercase tracking-wider text-on-deep-ink">
-              {t.growth.eyebrow}
-            </span>
             <h1 className="font-page text-page-lg-mobile text-on-primary sm:text-page-lg">
               {t.growth.title}
             </h1>
-            <p className="max-w-xl font-body text-body-sm text-on-deep-ink">{t.growth.lead}</p>
           </div>
-          {summary && (
-            <p className="font-mono text-mono-meta uppercase tracking-wide tabular-nums text-on-deep-ink">
-              {format(t.growth.summary, {
-                applications: summary.counts.applications,
-                interviews: summary.counts.interviews,
-                badges: achieved,
-              })}
-            </p>
-          )}
         </Container>
       </section>
 

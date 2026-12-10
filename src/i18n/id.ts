@@ -681,10 +681,7 @@ export const id: Messages = {
     browseJobs: 'Lihat lowongan',
   },
   growth: {
-    eyebrow: 'Catatan karier',
     title: 'Catatan pertumbuhan digital',
-    lead: 'Setiap langkah Anda tercatat di sini — lamaran, wawancara, dan pencapaian.',
-    summary: '{applications} lamaran · {interviews} wawancara · {badges} pencapaian',
     kpi: {
       applications: 'Lamaran',
       applicationsSub: 'Sepanjang waktu',

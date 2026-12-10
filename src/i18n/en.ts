@@ -676,10 +676,7 @@ export const en: Messages = {
     browseJobs: 'Browse jobs',
   },
   growth: {
-    eyebrow: 'Career log',
     title: 'Digital growth record',
-    lead: 'Every step you take is recorded here — applications, interviews and achievements.',
-    summary: '{applications} applications · {interviews} interviews · {badges} achievements',
     kpi: {
       applications: 'Applications',
       applicationsSub: 'All time',
