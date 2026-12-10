@@ -78,7 +78,7 @@ export default function ApplyPage() {
   const current = loaded?.id === jobId ? loaded : null;
   const record = !jobId ? null : (cachedRecord ?? (current ? current.record : undefined));
   const existingApplication =
-    cachedApplied ?? (appliedRecord?.id === jobId ? appliedRecord.item : null);
+    cachedApplied ?? (appliedRecord && appliedRecord.id === jobId ? appliedRecord.item : null);
   const isDuplicate = duplicate || Boolean(existingApplication);
 
   useEffect(() => {
