@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Paperclip } from 'lucide-react';
+import { CheckCircle2, Paperclip } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import FormError from '../../components/FormError';
@@ -10,9 +10,14 @@ import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary, postedLabel } from '../../lib/format';
 import { decodeJobId } from '../../lib/jobToken';
 import { resourcePath } from '../../lib/slug';
-import { applyToJob } from '../../services/applications';
+import {
+  applyToJob,
+  getAppliedApplication,
+  peekAppliedApplication,
+} from '../../services/applications';
 import { ApiError } from '../../services/client';
 import { getJob, peekJob } from '../../services/jobs';
+import type { ProgressMessageItem } from '../../services/messages';
 import { getResumeVersions } from '../../services/resume';
 import type { JobDetail, ResumeVersion } from '../../services/types';
 import { uploadAttachment } from '../../services/uploads';
@@ -35,6 +40,12 @@ function formatVersionOption(entry: ResumeVersion, locale: string): string {
   return `v${entry.version} · ${entry.change} (${formattedDate})`;
 }
 
+function formatAppliedDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toISOString().slice(0, 10);
+}
+
 export default function ApplyPage() {
   const t = useMessages();
   const { locale } = useLocale();
@@ -44,9 +55,14 @@ export default function ApplyPage() {
 
   const jobId = decodeJobId(jobToken);
   const cachedRecord = jobId ? peekJob(jobId) : undefined;
+  const cachedApplied = jobId ? peekAppliedApplication(jobId) : undefined;
   const { status: resume, loading: resumeLoading, error: resumeError } = useResumeStatus();
 
   const [loaded, setLoaded] = useState<{ id: string; record: JobDetail | null } | null>(null);
+  const [appliedRecord, setAppliedRecord] = useState<{
+    id: string;
+    item: ProgressMessageItem | null;
+  } | null>(null);
   const [versions, setVersions] = useState<ResumeVersion[]>([]);
   const [selectedVersionId, setSelectedVersionId] = useState('');
   const [message, setMessage] = useState('');
@@ -61,6 +77,9 @@ export default function ApplyPage() {
 
   const current = loaded?.id === jobId ? loaded : null;
   const record = !jobId ? null : (cachedRecord ?? (current ? current.record : undefined));
+  const existingApplication =
+    cachedApplied ?? (appliedRecord?.id === jobId ? appliedRecord.item : null);
+  const isDuplicate = duplicate || Boolean(existingApplication);
 
   useEffect(() => {
     if (!jobId || cachedRecord) return;
@@ -98,6 +117,23 @@ export default function ApplyPage() {
       active = false;
     };
   }, [resumeLoading, resume.completeness]);
+
+  useEffect(() => {
+    if (!jobId || cachedApplied) return;
+    let active = true;
+
+    getAppliedApplication(jobId)
+      .then((found) => {
+        if (active) setAppliedRecord({ id: jobId, item: found ?? null });
+      })
+      .catch(() => {
+        // Non-blocking; backend still enforces duplicate check on submit.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [jobId, cachedApplied]);
 
   if (!resumeLoading && !resumeError && resume.completeness < COMPLETENESS_GATE) {
     return <Navigate to={path('/my-resume')} replace />;
@@ -142,7 +178,7 @@ export default function ApplyPage() {
   const hasSalary = job.salaryMin != null && job.salaryMax != null;
   const jobDetailHref = path(`/jobs/${resourcePath(job.title[locale], job.id)}`);
   const closed = job.status === 'closed';
-  const formLocked = submitting || uploading || submitted || duplicate || closed;
+  const formLocked = submitting || uploading || submitted || isDuplicate || closed;
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -247,13 +283,19 @@ export default function ApplyPage() {
     }
   }
 
-  const submitLabel = duplicate
+  const submitLabel = isDuplicate
     ? t.apply.alreadySubmitted
     : submitted
       ? t.apply.submitted
       : submitting
         ? t.apply.submitting
         : t.apply.submit;
+
+  const duplicateNoticeText = existingApplication?.applied_at
+    ? format(t.apply.duplicateNoticeDated, {
+        date: formatAppliedDate(existingApplication.applied_at),
+      })
+    : t.apply.duplicateNotice;
 
   return (
     <div className="es-page-enter mx-auto grid max-w-[1120px] grid-cols-1 items-start gap-card-pad-lg px-page-edge py-section-sm lg:grid-cols-12">
@@ -263,7 +305,7 @@ export default function ApplyPage() {
             <div className="flex flex-col gap-grid-1">
               <span className="font-mono text-mono-meta text-primary">{t.apply.kicker}</span>
               <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-md">
-                {duplicate ? t.apply.alreadyAppliedTitle : t.apply.title}
+                {isDuplicate ? t.apply.alreadyAppliedTitle : t.apply.title}
               </h1>
             </div>
             <div className="flex items-baseline gap-grid-1">
@@ -292,6 +334,24 @@ export default function ApplyPage() {
           </div>
         </section>
 
+        {isDuplicate && (
+          <div
+            role="status"
+            className="flex flex-col justify-between gap-grid-4 rounded-card bg-dark-tan p-card-pad sm:flex-row sm:items-center"
+          >
+            <div className="flex items-center gap-grid-3">
+              <CheckCircle2 className="h-5 w-5 shrink-0 stroke-[1.5] text-on-surface" />
+              <span className="font-body text-body-sm text-on-surface">{duplicateNoticeText}</span>
+            </div>
+            <Link
+              to={path('/messages')}
+              className="shrink-0 font-label text-label-md text-on-surface underline underline-offset-4"
+            >
+              {t.apply.trackStatus}
+            </Link>
+          </div>
+        )}
+
         <form
           onSubmit={handleSubmit}
           className="flex flex-col gap-grid-4 rounded-card border border-outline bg-surface-raised p-card-pad"
@@ -311,7 +371,7 @@ export default function ApplyPage() {
               id="resume-version"
               value={selectedVersionId}
               onChange={(event) => setSelectedVersionId(event.target.value)}
-              disabled={submitted || duplicate}
+              disabled={submitted || isDuplicate}
               className="min-h-10 rounded-control border border-outline bg-surface-raised px-grid-3 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-60"
             >
               {versions.filter((entry) => entry.id).length > 0 ? (
@@ -337,7 +397,7 @@ export default function ApplyPage() {
               rows={4}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              disabled={submitted || duplicate}
+              disabled={submitted || isDuplicate}
               placeholder={t.apply.messagePlaceholder}
               className="rounded-control border border-outline bg-surface-raised p-grid-3 font-body text-body-sm text-on-surface placeholder:text-text-secondary focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-60"
             />
@@ -361,7 +421,7 @@ export default function ApplyPage() {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-grid-2">
-                {attachmentUrl && !uploading && !submitted && !duplicate && (
+                {attachmentUrl && !uploading && !submitted && !isDuplicate && (
                   <button
                     type="button"
                     onClick={clearAttachment}
@@ -373,7 +433,7 @@ export default function ApplyPage() {
                 <label
                   className={[
                     'shrink-0 rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour',
-                    uploading || submitted || duplicate
+                    uploading || submitted || isDuplicate
                       ? 'cursor-not-allowed opacity-60'
                       : 'cursor-pointer hover:bg-surface-subtle',
                   ].join(' ')}
@@ -389,7 +449,7 @@ export default function ApplyPage() {
                     type="file"
                     accept="application/pdf,.pdf"
                     onChange={handleFileChange}
-                    disabled={uploading || submitted || duplicate}
+                    disabled={uploading || submitted || isDuplicate}
                     className="sr-only"
                   />
                 </label>
@@ -415,7 +475,7 @@ export default function ApplyPage() {
               type="submit"
               disabled={formLocked}
               className={
-                submitted || duplicate || closed
+                submitted || isDuplicate || closed
                   ? 'cursor-not-allowed whitespace-nowrap rounded-control border border-outline bg-surface-subtle px-section-sm py-grid-3 font-label text-label-md text-text-secondary'
                   : 'whitespace-nowrap rounded-control bg-primary px-section-sm py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60'
               }

@@ -145,6 +145,8 @@ export const en: Messages = {
     alreadySubmitted: 'Already submitted',
     confirmDelivered: 'Application delivered to {company}.',
     duplicateNotice: 'You already applied to this role.',
+    duplicateNoticeDated: 'You already applied to this role on {date}.',
+    trackStatus: 'Track status',
     browseMoreJobs: 'Browse more jobs',
     applyingTo: 'Applying to',
     salary: 'Salary',
