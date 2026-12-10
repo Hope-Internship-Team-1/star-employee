@@ -430,6 +430,90 @@ export interface ApplyMessages {
   step3: string;
 }
 
+export interface MessagesPageMessages {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  tabs: {
+    progress: string;
+    interviews: string;
+    system: string;
+  };
+  tabsAria: string;
+  shareExperience: string;
+  reviewInterview: string;
+  viewJob: string;
+  filterTitle: string;
+  resetShort: string;
+  resetFilters: string;
+  filterEmpty: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  statusLabel: string;
+  statusGroupAria: string;
+  allStatuses: string;
+  formatLabel: string;
+  formatGroupAria: string;
+  formatAll: string;
+  formats: {
+    online: string;
+    onsite: string;
+  };
+  sortLabel: string;
+  sortNewest: string;
+  sortOldest: string;
+  empty: {
+    progress: string;
+    interviews: string;
+    system: string;
+  };
+  browseJobs: string;
+}
+
+export interface ShareExperienceMessages {
+  backToMessages: string;
+  eyebrow: string;
+  badge: string;
+  title: string;
+  ratingLabel: string;
+  ratingAria: string;
+  ratingStarAria: string;
+  ratingLabels: Record<'1' | '2' | '3' | '4' | '5', string>;
+  companyLabel: string;
+  companyPlaceholder: string;
+  positionLabel: string;
+  positionPlaceholder: string;
+  dateLabel: string;
+  tagsLabel: string;
+  tagsHint: string;
+  tags: {
+    structured: string;
+    fast: string;
+    friendly: string;
+    tough_technical: string;
+    remote: string;
+    clear_feedback: string;
+  };
+  notesLabel: string;
+  notesPlaceholder: string;
+  anonymousTitle: string;
+  anonymousDesc: string;
+  submit: string;
+  submitting: string;
+  successTitle: string;
+  successBody: string;
+  backToInbox: string;
+  shareAnother: string;
+  validation: {
+    companyRequired: string;
+    positionRequired: string;
+    dateRequired: string;
+    ratingInvalid: string;
+    tagsRequired: string;
+    textTooLong: string;
+  };
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -521,6 +605,8 @@ export interface Messages {
   resume: ResumeMessages;
   profile: ProfileMessages;
   settings: SettingsMessages;
+  messages: MessagesPageMessages;
+  shareExperience: ShareExperienceMessages;
   welcome: {
     title: string;
     greeting: string;

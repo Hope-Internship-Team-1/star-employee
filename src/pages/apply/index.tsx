@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { CheckCircle2, Paperclip } from 'lucide-react';
+import { Paperclip } from 'lucide-react';
+import Swal from 'sweetalert2';
 import { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import FormError from '../../components/FormError';
 import { useResumeStatus } from '../../hooks/useResumeStatus';
@@ -185,6 +186,29 @@ export default function ApplyPage() {
         resume_version_id: selectedVersionId || undefined,
       });
       setSubmitted(true);
+      const result = await Swal.fire({
+        icon: 'success',
+        iconColor: '#B4532D',
+        title: t.apply.submitted,
+        text: format(t.apply.confirmDelivered, { company: company.name }),
+        background: '#FAF7F2',
+        color: '#24211D',
+        confirmButtonText: t.apply.browseMoreJobs,
+        confirmButtonColor: '#B4532D',
+        showCancelButton: true,
+        cancelButtonText: t.resume.close,
+        cancelButtonColor: '#E7E3DD',
+        customClass: {
+          popup: 'rounded-card border border-outline font-body',
+          title: 'font-title text-title-md text-on-surface',
+          htmlContainer: 'font-body text-body-sm text-text-secondary',
+          confirmButton: 'rounded-control font-label text-label-md',
+          cancelButton: 'rounded-control font-label text-label-md !text-on-surface',
+        },
+      });
+      if (result.isConfirmed) {
+        navigate(path('/jobs'));
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 422 && err.code === 'resume_incomplete') {
         navigate(path('/my-resume'), { replace: true });
@@ -192,6 +216,29 @@ export default function ApplyPage() {
       }
       if (err instanceof ApiError && (err.status === 409 || err.code === 'already_applied')) {
         setDuplicate(true);
+        const result = await Swal.fire({
+          icon: 'info',
+          iconColor: '#B4532D',
+          title: t.apply.alreadyAppliedTitle,
+          text: t.apply.duplicateNotice,
+          background: '#FAF7F2',
+          color: '#24211D',
+          confirmButtonText: t.apply.browseMoreJobs,
+          confirmButtonColor: '#B4532D',
+          showCancelButton: true,
+          cancelButtonText: t.resume.close,
+          cancelButtonColor: '#E7E3DD',
+          customClass: {
+            popup: 'rounded-card border border-outline font-body',
+            title: 'font-title text-title-md text-on-surface',
+            htmlContainer: 'font-body text-body-sm text-text-secondary',
+            confirmButton: 'rounded-control font-label text-label-md',
+            cancelButton: 'rounded-control font-label text-label-md !text-on-surface',
+          },
+        });
+        if (result.isConfirmed) {
+          navigate(path('/jobs'));
+        }
         return;
       }
       setSubmitError(err instanceof ApiError && err.message ? err.message : t.state.error);
@@ -225,14 +272,14 @@ export default function ApplyPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-grid-2 pt-grid-3">
+          <div className="flex flex-col gap-grid-2 pt-6">
             <div className="relative h-3 w-full overflow-visible rounded-control border border-outline bg-surface-subtle">
               <div
                 className="h-full rounded-control bg-primary transition-all duration-300"
                 style={{ width: `${percent}%` }}
               />
               <div className="absolute bottom-[-5px] left-[70%] top-[-5px] border-l-2 border-dashed border-deep-ink">
-                <span className="absolute -top-5 -translate-x-1/2 whitespace-nowrap rounded-control bg-dark-tan px-grid-2 py-0.5 font-mono text-meta-sm text-on-surface">
+                <span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap rounded-control bg-dark-tan px-grid-2 py-0.5 font-mono text-meta-sm text-on-surface">
                   {t.apply.gateBadge}
                 </span>
               </div>
@@ -244,26 +291,6 @@ export default function ApplyPage() {
             </div>
           </div>
         </section>
-
-        {duplicate && (
-          <div
-            role="status"
-            className="flex flex-col justify-between gap-grid-4 rounded-card bg-dark-tan p-card-pad sm:flex-row sm:items-center"
-          >
-            <div className="flex items-center gap-grid-3">
-              <CheckCircle2 className="h-5 w-5 shrink-0 stroke-[1.5] text-on-surface" />
-              <span className="font-body text-body-sm text-on-surface">
-                {t.apply.duplicateNotice}
-              </span>
-            </div>
-            <Link
-              to={path('/jobs')}
-              className="shrink-0 font-label text-label-md text-on-surface underline underline-offset-4"
-            >
-              {t.apply.browseMoreJobs}
-            </Link>
-          </div>
-        )}
 
         <form
           onSubmit={handleSubmit}
@@ -377,26 +404,6 @@ export default function ApplyPage() {
 
           {submitError && <FormError message={submitError} />}
 
-          {submitted && (
-            <div
-              role="status"
-              className="flex flex-col justify-between gap-grid-3 rounded-control border border-primary/25 bg-primary/10 p-grid-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-grid-3">
-                <CheckCircle2 className="h-5 w-5 shrink-0 stroke-[1.5] text-primary" />
-                <span className="font-body text-body-sm text-on-surface">
-                  {format(t.apply.confirmDelivered, { company: company.name })}
-                </span>
-              </div>
-              <Link
-                to={path('/jobs')}
-                className="shrink-0 font-label text-label-md text-primary-hover underline underline-offset-4"
-              >
-                {t.apply.browseMoreJobs}
-              </Link>
-            </div>
-          )}
-
           <div className="flex flex-col-reverse justify-between gap-grid-3 border-t border-outline pt-grid-3 sm:flex-row sm:items-center">
             <Link
               to={jobDetailHref}
@@ -419,7 +426,7 @@ export default function ApplyPage() {
         </form>
       </div>
 
-      <aside className="flex flex-col gap-card-pad lg:sticky lg:top-6 lg:col-span-4">
+      <aside className="flex flex-col gap-card-pad lg:sticky lg:top-28 lg:col-span-4">
         <div className="flex flex-col gap-grid-4 rounded-card bg-dark-tan p-card-pad">
           <div className="flex items-center justify-between">
             <span className="rounded-control bg-primary px-grid-2 py-grid-1 font-mono text-meta-sm text-on-primary">
