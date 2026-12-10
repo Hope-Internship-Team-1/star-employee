@@ -94,7 +94,7 @@ export default function MyResumePage() {
   const activeIndex = activeModule ? RESUME_MODULE_ORDER.indexOf(activeModule) : -1;
   const activeNumber = activeIndex >= 0 ? String(activeIndex + 1).padStart(2, '0') : '01';
 
-  const tools = [
+  const tools: Array<{ title: string; desc: string; to?: string }> = [
     {
       title: t.resume.tools.smartMatching,
       desc: t.resume.tools.smartMatchingDesc,
@@ -106,6 +106,7 @@ export default function MyResumePage() {
     {
       title: t.resume.tools.messages,
       desc: t.resume.tools.messagesDesc,
+      to: path('/messages'),
     },
   ];
 
@@ -373,24 +374,44 @@ export default function MyResumePage() {
             aria-label={t.resume.tools.heading}
             className="grid grid-cols-1 gap-grid-4 md:grid-cols-3"
           >
-            {tools.map((tool) => (
-              <div
-                key={tool.title}
-                aria-disabled="true"
-                className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface p-card-pad opacity-80"
-              >
-                <div className="flex items-center justify-between gap-grid-2">
-                  <StarIcon size={16} className="shrink-0 text-primary" />
-                  <span className="rounded-control bg-surface-subtle px-grid-2 py-grid-1 font-mono text-meta-sm text-text-secondary">
-                    {t.resume.comingSoon}
-                  </span>
+            {tools.map((tool) =>
+              tool.to ? (
+                <Link
+                  key={tool.title}
+                  to={tool.to}
+                  className="group flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface p-card-pad transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  <div className="flex items-center justify-between gap-grid-2">
+                    <StarIcon size={16} className="shrink-0 text-primary" />
+                    <ArrowRightIcon
+                      size={16}
+                      className="text-text-secondary transition-colors duration-hover-colour group-hover:text-on-surface"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-grid-1">
+                    <span className="font-title text-title-sm text-on-surface">{tool.title}</span>
+                    <span className="font-body text-body-sm text-text-secondary">{tool.desc}</span>
+                  </div>
+                </Link>
+              ) : (
+                <div
+                  key={tool.title}
+                  aria-disabled="true"
+                  className="flex flex-col justify-between gap-card-pad rounded-card border border-outline bg-surface p-card-pad opacity-80"
+                >
+                  <div className="flex items-center justify-between gap-grid-2">
+                    <StarIcon size={16} className="shrink-0 text-primary" />
+                    <span className="rounded-control bg-surface-subtle px-grid-2 py-grid-1 font-mono text-meta-sm text-text-secondary">
+                      {t.resume.comingSoon}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-grid-1">
+                    <span className="font-title text-title-sm text-on-surface">{tool.title}</span>
+                    <span className="font-body text-body-sm text-text-secondary">{tool.desc}</span>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-grid-1">
-                  <span className="font-title text-title-sm text-on-surface">{tool.title}</span>
-                  <span className="font-body text-body-sm text-text-secondary">{tool.desc}</span>
-                </div>
-              </div>
-            ))}
+              ),
+            )}
           </section>
 
           {loading ? (

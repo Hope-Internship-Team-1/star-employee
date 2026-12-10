@@ -10,12 +10,14 @@ import {
   JobDetailPage,
   JobsPage,
   LoginPage,
+  MessagesPage,
   MyResumePage,
   PublicProfilePage,
   RegisterCodePage,
   RegisterPage,
   RegisterSetupPage,
   SettingsPage,
+  ShareExperiencePage,
   WelcomePage,
 } from './pages';
 import { requireAuth } from './requireAuth';
@@ -40,6 +42,8 @@ const router = createBrowserRouter([
                 loader: requireAuth,
                 children: [
                   { path: 'my-resume', element: <MyResumePage /> },
+                  { path: 'messages', element: <MessagesPage /> },
+                  { path: 'share-experience', element: <ShareExperiencePage /> },
                   { path: 'settings', element: <SettingsPage /> },
                   { path: 'jobs/:jobId', element: <JobDetailPage /> },
                   { path: 'companies/:companyId', element: <CompanyPage /> },
