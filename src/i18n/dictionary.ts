@@ -391,6 +391,129 @@ export interface SettingsMessages {
   };
 }
 
+export interface ApplyMessages {
+  kicker: string;
+  title: string;
+  alreadyAppliedTitle: string;
+  gateBadge: string;
+  thresholdCleared: string;
+  detailsTitle: string;
+  resumeVersion: string;
+  resumeCurrent: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  portfolioLabel: string;
+  portfolioHint: string;
+  chooseFile: string;
+  replaceFile: string;
+  removeFile: string;
+  uploading: string;
+  uploadedHint: string;
+  invalidFile: string;
+  uploadFailed: string;
+  backToDetail: string;
+  submit: string;
+  submitting: string;
+  submitted: string;
+  alreadySubmitted: string;
+  confirmDelivered: string; // {company}
+  duplicateNotice: string;
+  browseMoreJobs: string;
+  applyingTo: string;
+  salary: string;
+  type: string;
+  language: string;
+  viewFullDescription: string;
+  afterSubmit: string;
+  step1: string;
+  step2: string;
+  step3: string;
+}
+
+export interface MessagesPageMessages {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  tabs: {
+    progress: string;
+    interviews: string;
+    system: string;
+  };
+  tabsAria: string;
+  shareExperience: string;
+  reviewInterview: string;
+  viewJob: string;
+  filterTitle: string;
+  resetShort: string;
+  resetFilters: string;
+  filterEmpty: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  statusLabel: string;
+  statusGroupAria: string;
+  allStatuses: string;
+  formatLabel: string;
+  formatGroupAria: string;
+  formatAll: string;
+  formats: {
+    online: string;
+    onsite: string;
+  };
+  sortLabel: string;
+  sortNewest: string;
+  sortOldest: string;
+  empty: {
+    progress: string;
+    interviews: string;
+    system: string;
+  };
+  browseJobs: string;
+}
+
+export interface ShareExperienceMessages {
+  backToMessages: string;
+  eyebrow: string;
+  badge: string;
+  title: string;
+  ratingLabel: string;
+  ratingAria: string;
+  ratingStarAria: string;
+  ratingLabels: Record<'1' | '2' | '3' | '4' | '5', string>;
+  companyLabel: string;
+  companyPlaceholder: string;
+  positionLabel: string;
+  positionPlaceholder: string;
+  dateLabel: string;
+  tagsLabel: string;
+  tagsHint: string;
+  tags: {
+    structured: string;
+    fast: string;
+    friendly: string;
+    tough_technical: string;
+    remote: string;
+    clear_feedback: string;
+  };
+  notesLabel: string;
+  notesPlaceholder: string;
+  anonymousTitle: string;
+  anonymousDesc: string;
+  submit: string;
+  submitting: string;
+  successTitle: string;
+  successBody: string;
+  backToInbox: string;
+  shareAnother: string;
+  validation: {
+    companyRequired: string;
+    positionRequired: string;
+    dateRequired: string;
+    ratingInvalid: string;
+    tagsRequired: string;
+    textTooLong: string;
+  };
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -403,6 +526,7 @@ export interface Messages {
   home: HomeMessages;
   jobs: JobsMessages;
   jobDetail: JobDetailMessages;
+  apply: ApplyMessages;
   companies: CompaniesMessages;
   state: StateMessages;
   enums: EnumsMessages;
@@ -481,6 +605,8 @@ export interface Messages {
   resume: ResumeMessages;
   profile: ProfileMessages;
   settings: SettingsMessages;
+  messages: MessagesPageMessages;
+  shareExperience: ShareExperienceMessages;
   welcome: {
     title: string;
     greeting: string;

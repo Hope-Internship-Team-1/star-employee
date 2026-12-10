@@ -6,6 +6,7 @@ import CompletenessMeter, { COMPLETENESS_GATE } from '../../components/Completen
 import { ArrowRightIcon, ChevronLeftIcon, MapPinIcon, StarIcon } from '../../components/Icon';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary, postedLabel } from '../../lib/format';
+import { encodeJobId } from '../../lib/jobToken';
 import { idFromResourcePath, resourcePath } from '../../lib/slug';
 import {
   getJob,
@@ -211,13 +212,22 @@ export default function JobDetailPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-grid-3">
-              <button
-                type="button"
-                disabled={blocked}
-                className="inline-flex items-center justify-center rounded-control bg-primary px-card-pad-lg py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {t.jobDetail.apply}
-              </button>
+              {closed ? (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex items-center justify-center rounded-control bg-primary px-card-pad-lg py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {t.jobDetail.apply}
+                </button>
+              ) : (
+                <Link
+                  to={path(`/apply/${encodeJobId(job.id)}`)}
+                  className="inline-flex items-center justify-center rounded-control bg-primary px-card-pad-lg py-grid-3 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+                >
+                  {t.jobDetail.apply}
+                </Link>
+              )}
               {blocked && !closed && (
                 <Link
                   to={path('/my-resume')}

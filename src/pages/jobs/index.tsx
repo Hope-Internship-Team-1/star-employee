@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Container from '../../components/Container';
 import JobCard from '../../components/JobCard';
 import SearchBar from '../../components/SearchBar';
@@ -15,6 +15,7 @@ import { EMPLOYMENT_TYPES, INDUSTRIES, PAGE_SIZE, SALARY_BANDS } from '../../ser
 import type { EmploymentType, Industry, JobSummary, WorkingLanguage } from '../../services/types';
 import { PROVINCES, citiesOf } from '../../lib/geo';
 import { formatSalary, postedLabel } from '../../lib/format';
+import { encodeJobId } from '../../lib/jobToken';
 import { resourcePath } from '../../lib/slug';
 import {
   listJobs,
@@ -55,6 +56,7 @@ export default function JobsPage() {
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
+  const navigate = useNavigate();
   const { filters, update, reset } = useJobsFilters();
   const session = useSession();
 
@@ -492,9 +494,17 @@ export default function JobsPage() {
                       <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
                         {postedLabel(job.postedAt, locale)}
                       </span>
-                      <span className="font-label text-label-md text-primary">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          navigate(path(`/apply/${encodeJobId(job.id)}`));
+                        }}
+                        className="font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
+                      >
                         {t.jobs.applyNow}
-                      </span>
+                      </button>
                     </div>
                   </Link>
                 </li>
@@ -547,6 +557,7 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
+  const navigate = useNavigate();
 
   return (
     <section
@@ -601,9 +612,17 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
                     )}
                   </span>
                 </span>
-                <span className="shrink-0 font-label text-label-md text-primary">
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    navigate(path(`/apply/${encodeJobId(job.id)}`));
+                  }}
+                  className="shrink-0 font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
+                >
                   {t.jobs.applyNow}
-                </span>
+                </button>
               </Link>
             </li>
           ))}
