@@ -14,6 +14,7 @@ import {
   HomePage,
   JobDetailPage,
   JobsPage,
+  LegalPage,
   LoginPage,
   MessagesPage,
   MyResumePage,
@@ -49,6 +50,12 @@ const router = createBrowserRouter([
                 path: 'career-classes/:slug/:chapterNumber',
                 element: <CareerClassLessonPage />,
               },
+              { path: 'about', element: <LegalPage page="about" /> },
+              { path: 'terms', element: <LegalPage page="terms" /> },
+              { path: 'privacy', element: <LegalPage page="privacy" /> },
+              { path: 'faq', element: <LegalPage page="faq" /> },
+              { path: 'help', element: <LegalPage page="help" /> },
+              { path: 'partners', element: <LegalPage page="partners" /> },
               {
                 loader: requireAuth,
                 children: [
