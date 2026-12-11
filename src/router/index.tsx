@@ -5,6 +5,9 @@ import ErrorPage from '../pages/error';
 import { localeLoader } from './localeLoader';
 import {
   ApplyPage,
+  CareerClassDetailPage,
+  CareerClassLessonPage,
+  CareerClassesPage,
   CompaniesPage,
   CompanyPage,
   GrowthPage,
@@ -41,6 +44,12 @@ const router = createBrowserRouter([
               { index: true, element: <HomePage /> },
               { path: 'jobs', element: <JobsPage /> },
               { path: 'companies', element: <CompaniesPage /> },
+              { path: 'career-classes', element: <CareerClassesPage /> },
+              { path: 'career-classes/:slug', element: <CareerClassDetailPage /> },
+              {
+                path: 'career-classes/:slug/:chapterNumber',
+                element: <CareerClassLessonPage />,
+              },
               { path: 'about', element: <LegalPage page="about" /> },
               { path: 'terms', element: <LegalPage page="terms" /> },
               { path: 'privacy', element: <LegalPage page="privacy" /> },
