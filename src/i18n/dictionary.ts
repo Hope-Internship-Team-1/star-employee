@@ -548,6 +548,63 @@ export interface LegalMessages {
   contactHelp: string;
 }
 
+export interface GrowthMessages {
+  title: string;
+  kpi: {
+    applications: string;
+    applicationsSub: string;
+    interviews: string;
+    interviewsSub: string;
+    invitations: string;
+    invitationsSub: string;
+    courses: string;
+    coursesSub: string;
+    coursesUnavailable: string;
+  };
+  charts: {
+    applications: string;
+    interviews: string;
+    appsAria: string;
+    interviewsAria: string;
+    week: string;
+    empty: string;
+  };
+  timeline: {
+    heading: string;
+    countOne: string;
+    countMany: string;
+    application: string;
+    interview: string;
+    format: {
+      online: string;
+      onsite: string;
+    };
+    viewJob: string;
+  };
+  badges: {
+    heading: string;
+    count: string;
+    first_application: string;
+    resume_gate: string;
+    first_interview: string;
+    three_interviews_in_month: string;
+    achieved: string;
+    locked: string;
+    undated: string;
+    courseNote: string;
+  };
+  empty: {
+    title: string;
+    body: string;
+    cta: string;
+  };
+  completeness: {
+    heading: string;
+    value: string;
+    gate: string;
+  };
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -640,6 +697,7 @@ export interface Messages {
   profile: ProfileMessages;
   settings: SettingsMessages;
   messages: MessagesPageMessages;
+  growth: GrowthMessages;
   legal: LegalMessages;
   shareExperience: ShareExperienceMessages;
   welcome: {
