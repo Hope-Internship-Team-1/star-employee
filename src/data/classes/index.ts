@@ -1,4 +1,8 @@
 import type { Course } from '../../services/courses';
+import productionReactTypescript from './production-react-typescript';
+import onePageItResume from './one-page-it-resume';
+import goPostgresApi from './go-postgres-api';
+import playwrightE2e from './playwright-e2e';
 import bilingualStandups from './bilingual-standups';
 import behavioralInterviewStar from './behavioral-interview-star';
 import technicalScreeningDsa from './technical-screening-dsa';
@@ -17,6 +21,10 @@ import linkedinPersonalBrand from './linkedin-personal-brand';
 import salaryNegotiationOffers from './salary-negotiation-offers';
 
 export const courseList: Course[] = [
+  productionReactTypescript,
+  onePageItResume,
+  goPostgresApi,
+  playwrightE2e,
   bilingualStandups,
   behavioralInterviewStar,
   technicalScreeningDsa,
