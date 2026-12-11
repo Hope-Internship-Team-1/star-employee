@@ -34,6 +34,22 @@ const progressItems: ProgressMessageItem[] = [
     applied_at: '2026-11-21T08:00:00Z',
     state: 'delivered',
   },
+  {
+    id: '3',
+    job_id: 'job-3',
+    job_title: { en: 'QA Engineer', id: 'Insinyur QA' },
+    company_name: 'Garuda Logistics',
+    applied_at: '2026-11-25T08:00:00Z',
+    state: 'not_suitable',
+  },
+  {
+    id: '4',
+    job_id: 'job-4',
+    job_title: { en: 'Data Analyst', id: 'Analis Data' },
+    company_name: 'Bumi Satu Data',
+    applied_at: '2026-11-28T08:00:00Z',
+    state: 'not_suitable',
+  },
 ];
 
 const interviewItems: InterviewMessageItem[] = [
@@ -48,12 +64,30 @@ const interviewItems: InterviewMessageItem[] = [
   },
   {
     id: 'i-2',
-    job_id: 'job-3',
+    job_id: 'job-5',
+    company_name: 'KopiCloud',
+    position: { en: 'React Developer', id: 'Pengembang React' },
+    scheduled_at: '',
+    format: 'onsite',
+    state: 'pending_confirmation',
+  },
+  {
+    id: 'i-3',
+    job_id: 'job-4',
     company_name: 'Bumi Satu Data',
     position: { en: 'Data Analyst', id: 'Analis Data' },
     scheduled_at: '2026-12-08T03:00:00Z',
     format: 'onsite',
-    state: 'interview_invited',
+    state: 'not_suitable',
+  },
+  {
+    id: 'i-4',
+    job_id: 'job-3',
+    company_name: 'Garuda Logistics',
+    position: { en: 'QA Engineer', id: 'Insinyur QA' },
+    scheduled_at: '',
+    format: 'onsite',
+    state: 'not_suitable',
   },
 ];
 
@@ -79,7 +113,7 @@ describe('messages service', () => {
         JSON.stringify({
           tab: 'progress',
           items: progressItems,
-          counts: { progress: 2, interviews: 2, system: 2 },
+          counts: { progress: 2, interviews: 3, system: 2 },
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
@@ -94,35 +128,58 @@ describe('messages service', () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain('/messages?tab=progress');
   });
 
-  it('filters and sorts progress items by state, search, and date', () => {
+  it('keeps delivered and pre-interview not_suitable in progress items', () => {
+    const interviewedJobIds = new Set(['job-4']);
+    const allProgress = filterProgressItems(progressItems, {
+      search: '',
+      state: 'all',
+      sort: 'newest',
+      locale: 'en',
+      interviewedJobIds,
+    });
+    expect(allProgress.map((item) => item.id)).toEqual(['3', '2']);
+
     const byState = filterProgressItems(progressItems, {
       search: '',
       state: 'delivered',
       sort: 'newest',
       locale: 'en',
+      interviewedJobIds,
     });
     expect(byState.map((item) => item.id)).toEqual(['2']);
-
-    const bySearchOldest = filterProgressItems(progressItems, {
-      search: 'nusantara',
-      state: 'all',
-      sort: 'oldest',
-      locale: 'id',
-    });
-    expect(bySearchOldest.map((item) => item.id)).toEqual(['1']);
 
     const oldestFirst = filterProgressItems(progressItems, {
       search: '',
       state: 'all',
       sort: 'oldest',
       locale: 'en',
+      interviewedJobIds,
     });
-    expect(oldestFirst.map((item) => item.id)).toEqual(['2', '1']);
+    expect(oldestFirst.map((item) => item.id)).toEqual(['2', '3']);
   });
 
-  it('filters and sorts interview items by format and search', () => {
+  it('keeps pending_confirmation, interview_invited, and post-interview not_suitable in interviews', () => {
+    const allInterviews = filterInterviewItems(interviewItems, {
+      search: '',
+      state: 'all',
+      format: 'all',
+      sort: 'newest',
+      locale: 'en',
+    });
+    expect(allInterviews.map((item) => item.id)).toEqual(['i-3', 'i-1', 'i-2']);
+
+    const pendingOnly = filterInterviewItems(interviewItems, {
+      search: '',
+      state: 'pending_confirmation',
+      format: 'all',
+      sort: 'newest',
+      locale: 'en',
+    });
+    expect(pendingOnly.map((item) => item.id)).toEqual(['i-2']);
+
     const onlineOnly = filterInterviewItems(interviewItems, {
       search: '',
+      state: 'all',
       format: 'online',
       sort: 'newest',
       locale: 'en',
@@ -131,11 +188,12 @@ describe('messages service', () => {
 
     const bySearch = filterInterviewItems(interviewItems, {
       search: 'analis',
+      state: 'not_suitable',
       format: 'all',
       sort: 'newest',
       locale: 'id',
     });
-    expect(bySearch.map((item) => item.id)).toEqual(['i-2']);
+    expect(bySearch.map((item) => item.id)).toEqual(['i-3']);
   });
 
   it('filters and sorts system items by query and date', () => {

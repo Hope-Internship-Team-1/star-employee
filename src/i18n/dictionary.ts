@@ -1,3 +1,4 @@
+import type { CourseLevel, CourseTrack } from '../services/courses';
 import type { ResumeModuleKey } from '../services/resume';
 import type { Industry, WorkSite } from '../services/types';
 
@@ -516,6 +517,95 @@ export interface ShareExperienceMessages {
   };
 }
 
+export interface LegalSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface LegalDoc {
+  title: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
+export interface LegalMessages {
+  about: LegalDoc;
+  terms: LegalDoc;
+  privacy: LegalDoc;
+  help: LegalDoc;
+  faq: {
+    title: string;
+    intro: string;
+    items: Array<{ q: string; a: string }>;
+  };
+  partners: {
+    title: string;
+    intro: string;
+    empty: string;
+    error: string;
+  };
+  readFaq: string;
+  contactHelp: string;
+}
+
+export interface GrowthMessages {
+  title: string;
+  kpi: {
+    applications: string;
+    applicationsSub: string;
+    interviews: string;
+    interviewsSub: string;
+    invitations: string;
+    invitationsSub: string;
+    courses: string;
+    coursesSub: string;
+    coursesUnavailable: string;
+  };
+  charts: {
+    applications: string;
+    interviews: string;
+    appsAria: string;
+    interviewsAria: string;
+    week: string;
+    empty: string;
+  };
+  timeline: {
+    heading: string;
+    countOne: string;
+    countMany: string;
+    application: string;
+    interview: string;
+    format: {
+      online: string;
+      onsite: string;
+    };
+    viewJob: string;
+  };
+  badges: {
+    heading: string;
+    count: string;
+    first_application: string;
+    resume_gate: string;
+    first_interview: string;
+    three_interviews_in_month: string;
+    achieved: string;
+    locked: string;
+    undated: string;
+    courseNote: string;
+  };
+  empty: {
+    title: string;
+    body: string;
+    cta: string;
+  };
+  completeness: {
+    heading: string;
+    value: string;
+    gate: string;
+  };
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -525,6 +615,7 @@ export interface Messages {
     label: string;
   };
   nav: NavMessages;
+  classes: ClassesMessages;
   home: HomeMessages;
   jobs: JobsMessages;
   jobDetail: JobDetailMessages;
@@ -608,6 +699,8 @@ export interface Messages {
   profile: ProfileMessages;
   settings: SettingsMessages;
   messages: MessagesPageMessages;
+  growth: GrowthMessages;
+  legal: LegalMessages;
   shareExperience: ShareExperienceMessages;
   welcome: {
     title: string;
@@ -642,5 +735,85 @@ export interface Messages {
     accountNotFound: string;
     network: string;
     generic: string;
+  };
+}
+
+export interface ClassesMessages {
+  title: string;
+  count: string;
+  filterLabel: string;
+  allTracks: string;
+  filters: {
+    all: string;
+    free: string;
+    paid: string;
+    beginner: string;
+    interview: string;
+  };
+  tracks: Record<CourseTrack, string>;
+  levels: Record<CourseLevel, string>;
+  chapters: string;
+  chaptersOne: string;
+  free: string;
+  paid: string;
+  trial: string;
+  lifetime: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyCta: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  notFoundCta: string;
+  detail: {
+    back: string;
+    byLine: string;
+    chapterHeading: string;
+    progress: string;
+    startTrial: string;
+    buy: string;
+    owned: string;
+    continue: string;
+    purchased: string;
+    whatLearn: string;
+    verifiedNote: string;
+    freePreview: string;
+    trackPaid: string;
+    trackFree: string;
+  };
+  player: {
+    back: string;
+    markComplete: string;
+    markIncomplete: string;
+    completed: string;
+    next: string;
+    previous: string;
+    tabsAria: string;
+    notes: string;
+    transcript: string;
+    takeaways: string;
+    notesHeading: string;
+    transcriptHint: string;
+    transcriptEmpty: string;
+    takeawaysHeading: string;
+    englishNote: string;
+    sidebarChapters: string;
+    progressShort: string;
+    unlockTitle: string;
+    unlockBody: string;
+    unlockCta: string;
+    sourceNote: string;
+    startAt: string;
+  };
+  purchase: {
+    title: string;
+    processing: string;
+    processingBody: string;
+    successTitle: string;
+    successBody: string;
+    done: string;
+    cancel: string;
+    errorTitle: string;
+    errorBody: string;
+    retry: string;
   };
 }

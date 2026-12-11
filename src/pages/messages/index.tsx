@@ -6,10 +6,14 @@ import { ErrorPanel } from '../../components/StateBlock';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { resourcePath } from '../../lib/slug';
 import {
+  INTERVIEW_STATES,
+  PROGRESS_STATES,
   filterInterviewItems,
   filterProgressItems,
   filterSystemItems,
   getMessages,
+  selectInterviewItems,
+  selectProgressItems,
 } from '../../services/messages';
 import type {
   ApplicationState,
@@ -23,13 +27,6 @@ import ShareExperienceModal from './ShareExperienceModal';
 import type { ReviewTarget } from './ShareExperienceModal';
 
 const EMPTY_COUNTS: MessageCounts = { progress: 0, interviews: 0, system: 0 };
-
-const STATE_ORDER: ApplicationState[] = [
-  'interview_invited',
-  'pending_confirmation',
-  'delivered',
-  'not_suitable',
-];
 
 function stateAccent(state: ApplicationState): {
   border: string;
@@ -137,6 +134,12 @@ export default function MessagesPage() {
     setAttempt((n) => n + 1);
   }
 
+  function handleTabChange(nextTab: MessageTab) {
+    setTab(nextTab);
+    setStatusFilter('all');
+    setFormatFilter('all');
+  }
+
   function resetFilters() {
     setSearch('');
     setStatusFilter('all');
@@ -144,19 +147,33 @@ export default function MessagesPage() {
     setSortOrder('newest');
   }
 
-  const progressItems = activeFeed?.tab === 'progress' ? activeFeed.items : [];
-  const interviewItems = activeFeed?.tab === 'interviews' ? activeFeed.items : [];
+  const rawProgressItems = activeFeed?.tab === 'progress' ? activeFeed.items : [];
+  const rawInterviewItems = activeFeed?.tab === 'interviews' ? activeFeed.items : [];
+  const loadedInterviewsFeed = feeds.interviews;
+  const interviewedJobIds =
+    loadedInterviewsFeed?.tab === 'interviews'
+      ? new Set(
+          selectInterviewItems(loadedInterviewsFeed.items)
+            .filter((item) => Boolean(item.scheduled_at))
+            .map((item) => item.job_id),
+        )
+      : undefined;
+
+  const progressItems = selectProgressItems(rawProgressItems, interviewedJobIds);
+  const interviewItems = selectInterviewItems(rawInterviewItems);
   const systemItems = activeFeed?.tab === 'system' ? activeFeed.items : [];
 
-  const filteredProgress = filterProgressItems(progressItems, {
+  const filteredProgress = filterProgressItems(rawProgressItems, {
     search,
     state: statusFilter,
     sort: sortOrder,
     locale,
+    interviewedJobIds,
   });
 
-  const filteredInterviews = filterInterviewItems(interviewItems, {
+  const filteredInterviews = filterInterviewItems(rawInterviewItems, {
     search,
+    state: statusFilter,
     format: formatFilter,
     sort: sortOrder,
     locale,
@@ -184,17 +201,17 @@ export default function MessagesPage() {
   const isFilteredEmpty = !loading && !hasError && rawCount > 0 && visibleCount === 0;
   const isTabEmpty = !loading && !hasError && rawCount === 0;
 
-  const statusCounts = STATE_ORDER.reduce<Record<ApplicationState, number>>(
+  const activeStateOptions =
+    tab === 'progress' ? PROGRESS_STATES : tab === 'interviews' ? INTERVIEW_STATES : [];
+
+  const activeStateItems = tab === 'progress' ? progressItems : interviewItems;
+
+  const statusCounts = activeStateOptions.reduce<Partial<Record<ApplicationState, number>>>(
     (acc, state) => {
-      acc[state] = progressItems.filter((item) => item.state === state).length;
+      acc[state] = activeStateItems.filter((item) => item.state === state).length;
       return acc;
     },
-    {
-      delivered: 0,
-      pending_confirmation: 0,
-      interview_invited: 0,
-      not_suitable: 0,
-    },
+    {},
   );
 
   const tabOptions: Array<{ key: MessageTab; label: string; count: number }> = [
@@ -257,7 +274,7 @@ export default function MessagesPage() {
                     type="button"
                     role="tab"
                     aria-selected={selected}
-                    onClick={() => setTab(item.key)}
+                    onClick={() => handleTabChange(item.key)}
                     className={[
                       'inline-flex shrink-0 items-center gap-grid-2 whitespace-nowrap border-b-2 pb-grid-3 transition-colors duration-hover-colour ease-hover-colour',
                       selected
@@ -388,14 +405,20 @@ export default function MessagesPage() {
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-grid-3">
-                        <p className="font-mono text-mono-meta tabular-nums text-on-surface">
-                          {formatInterviewDateTime(item.scheduled_at, locale)}
-                        </p>
-                        <span className="whitespace-nowrap rounded-full border border-outline bg-surface-subtle px-grid-3 py-0.5 font-mono text-mono-meta text-text-secondary">
-                          {t.messages.formats[item.format]}
-                        </span>
-                      </div>
+                      {(item.scheduled_at || item.format) && (
+                        <div className="flex flex-wrap items-center justify-between gap-grid-3">
+                          {item.scheduled_at && (
+                            <p className="font-mono text-mono-meta tabular-nums text-on-surface">
+                              {formatInterviewDateTime(item.scheduled_at, locale)}
+                            </p>
+                          )}
+                          {item.format && (
+                            <span className="whitespace-nowrap rounded-full border border-outline bg-surface-subtle px-grid-3 py-0.5 font-mono text-mono-meta text-text-secondary">
+                              {t.messages.formats[item.format]}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap items-center justify-between gap-grid-3 border-t border-outline pt-grid-3">
                         <button
@@ -477,7 +500,7 @@ export default function MessagesPage() {
                 />
               </div>
 
-              {tab === 'progress' && (
+              {activeStateOptions.length > 0 && (
                 <div className="flex flex-col gap-grid-2 border-t border-outline pt-card-pad">
                   <span className="font-mono text-meta-sm uppercase tracking-wider text-text-secondary">
                     {t.messages.statusLabel}
@@ -500,11 +523,11 @@ export default function MessagesPage() {
                     >
                       <span>{t.messages.allStatuses}</span>
                       <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                        {progressItems.length}
+                        {activeStateItems.length}
                       </span>
                     </button>
 
-                    {STATE_ORDER.map((state) => {
+                    {activeStateOptions.map((state) => {
                       const active = statusFilter === state;
                       const accent = stateAccent(state);
                       return (
@@ -525,7 +548,7 @@ export default function MessagesPage() {
                             <span>{stateLabels[state]}</span>
                           </span>
                           <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                            {statusCounts[state]}
+                            {statusCounts[state] ?? 0}
                           </span>
                         </button>
                       );
