@@ -102,6 +102,7 @@ export default function MyResumePage() {
     {
       title: t.resume.tools.growthRecord,
       desc: t.resume.tools.growthRecordDesc,
+      to: path('/growth'),
     },
     {
       title: t.resume.tools.messages,
