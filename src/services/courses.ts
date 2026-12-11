@@ -222,15 +222,43 @@ export interface ApiCourse {
   id: string;
   title: CourseText;
   description: CourseText;
-  category: CourseTrack;
-  level: CourseLevel;
+  category: string;
+  level: string;
   price: number;
   chapter_count: number;
   cover_url?: string;
   instructor: string;
-  duration_seconds: number;
+  total_duration_seconds?: number;
+  duration_seconds?: number;
   highlights?: string[];
   chapters?: ApiChapter[];
+}
+
+const TRACK_BY_LABEL: Record<string, CourseTrack> = {
+  frontend: 'frontend',
+  backend: 'backend',
+  mobile: 'mobile',
+  data: 'data',
+  qa: 'qa',
+  devops: 'devops',
+  design: 'design',
+  security: 'security',
+  foundations: 'foundations',
+  interview: 'interview',
+  career: 'career',
+  'career english': 'careerEnglish',
+  product: 'product',
+  ai: 'ai',
+  resume: 'resume',
+};
+
+function normalizeTrack(label: string): CourseTrack {
+  return TRACK_BY_LABEL[label.trim().toLowerCase()] ?? 'foundations';
+}
+
+function normalizeLevel(label: string): CourseLevel {
+  const key = label.trim().toLowerCase();
+  return key === 'intermediate' || key === 'advanced' ? key : 'beginner';
 }
 
 export interface CourseAccess {
@@ -263,8 +291,8 @@ export function mapApiCourse(raw: ApiCourse): Course {
   return {
     slug: raw.id,
     title: raw.title,
-    track: raw.category,
-    level: raw.level,
+    track: normalizeTrack(raw.category),
+    level: normalizeLevel(raw.level),
     priceIdr: raw.price,
     author: raw.instructor,
     summary: raw.description,
@@ -272,7 +300,7 @@ export function mapApiCourse(raw: ApiCourse): Course {
     chapters,
     coverUrl: raw.cover_url,
     chapterCount: raw.chapter_count,
-    durationSeconds: raw.duration_seconds,
+    durationSeconds: raw.total_duration_seconds ?? raw.duration_seconds,
   };
 }
 
@@ -318,8 +346,9 @@ export async function listCourses(): Promise<Course[]> {
   if (!API_BASE) return courseList;
 
   try {
-    const data = await apiFetch<{ items: ApiCourse[] }>('/courses');
-    return data.items.map(mapApiCourse);
+    const data = await apiFetch<ApiCourse[] | { items: ApiCourse[] }>('/courses');
+    const items = Array.isArray(data) ? data : data.items;
+    return items.map(mapApiCourse);
   } catch {
     return courseList;
   }

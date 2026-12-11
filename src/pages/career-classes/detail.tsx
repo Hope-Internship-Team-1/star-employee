@@ -26,6 +26,7 @@ export default function CareerClassDetailPage() {
 
   const [course, setCourse] = useState<Course | null | undefined>(undefined);
   const [buyOpen, setBuyOpen] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
   const access = useCourseAccess(course);
   const purchased = access.purchased;
   const completed = access.completed;
@@ -95,6 +96,17 @@ export default function CareerClassDetailPage() {
 
       <Container className="grid grid-cols-1 items-start gap-section-md py-section-sm sm:py-section-md lg:grid-cols-12">
         <div className="flex flex-col gap-section-sm lg:col-span-8">
+          {course.coverUrl && !coverFailed && (
+            <div className="overflow-hidden rounded-card border border-outline bg-deep-ink">
+              <img
+                src={course.coverUrl}
+                alt={course.title[locale] || course.title.en}
+                loading="lazy"
+                onError={() => setCoverFailed(true)}
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+          )}
           <div className="flex flex-col gap-grid-3">
             <span className="font-mono text-mono-meta text-primary">
               {format(free ? t.classes.detail.trackFree : t.classes.detail.trackPaid, {
