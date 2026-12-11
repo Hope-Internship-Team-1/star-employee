@@ -1,8 +1,11 @@
 import { courseList } from '../data/classes';
+import { apiFetch } from './client';
 
 export const FREE_CHAPTER_COUNT = 2;
 const PURCHASE_KEY = 'es.course.purchases';
 const COMPLETION_KEY = 'es.course.completed';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -54,6 +57,9 @@ export interface Course {
   summary: CourseText;
   highlights: string[];
   chapters: CourseChapter[];
+  coverUrl?: string;
+  chapterCount?: number;
+  durationSeconds?: number;
 }
 
 export interface CourseFilters {
@@ -149,7 +155,12 @@ export function isChapterUnlocked(
   return isChapterFree(chapter);
 }
 
+export function chapterCountOf(course: Course): number {
+  return course.chapterCount ?? course.chapters.length;
+}
+
 export function courseDurationSeconds(course: Course): number {
+  if (typeof course.durationSeconds === 'number') return course.durationSeconds;
   return course.chapters.reduce((total, chapter) => total + chapter.durationSeconds, 0);
 }
 
@@ -196,11 +207,133 @@ export function completedCount(course: Course, completed: string[]): number {
   return course.chapters.filter((chapter) => ids.has(chapter.id)).length;
 }
 
+export interface ApiChapter {
+  order: number;
+  title: CourseText;
+  duration_seconds: number;
+  free_preview: boolean;
+  youtube_id: string;
+  channel?: string;
+  summary?: string;
+  transcript?: { t_seconds: number; text: string }[];
+}
+
+export interface ApiCourse {
+  id: string;
+  title: CourseText;
+  description: CourseText;
+  category: CourseTrack;
+  level: CourseLevel;
+  price: number;
+  chapter_count: number;
+  cover_url?: string;
+  instructor: string;
+  duration_seconds: number;
+  highlights?: string[];
+  chapters?: ApiChapter[];
+}
+
+export interface CourseAccess {
+  purchased: boolean;
+  unlockedOrders: number[];
+  completedOrders: number[];
+  lastOrder: number | null;
+}
+
+export function chapterIdFor(slug: string, order: number): string {
+  return `${slug}-${String(order).padStart(2, '0')}`;
+}
+
+export function usesRemoteApi(): boolean {
+  return API_BASE.length > 0;
+}
+
+export function mapApiCourse(raw: ApiCourse): Course {
+  const chapters: CourseChapter[] = (raw.chapters ?? []).map((chapter) => ({
+    id: chapterIdFor(raw.id, chapter.order),
+    number: chapter.order,
+    title: chapter.title,
+    durationSeconds: chapter.duration_seconds,
+    youtubeId: chapter.youtube_id,
+    channel: chapter.channel ?? '',
+    summary: chapter.summary ?? '',
+    transcript: (chapter.transcript ?? []).map((cue) => ({ t: cue.t_seconds, text: cue.text })),
+  }));
+
+  return {
+    slug: raw.id,
+    title: raw.title,
+    track: raw.category,
+    level: raw.level,
+    priceIdr: raw.price,
+    author: raw.instructor,
+    summary: raw.description,
+    highlights: raw.highlights ?? [],
+    chapters,
+    coverUrl: raw.cover_url,
+    chapterCount: raw.chapter_count,
+    durationSeconds: raw.duration_seconds,
+  };
+}
+
+export function localAccess(course: Course): CourseAccess {
+  const purchased = isCoursePurchased(course.slug) || course.priceIdr === 0;
+  const completedIds = readCompletedChapterIds();
+
+  return {
+    purchased,
+    unlockedOrders: course.chapters
+      .filter((chapter) => purchased || isChapterFree(chapter))
+      .map((chapter) => chapter.number),
+    completedOrders: course.chapters
+      .filter((chapter) => completedIds.includes(chapter.id))
+      .map((chapter) => chapter.number),
+    lastOrder: null,
+  };
+}
+
+export async function getCourseAccess(course: Course): Promise<CourseAccess> {
+  if (!API_BASE) return localAccess(course);
+
+  try {
+    const raw = await apiFetch<{
+      purchased: boolean;
+      unlocked_orders: number[];
+      completed_orders: number[];
+      last_order: number | null;
+    }>(`/courses/${encodeURIComponent(course.slug)}/access`);
+
+    return {
+      purchased: raw.purchased,
+      unlockedOrders: raw.unlocked_orders,
+      completedOrders: raw.completed_orders,
+      lastOrder: raw.last_order,
+    };
+  } catch {
+    return localAccess(course);
+  }
+}
+
 export async function listCourses(): Promise<Course[]> {
-  return courseList;
+  if (!API_BASE) return courseList;
+
+  try {
+    const data = await apiFetch<{ items: ApiCourse[] }>('/courses');
+    return data.items.map(mapApiCourse);
+  } catch {
+    return courseList;
+  }
 }
 
 export async function getCourse(slug: string): Promise<Course | null> {
+  if (API_BASE) {
+    try {
+      return mapApiCourse(await apiFetch<ApiCourse>(`/courses/${encodeURIComponent(slug)}`));
+    } catch {
+      return courseList.find((course) => course.slug === slug) ?? null;
+    }
+  }
+
   return courseList.find((course) => course.slug === slug) ?? null;
 }
 
@@ -208,9 +341,34 @@ export function findChapter(course: Course, number: number): CourseChapter | nul
   return course.chapters.find((chapter) => chapter.number === number) ?? null;
 }
 
-// Proof of concept: there is no purchase endpoint yet. When the API lands, replace this
-// body with a POST to the enrollment service and keep the local write as the offline mirror.
 export async function purchaseCourse(slug: string, delayMs = 1800): Promise<void> {
+  if (API_BASE) {
+    await apiFetch(`/courses/${encodeURIComponent(slug)}/purchase`, {
+      method: 'POST',
+      body: JSON.stringify({ provider: 'mock' }),
+    });
+    markCoursePurchased(slug);
+    return;
+  }
+
   await new Promise((resolve) => setTimeout(resolve, delayMs));
   markCoursePurchased(slug);
+}
+
+export async function completeChapter(
+  course: Course,
+  order: number,
+  completed: boolean,
+): Promise<void> {
+  markChapterCompleted(chapterIdFor(course.slug, order), completed);
+  if (!API_BASE) return;
+
+  try {
+    await apiFetch(`/courses/${encodeURIComponent(course.slug)}/chapters/${order}/complete`, {
+      method: 'POST',
+      body: JSON.stringify({ completed }),
+    });
+  } catch {
+    // The local mirror already reflects the click; the next access fetch reconciles with the API.
+  }
 }

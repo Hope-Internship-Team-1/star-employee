@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
 import PurchaseModal from '../../components/PurchaseModal';
 import { ChevronLeftIcon, LockIcon, PlayIcon } from '../../components/Icon';
-import { useCourseProgress } from '../../hooks/useCourseProgress';
+import { useCourseAccess } from '../../hooks/useCourseAccess';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import {
+  chapterCountOf,
   completedCount,
   courseDurationSeconds,
   findChapter,
@@ -13,7 +14,6 @@ import {
   formatDuration,
   formatIdr,
   getCourse,
-  isChapterUnlocked,
   isFreeCourse,
 } from '../../services/courses';
 import type { Course } from '../../services/courses';
@@ -26,7 +26,9 @@ export default function CareerClassDetailPage() {
 
   const [course, setCourse] = useState<Course | null | undefined>(undefined);
   const [buyOpen, setBuyOpen] = useState(false);
-  const { purchased, completed } = useCourseProgress(slug);
+  const access = useCourseAccess(course);
+  const purchased = access.purchased;
+  const completed = access.completed;
 
   useEffect(() => {
     if (!slug) return;
@@ -75,7 +77,7 @@ export default function CareerClassDetailPage() {
   const free = isFreeCourse(course);
   const duration = formatDuration(courseDurationSeconds(course), locale);
   const done = completedCount(course, completed);
-  const percent = Math.round((done / course.chapters.length) * 100);
+  const percent = Math.round((done / chapterCountOf(course)) * 100);
   const nextChapter = course.chapters.find((chapter) => !completed.includes(chapter.id));
   const continueNumber = nextChapter?.number ?? 1;
 
@@ -107,9 +109,9 @@ export default function CareerClassDetailPage() {
             </p>
             <div className="flex flex-wrap items-center gap-grid-4 font-mono text-mono-meta tabular-nums text-on-surface">
               <span>
-                {course.chapters.length === 1
+                {chapterCountOf(course) === 1
                   ? t.classes.chaptersOne
-                  : format(t.classes.chapters, { count: course.chapters.length })}
+                  : format(t.classes.chapters, { count: chapterCountOf(course) })}
               </span>
               <span className="text-text-secondary">·</span>
               <span>{duration}</span>
@@ -144,7 +146,7 @@ export default function CareerClassDetailPage() {
                 {t.classes.detail.chapterHeading}
               </h2>
               <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                {format(t.classes.detail.progress, { done, total: course.chapters.length })}
+                {format(t.classes.detail.progress, { done, total: chapterCountOf(course) })}
               </span>
             </div>
 
@@ -158,7 +160,7 @@ export default function CareerClassDetailPage() {
 
               <ul className="divide-y divide-outline overflow-hidden rounded-card border border-outline bg-surface-raised">
                 {course.chapters.map((chapter) => {
-                  const unlocked = isChapterUnlocked(chapter, purchased, course.priceIdr);
+                  const unlocked = access.isUnlocked(chapter.number);
                   const isDone = completed.includes(chapter.id);
                   const chapterTitle = chapter.title[locale] || chapter.title.en;
 

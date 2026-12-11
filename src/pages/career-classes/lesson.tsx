@@ -10,18 +10,18 @@ import {
   LockIcon,
   PlayIcon,
 } from '../../components/Icon';
-import { useCourseProgress } from '../../hooks/useCourseProgress';
+import { useCourseAccess } from '../../hooks/useCourseAccess';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import {
+  chapterCountOf,
+  completeChapter,
   completedCount,
   findChapter,
   formatClock,
   formatDuration,
   formatIdr,
   getCourse,
-  isChapterUnlocked,
   isFreeCourse,
-  markChapterCompleted,
 } from '../../services/courses';
 import type { Course } from '../../services/courses';
 
@@ -38,7 +38,9 @@ export default function ClassLessonPage() {
   const [buyOpen, setBuyOpen] = useState(false);
   const [seek, setSeek] = useState<{ chapter: number; t: number } | null>(null);
   const [tabState, setTabState] = useState<{ chapter: number; tab: MaterialTab } | null>(null);
-  const { purchased, completed } = useCourseProgress(slug);
+  const access = useCourseAccess(course);
+  const purchased = access.purchased;
+  const completed = access.completed;
 
   const startAt = seek && seek.chapter === number ? seek.t : 0;
   const tab: MaterialTab = tabState && tabState.chapter === number ? tabState.tab : 'notes';
@@ -109,17 +111,18 @@ export default function ClassLessonPage() {
   }
 
   const free = isFreeCourse(course);
-  const unlocked = isChapterUnlocked(chapter, purchased, course.priceIdr);
+  const unlocked = access.isUnlocked(chapter.number);
   const done = completedCount(course, completed);
-  const percent = Math.round((done / course.chapters.length) * 100);
+  const percent = Math.round((done / chapterCountOf(course)) * 100);
   const isDone = completed.includes(chapter.id);
   const previous = course.chapters[chapter.number - 2];
   const next = course.chapters[chapter.number];
   const chapterTitle = chapter.title[locale] || chapter.title.en;
-  const chapterId = chapter.id;
+  const currentCourse = course;
+  const currentNumber = chapter.number;
 
   function toggleComplete() {
-    markChapterCompleted(chapterId, !isDone);
+    void completeChapter(currentCourse, currentNumber, !isDone);
   }
 
   function seekTo(seconds: number) {
@@ -156,7 +159,7 @@ export default function ClassLessonPage() {
 
         <div className="flex items-center gap-grid-2 font-mono text-meta-sm tabular-nums text-on-surface">
           <span>
-            {format(t.classes.player.progressShort, { done, total: course.chapters.length })}
+            {format(t.classes.player.progressShort, { done, total: chapterCountOf(course) })}
           </span>
           <div className="hidden h-2 w-20 overflow-hidden rounded-control border border-outline bg-surface-subtle sm:block">
             <div
@@ -206,19 +209,21 @@ export default function ClassLessonPage() {
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-grid-2">
-              <button
-                type="button"
-                onClick={toggleComplete}
-                aria-pressed={isDone}
-                className={`inline-flex min-h-11 items-center gap-grid-2 whitespace-nowrap rounded-control border px-grid-4 py-grid-2 font-label text-label-md transition-colors duration-hover-colour ease-hover-colour ${
-                  isDone
-                    ? 'border-primary bg-primary/10 text-primary-hover'
-                    : 'border-outline bg-surface-raised text-on-surface hover:bg-surface-subtle'
-                }`}
-              >
-                <CheckIcon size={16} />
-                <span>{isDone ? t.classes.player.completed : t.classes.player.markComplete}</span>
-              </button>
+              {unlocked && (
+                <button
+                  type="button"
+                  onClick={toggleComplete}
+                  aria-pressed={isDone}
+                  className={`inline-flex min-h-11 items-center gap-grid-2 whitespace-nowrap rounded-control border px-grid-4 py-grid-2 font-label text-label-md transition-colors duration-hover-colour ease-hover-colour ${
+                    isDone
+                      ? 'border-primary bg-primary/10 text-primary-hover'
+                      : 'border-outline bg-surface-raised text-on-surface hover:bg-surface-subtle'
+                  }`}
+                >
+                  <CheckIcon size={16} />
+                  <span>{isDone ? t.classes.player.completed : t.classes.player.markComplete}</span>
+                </button>
+              )}
               {next && (
                 <Link
                   to={path(`/career-classes/${course.slug}/${next.number}`)}
@@ -364,13 +369,13 @@ export default function ClassLessonPage() {
                 {t.classes.player.sidebarChapters}
               </h2>
               <span className="font-mono text-meta-sm tabular-nums text-text-secondary">
-                {format(t.classes.player.progressShort, { done, total: course.chapters.length })}
+                {format(t.classes.player.progressShort, { done, total: chapterCountOf(course) })}
               </span>
             </div>
 
             <ul className="max-h-[520px] divide-y divide-outline overflow-y-auto">
               {course.chapters.map((item) => {
-                const itemUnlocked = isChapterUnlocked(item, purchased, course.priceIdr);
+                const itemUnlocked = access.isUnlocked(item.number);
                 const current = item.number === chapter.number;
                 const itemDone = completed.includes(item.id);
                 const label = `${String(item.number).padStart(2, '0')}`;

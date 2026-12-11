@@ -97,6 +97,9 @@ export const en: Messages = {
       successBody: 'Proof of concept: no real payment was taken and no card was charged.',
       done: 'Start learning',
       cancel: 'Cancel',
+      errorTitle: 'Payment did not go through',
+      errorBody: 'The payment service did not answer. Nothing was charged; you can try again.',
+      retry: 'Try again',
     },
   },
   brand: {

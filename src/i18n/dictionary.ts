@@ -779,5 +779,8 @@ export interface ClassesMessages {
     successBody: string;
     done: string;
     cancel: string;
+    errorTitle: string;
+    errorBody: string;
+    retry: string;
   };
 }

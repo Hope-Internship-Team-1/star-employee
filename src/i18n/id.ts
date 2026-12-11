@@ -97,6 +97,9 @@ export const id: Messages = {
       successBody: 'Uji coba: tidak ada pembayaran nyata dan tidak ada kartu yang ditagih.',
       done: 'Mulai belajar',
       cancel: 'Batal',
+      errorTitle: 'Pembayaran tidak berhasil',
+      errorBody: 'Layanan pembayaran tidak merespons. Tidak ada tagihan; kamu bisa mencoba lagi.',
+      retry: 'Coba lagi',
     },
   },
   brand: {
