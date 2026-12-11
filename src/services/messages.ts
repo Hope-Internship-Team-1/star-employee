@@ -7,6 +7,14 @@ export type MessageTab = 'progress' | 'interviews' | 'system';
 export type ApplicationState =
   'delivered' | 'pending_confirmation' | 'interview_invited' | 'not_suitable';
 
+export const PROGRESS_STATES: readonly ApplicationState[] = ['delivered', 'not_suitable'];
+
+export const INTERVIEW_STATES: readonly ApplicationState[] = [
+  'pending_confirmation',
+  'interview_invited',
+  'not_suitable',
+];
+
 export type InterviewFormat = 'online' | 'onsite';
 
 export type MessageSortOrder = 'newest' | 'oldest';
@@ -25,8 +33,8 @@ export interface InterviewMessageItem {
   job_id: string;
   company_name: string;
   position: LocalizedText;
-  scheduled_at: string;
-  format: InterviewFormat;
+  scheduled_at?: string | null;
+  format?: InterviewFormat | null;
   state: ApplicationState;
 }
 
@@ -59,19 +67,41 @@ export function getMessages(
   );
 }
 
-function toTimestamp(value: string): number {
+function toTimestamp(value?: string | null): number {
+  if (!value) return 0;
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 export function sortByDate<T>(
   items: T[],
-  getDate: (item: T) => string,
+  getDate: (item: T) => string | null | undefined,
   order: MessageSortOrder,
 ): T[] {
   return [...items].sort((a, b) => {
     const diff = toTimestamp(getDate(b)) - toTimestamp(getDate(a));
     return order === 'newest' ? diff : -diff;
+  });
+}
+
+// Application progress only keeps delivered and not_suitable without an interview schedule.
+export function selectProgressItems(
+  items: ProgressMessageItem[],
+  interviewedJobIds?: ReadonlySet<string>,
+): ProgressMessageItem[] {
+  return items.filter((item) => {
+    if (!PROGRESS_STATES.includes(item.state)) return false;
+    if (item.state === 'not_suitable' && interviewedJobIds?.has(item.job_id)) return false;
+    return true;
+  });
+}
+
+// Interviews keeps pending_confirmation, interview_invited, and post-interview not_suitable.
+export function selectInterviewItems(items: InterviewMessageItem[]): InterviewMessageItem[] {
+  return items.filter((item) => {
+    if (!INTERVIEW_STATES.includes(item.state)) return false;
+    if (item.state === 'not_suitable' && !item.scheduled_at) return false;
+    return true;
   });
 }
 
@@ -82,10 +112,12 @@ export function filterProgressItems(
     state: ApplicationState | 'all';
     sort: MessageSortOrder;
     locale: 'en' | 'id';
+    interviewedJobIds?: ReadonlySet<string>;
   },
 ): ProgressMessageItem[] {
   const query = options.search.trim().toLowerCase();
-  const filtered = items.filter((item) => {
+  const scoped = selectProgressItems(items, options.interviewedJobIds);
+  const filtered = scoped.filter((item) => {
     if (options.state !== 'all' && item.state !== options.state) return false;
     if (!query) return true;
     const haystack = [
@@ -106,13 +138,16 @@ export function filterInterviewItems(
   items: InterviewMessageItem[],
   options: {
     search: string;
+    state: ApplicationState | 'all';
     format: InterviewFormat | 'all';
     sort: MessageSortOrder;
     locale: 'en' | 'id';
   },
 ): InterviewMessageItem[] {
   const query = options.search.trim().toLowerCase();
-  const filtered = items.filter((item) => {
+  const scoped = selectInterviewItems(items);
+  const filtered = scoped.filter((item) => {
+    if (options.state !== 'all' && item.state !== options.state) return false;
     if (options.format !== 'all' && item.format !== options.format) return false;
     if (!query) return true;
     const haystack = [
