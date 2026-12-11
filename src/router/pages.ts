@@ -1,6 +1,9 @@
 import { lazy } from 'react';
 
 export const ApplyPage = lazy(() => import('../pages/apply'));
+export const CareerClassDetailPage = lazy(() => import('../pages/career-classes/detail'));
+export const CareerClassLessonPage = lazy(() => import('../pages/career-classes/lesson'));
+export const CareerClassesPage = lazy(() => import('../pages/career-classes'));
 export const CompaniesPage = lazy(() => import('../pages/companies'));
 export const CompanyPage = lazy(() => import('../pages/company-detail'));
 export const GrowthPage = lazy(() => import('../pages/growth'));
