@@ -106,110 +106,118 @@ async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        status: 204,
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        },
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      },
+    });
+  }
+
+  if (path === '/' || path === '/health') {
+    return json({
+      ok: true,
+      service: 'career-classes-mock',
+      courses: courseList.length,
+      port: PORT,
+    });
+  }
+
+  if (request.method === 'GET' && path === '/courses') {
+    const category = url.searchParams.get('category');
+    const level = url.searchParams.get('level');
+    const access = url.searchParams.get('access');
+
+    const items = courseList
+      .filter((course) => (category ? course.track === category : true))
+      .filter((course) => (level ? course.level === level : true))
+      .filter((course) =>
+        access === 'free' ? course.priceIdr === 0 : access === 'paid' ? course.priceIdr > 0 : true,
+      );
+
+    return json({
+      total: items.length,
+      items: items.map((course) => ({ ...summary(course), chapters: undefined })),
+    });
+  }
+
+  if (request.method === 'GET' && path === '/users/me/courses') {
+    const items = courseList
+      .filter((course) => purchases.has(course.slug))
+      .map((course) => {
+        const payload = accessPayload(course);
+        return {
+          course_id: course.slug,
+          purchased_at: new Date().toISOString(),
+          completed_orders: payload.completed_orders,
+          last_order: payload.last_order,
+        };
       });
+    return json({ items });
+  }
+
+  const detailMatch = path.match(/^\/courses\/([^/]+)$/);
+  if (request.method === 'GET' && detailMatch) {
+    const course = findCourse(detailMatch[1]);
+    if (!course) return notFound(`course ${detailMatch[1]} not found`);
+    return json(detail(course));
+  }
+
+  const accessMatch = path.match(/^\/courses\/([^/]+)\/access$/);
+  if (request.method === 'GET' && accessMatch) {
+    const course = findCourse(accessMatch[1]);
+    if (!course) return notFound(`course ${accessMatch[1]} not found`);
+    return json(accessPayload(course));
+  }
+
+  const purchaseMatch = path.match(/^\/courses\/([^/]+)\/purchase$/);
+  if (request.method === 'POST' && purchaseMatch) {
+    const course = findCourse(purchaseMatch[1]);
+    if (!course) return notFound(`course ${purchaseMatch[1]} not found`);
+
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    purchases.add(course.slug);
+
+    return json({
+      purchase_id: `poc_${course.slug}_${Date.now()}`,
+      status: 'paid',
+      course_id: course.slug,
+      amount_idr: course.priceIdr,
+      purchased_at: new Date().toISOString(),
+    });
+  }
+
+  const completeMatch = path.match(/^\/courses\/([^/]+)\/chapters\/(\d+)\/complete$/);
+  if (request.method === 'POST' && completeMatch) {
+    const course = findCourse(completeMatch[1]);
+    if (!course) return notFound(`course ${completeMatch[1]} not found`);
+
+    const order = Number(completeMatch[2]);
+    if (!chaptersOf(course).some((chapter) => chapter.number === order)) {
+      return notFound(`chapter ${order} not found`);
     }
 
-    if (path === '/' || path === '/health') {
-      return json({ ok: true, service: 'career-classes-mock', courses: courseList.length, port: PORT });
-    }
+    const body = (await request.json().catch(() => ({ completed: true }))) as {
+      completed?: boolean;
+    };
 
-    if (request.method === 'GET' && path === '/courses') {
-      const category = url.searchParams.get('category');
-      const level = url.searchParams.get('level');
-      const access = url.searchParams.get('access');
+    const completed = completions.get(course.slug) ?? new Set<number>();
+    if (body.completed === false) completed.delete(order);
+    else completed.add(order);
+    completions.set(course.slug, completed);
 
-      const items = courseList
-        .filter((course) => (category ? course.track === category : true))
-        .filter((course) => (level ? course.level === level : true))
-        .filter((course) =>
-          access === 'free' ? course.priceIdr === 0 : access === 'paid' ? course.priceIdr > 0 : true,
-        );
+    return json({
+      course_id: course.slug,
+      order,
+      completed: completed.has(order),
+      completed_orders: [...completed].sort((a, b) => a - b),
+    });
+  }
 
-      return json({ total: items.length, items: items.map((course) => ({ ...summary(course), chapters: undefined })) });
-    }
-
-    if (request.method === 'GET' && path === '/users/me/courses') {
-      const items = courseList
-        .filter((course) => purchases.has(course.slug))
-        .map((course) => {
-          const payload = accessPayload(course);
-          return {
-            course_id: course.slug,
-            purchased_at: new Date().toISOString(),
-            completed_orders: payload.completed_orders,
-            last_order: payload.last_order,
-          };
-        });
-      return json({ items });
-    }
-
-    const detailMatch = path.match(/^\/courses\/([^/]+)$/);
-    if (request.method === 'GET' && detailMatch) {
-      const course = findCourse(detailMatch[1]);
-      if (!course) return notFound(`course ${detailMatch[1]} not found`);
-      return json(detail(course));
-    }
-
-    const accessMatch = path.match(/^\/courses\/([^/]+)\/access$/);
-    if (request.method === 'GET' && accessMatch) {
-      const course = findCourse(accessMatch[1]);
-      if (!course) return notFound(`course ${accessMatch[1]} not found`);
-      return json(accessPayload(course));
-    }
-
-    const purchaseMatch = path.match(/^\/courses\/([^/]+)\/purchase$/);
-    if (request.method === 'POST' && purchaseMatch) {
-      const course = findCourse(purchaseMatch[1]);
-      if (!course) return notFound(`course ${purchaseMatch[1]} not found`);
-
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      purchases.add(course.slug);
-
-      return json({
-        purchase_id: `poc_${course.slug}_${Date.now()}`,
-        status: 'paid',
-        course_id: course.slug,
-        amount_idr: course.priceIdr,
-        purchased_at: new Date().toISOString(),
-      });
-    }
-
-    const completeMatch = path.match(/^\/courses\/([^/]+)\/chapters\/(\d+)\/complete$/);
-    if (request.method === 'POST' && completeMatch) {
-      const course = findCourse(completeMatch[1]);
-      if (!course) return notFound(`course ${completeMatch[1]} not found`);
-
-      const order = Number(completeMatch[2]);
-      if (!chaptersOf(course).some((chapter) => chapter.number === order)) {
-        return notFound(`chapter ${order} not found`);
-      }
-
-      const body = (await request
-        .json()
-        .catch(() => ({ completed: true }))) as { completed?: boolean };
-
-      const completed = completions.get(course.slug) ?? new Set<number>();
-      if (body.completed === false) completed.delete(order);
-      else completed.add(order);
-      completions.set(course.slug, completed);
-
-      return json({
-        course_id: course.slug,
-        order,
-        completed: completed.has(order),
-        completed_orders: [...completed].sort((a, b) => a - b),
-      });
-    }
-
-    return notFound(`no route for ${request.method} ${path}`);
+  return notFound(`no route for ${request.method} ${path}`);
 }
 
 const counts = {
