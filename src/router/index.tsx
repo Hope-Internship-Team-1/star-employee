@@ -7,6 +7,7 @@ import {
   ApplyPage,
   CompaniesPage,
   CompanyPage,
+  GrowthPage,
   HomePage,
   JobDetailPage,
   JobsPage,
@@ -43,6 +44,7 @@ const router = createBrowserRouter([
                 loader: requireAuth,
                 children: [
                   { path: 'my-resume', element: <MyResumePage /> },
+                  { path: 'growth', element: <GrowthPage /> },
                   { path: 'messages', element: <MessagesPage /> },
                   { path: 'share-experience', element: <ShareExperiencePage /> },
                   { path: 'settings', element: <SettingsPage /> },
