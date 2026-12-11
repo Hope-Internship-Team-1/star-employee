@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import {
+  chapterCountOf,
   courseDurationSeconds,
   formatDuration,
   formatIdr,
@@ -18,12 +20,15 @@ export default function ClassCard({
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
+  const [coverFailed, setCoverFailed] = useState(false);
 
   const free = isFreeCourse(course);
-  const chapters = course.chapters.length;
+  const showCover = Boolean(course.coverUrl) && !coverFailed;
+  const chapters = chapterCountOf(course);
   const duration = formatDuration(courseDurationSeconds(course), locale);
   const chapterLabel =
     chapters === 1 ? t.classes.chaptersOne : format(t.classes.chapters, { count: chapters });
+  const overlayText = showCover ? 'text-on-deep-ink' : 'text-on-surface';
 
   return (
     <Link
@@ -33,12 +38,24 @@ export default function ClassCard({
       }`}
     >
       <div
-        className={`flex flex-col justify-between bg-dark-tan/55 p-card-pad ${
+        className={`relative flex flex-col justify-between overflow-hidden bg-dark-tan/55 p-card-pad ${
           featured ? 'aspect-[16/7] p-card-pad-lg' : 'aspect-video'
         }`}
       >
-        <div className="flex items-start justify-between gap-grid-2">
-          <span className="font-mono text-mono-meta text-on-surface">
+        {showCover && (
+          <>
+            <img
+              src={course.coverUrl}
+              alt=""
+              loading="lazy"
+              onError={() => setCoverFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-deep-ink/85 via-deep-ink/20 to-deep-ink/40" />
+          </>
+        )}
+        <div className="relative flex items-start justify-between gap-grid-2">
+          <span className={`font-mono text-mono-meta ${overlayText}`}>
             {featured
               ? `${t.classes.tracks[course.track]} · ${t.classes.paid}`
               : t.classes.tracks[course.track]}
@@ -49,7 +66,7 @@ export default function ClassCard({
             </span>
           )}
         </div>
-        <span className="font-mono text-mono-meta tabular-nums text-on-surface">
+        <span className={`relative font-mono text-mono-meta tabular-nums ${overlayText}`}>
           {chapterLabel} · {duration}
         </span>
       </div>

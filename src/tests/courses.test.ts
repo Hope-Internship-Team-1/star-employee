@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   completedCount,
   courseDurationSeconds,
@@ -8,10 +8,11 @@ import {
   formatIdr,
   isChapterFree,
   isChapterUnlocked,
+  mapApiCourse,
   parseStoredList,
 } from '../services/courses';
 import { courseList } from '../data/classes';
-import type { Course, CourseChapter } from '../services/courses';
+import type { ApiCourse, Course, CourseChapter } from '../services/courses';
 
 function chapter(number: number, durationSeconds = 600): CourseChapter {
   return {
@@ -44,6 +45,28 @@ const freeCourse: Course = {
   track: 'interview',
   level: 'intermediate',
   priceIdr: 0,
+};
+
+const apiCourse: ApiCourse = {
+  id: 'production-react-typescript',
+  title: { en: 'Production React', id: 'Production React' },
+  description: { en: 'Build typed apps', id: 'Bangun app bertipe' },
+  category: 'Career English',
+  level: 'Intermediate',
+  price: 149000,
+  chapter_count: 3,
+  total_duration_seconds: 1800,
+  cover_url: 'https://i.ytimg.com/vi/Kt4PQlcLHco/hqdefault.jpg',
+  instructor: 'Codevolution',
+  chapters: [
+    {
+      order: 1,
+      title: { en: 'Setup', id: 'Setup' },
+      duration_seconds: 280,
+      free_preview: true,
+      youtube_id: 'Kt4PQlcLHco',
+    },
+  ],
 };
 
 describe('parseStoredList', () => {
@@ -127,6 +150,86 @@ describe('filterCourses', () => {
     expect(filterCourses(catalog, { level: 'beginner' })).toEqual([paidCourse]);
     expect(filterCourses(catalog, { track: 'interview' })).toEqual([freeCourse]);
     expect(filterCourses(catalog, { interview: true })).toEqual([freeCourse]);
+  });
+});
+
+describe('mapApiCourse', () => {
+  it('normalises the API track and level labels', () => {
+    const course = mapApiCourse(apiCourse);
+    expect(course.track).toBe('careerEnglish');
+    expect(course.level).toBe('intermediate');
+  });
+
+  it('maps the cover, total duration and chapter data', () => {
+    const course = mapApiCourse(apiCourse);
+    expect(course.coverUrl).toBe('https://i.ytimg.com/vi/Kt4PQlcLHco/hqdefault.jpg');
+    expect(course.durationSeconds).toBe(1800);
+    expect(course.chapterCount).toBe(3);
+    expect(course.chapters[0]).toMatchObject({
+      id: 'production-react-typescript-01',
+      number: 1,
+      durationSeconds: 280,
+    });
+  });
+
+  it('reads the legacy duration field when the total is missing', () => {
+    const course = mapApiCourse({
+      ...apiCourse,
+      total_duration_seconds: undefined,
+      duration_seconds: 900,
+    });
+    expect(course.durationSeconds).toBe(900);
+  });
+
+  it('falls back for unknown track and level labels', () => {
+    const course = mapApiCourse({ ...apiCourse, category: 'Mystery', level: 'Expert' });
+    expect(course.track).toBe('foundations');
+    expect(course.level).toBe('beginner');
+  });
+});
+
+describe('listCourses', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.test');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('maps the bare array that GET /courses returns', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify([apiCourse]), { status: 200 })),
+    );
+
+    const { listCourses } = await import('../services/courses');
+    const courses = await listCourses();
+
+    expect(courses).toHaveLength(1);
+    expect(courses[0].coverUrl).toBe(apiCourse.cover_url);
+    expect(courses[0].track).toBe('careerEnglish');
+  });
+
+  it('still accepts a wrapped items payload', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ items: [apiCourse] }), { status: 200 })),
+    );
+
+    const { listCourses } = await import('../services/courses');
+    expect(await listCourses()).toHaveLength(1);
+  });
+
+  it('falls back to the local catalogue when the request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('error', { status: 500 })));
+
+    const { listCourses } = await import('../services/courses');
+    expect(await listCourses()).toHaveLength(courseList.length);
   });
 });
 
