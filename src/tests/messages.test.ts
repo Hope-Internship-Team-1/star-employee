@@ -67,8 +67,8 @@ const interviewItems: InterviewMessageItem[] = [
     job_id: 'job-5',
     company_name: 'KopiCloud',
     position: { en: 'React Developer', id: 'Pengembang React' },
-    scheduled_at: null,
-    format: null,
+    scheduled_at: '',
+    format: 'onsite',
     state: 'pending_confirmation',
   },
   {
@@ -85,8 +85,8 @@ const interviewItems: InterviewMessageItem[] = [
     job_id: 'job-3',
     company_name: 'Garuda Logistics',
     position: { en: 'QA Engineer', id: 'Insinyur QA' },
-    scheduled_at: null,
-    format: null,
+    scheduled_at: '',
+    format: 'onsite',
     state: 'not_suitable',
   },
 ];

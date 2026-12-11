@@ -33,8 +33,8 @@ export interface InterviewMessageItem {
   job_id: string;
   company_name: string;
   position: LocalizedText;
-  scheduled_at?: string | null;
-  format?: InterviewFormat | null;
+  scheduled_at: string;
+  format: InterviewFormat;
   state: ApplicationState;
 }
 
