@@ -1,3 +1,4 @@
+import type { CourseLevel, CourseTrack } from '../services/courses';
 import type { ResumeModuleKey } from '../services/resume';
 import type { Industry, WorkSite } from '../services/types';
 
@@ -582,6 +583,7 @@ export interface Messages {
     label: string;
   };
   nav: NavMessages;
+  classes: ClassesMessages;
   home: HomeMessages;
   jobs: JobsMessages;
   jobDetail: JobDetailMessages;
@@ -700,5 +702,85 @@ export interface Messages {
     accountNotFound: string;
     network: string;
     generic: string;
+  };
+}
+
+export interface ClassesMessages {
+  title: string;
+  count: string;
+  filterLabel: string;
+  allTracks: string;
+  filters: {
+    all: string;
+    free: string;
+    paid: string;
+    beginner: string;
+    interview: string;
+  };
+  tracks: Record<CourseTrack, string>;
+  levels: Record<CourseLevel, string>;
+  chapters: string;
+  chaptersOne: string;
+  free: string;
+  paid: string;
+  trial: string;
+  lifetime: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyCta: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  notFoundCta: string;
+  detail: {
+    back: string;
+    byLine: string;
+    chapterHeading: string;
+    progress: string;
+    startTrial: string;
+    buy: string;
+    owned: string;
+    continue: string;
+    purchased: string;
+    whatLearn: string;
+    verifiedNote: string;
+    freePreview: string;
+    trackPaid: string;
+    trackFree: string;
+  };
+  player: {
+    back: string;
+    markComplete: string;
+    markIncomplete: string;
+    completed: string;
+    next: string;
+    previous: string;
+    tabsAria: string;
+    notes: string;
+    transcript: string;
+    takeaways: string;
+    notesHeading: string;
+    transcriptHint: string;
+    transcriptEmpty: string;
+    takeawaysHeading: string;
+    englishNote: string;
+    sidebarChapters: string;
+    progressShort: string;
+    unlockTitle: string;
+    unlockBody: string;
+    unlockCta: string;
+    sourceNote: string;
+    startAt: string;
+  };
+  purchase: {
+    title: string;
+    processing: string;
+    processingBody: string;
+    successTitle: string;
+    successBody: string;
+    done: string;
+    cancel: string;
+    errorTitle: string;
+    errorBody: string;
+    retry: string;
   };
 }
