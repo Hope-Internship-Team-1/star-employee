@@ -356,7 +356,7 @@ function SettingsScreen({ session }: { session: User }) {
           <div className="flex shrink-0 items-center gap-grid-3">
             {savedHandle && (
               <Link
-                to={path(`/${savedHandle}`)}
+                to={path(`/u/${savedHandle}`)}
                 className="rounded-control border border-on-primary/40 px-grid-3 py-grid-1 font-label text-body-sm text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-on-primary/10"
               >
                 {t.settings.account.viewProfile}
@@ -515,7 +515,7 @@ function SettingsScreen({ session }: { session: User }) {
                   </div>
                   <div className="flex min-h-12 items-center overflow-hidden rounded-control border border-outline bg-surface-raised focus-within:border-primary">
                     <span className="flex h-full items-center border-r border-outline bg-surface-subtle px-grid-3 font-mono text-mono-meta text-text-secondary">
-                      /{locale}/
+                      /{locale}/u/
                     </span>
                     <input
                       id="settings-username"

@@ -98,6 +98,8 @@ export interface Company extends CompanySummary {
   scale: string;
   since: string;
   about: LocalizedText | null;
+  latitude?: number | null;
+  longitude?: number | null;
   openRoles: number;
 }
 

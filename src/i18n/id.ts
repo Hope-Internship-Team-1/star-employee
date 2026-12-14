@@ -202,6 +202,7 @@ export const id: Messages = {
     size: 'Ukuran perusahaan',
     founded: 'Berdiri',
     address: 'Alamat',
+    openMap: 'Petunjuk arah ',
     about: 'Tentang',
     allJobs: 'Lowongan terbuka di perusahaan ini',
     similar: 'Lowongan serupa',
@@ -397,7 +398,7 @@ export const id: Messages = {
   },
   profile: {
     linkPortfolio: 'Portofolio',
-    coverEyebrow: 'PROFIL KANDIDAT · /{handle} · {year}',
+    coverEyebrow: 'PROFIL KANDIDAT · /u/{handle} · {year}',
     privateBanner:
       'Profilmu saat ini bersifat privat. Hanya kamu yang dapat melihat halaman ini — aktifkan visibilitas publik di Pengaturan agar bisa dibagikan.',
     manageVisibility: 'Atur di Pengaturan',
