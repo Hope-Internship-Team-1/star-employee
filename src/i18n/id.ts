@@ -202,6 +202,7 @@ export const id: Messages = {
     size: 'Ukuran perusahaan',
     founded: 'Berdiri',
     address: 'Alamat',
+    openMap: 'Petunjuk arah ',
     about: 'Tentang',
     allJobs: 'Lowongan terbuka di perusahaan ini',
     similar: 'Lowongan serupa',

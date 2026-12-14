@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
 import CompanyLogo from '../../components/CompanyLogo';
+import CompanyMap from '../../components/CompanyMap';
 import { ChevronLeftIcon, StarIcon } from '../../components/Icon';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary } from '../../lib/format';
@@ -172,6 +173,13 @@ export default function CompanyPage() {
               <span className="font-label text-meta-sm text-primary">{t.jobDetail.address}</span>
               <span className="font-label text-label-md text-on-surface">{company.city}</span>
               <span className="font-body text-body-sm text-text-secondary">{company.name}</span>
+              <CompanyMap
+                latitude={company.latitude}
+                longitude={company.longitude}
+                label={company.name}
+                title={`${company.name} — ${t.jobDetail.address}`}
+                className="mt-grid-2"
+              />
             </section>
 
             {featured.length > 0 && (

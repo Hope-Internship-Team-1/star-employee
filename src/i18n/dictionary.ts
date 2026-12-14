@@ -99,6 +99,7 @@ export interface JobDetailMessages {
   size: string;
   founded: string;
   address: string;
+  openMap: string;
   about: string;
   allJobs: string;
   similar: string;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Container from '../../components/Container';
 import CompanyLogo from '../../components/CompanyLogo';
+import CompanyMap from '../../components/CompanyMap';
 import CompletenessMeter, { COMPLETENESS_GATE } from '../../components/CompletenessMeter';
 import { ArrowRightIcon, ChevronLeftIcon, MapPinIcon, StarIcon } from '../../components/Icon';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
@@ -327,6 +328,13 @@ export default function JobDetailPage() {
             <span className="font-label text-meta-sm text-on-surface">{t.jobDetail.address}</span>
             <span className="font-label text-label-md text-on-surface">{company.name}</span>
             <span className="font-body text-body-sm text-on-surface">{job.city}</span>
+            <CompanyMap
+              latitude={company.latitude}
+              longitude={company.longitude}
+              label={company.name}
+              title={`${company.name} — ${t.jobDetail.address}`}
+              className="mt-grid-2"
+            />
           </section>
 
           {similar.length > 0 && (
