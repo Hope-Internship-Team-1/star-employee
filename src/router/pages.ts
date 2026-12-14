@@ -20,4 +20,5 @@ export const RegisterCodePage = lazy(() => import('../pages/register/code'));
 export const RegisterSetupPage = lazy(() => import('../pages/register/setup'));
 export const SettingsPage = lazy(() => import('../pages/settings'));
 export const ShareExperiencePage = lazy(() => import('../pages/share-experience'));
+export const SmartMatchingPage = lazy(() => import('../pages/smart-matching'));
 export const WelcomePage = lazy(() => import('../pages/welcome'));
