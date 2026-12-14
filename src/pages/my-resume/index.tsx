@@ -98,6 +98,7 @@ export default function MyResumePage() {
     {
       title: t.resume.tools.smartMatching,
       desc: t.resume.tools.smartMatchingDesc,
+      to: path('/smart-matching'),
     },
     {
       title: t.resume.tools.growthRecord,

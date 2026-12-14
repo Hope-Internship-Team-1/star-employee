@@ -24,6 +24,7 @@ import {
   RegisterSetupPage,
   SettingsPage,
   ShareExperiencePage,
+  SmartMatchingPage,
   WelcomePage,
 } from './pages';
 import { requireAuth } from './requireAuth';
@@ -60,6 +61,7 @@ const router = createBrowserRouter([
                 loader: requireAuth,
                 children: [
                   { path: 'my-resume', element: <MyResumePage /> },
+                  { path: 'smart-matching', element: <SmartMatchingPage /> },
                   { path: 'growth', element: <GrowthPage /> },
                   { path: 'messages', element: <MessagesPage /> },
                   { path: 'share-experience', element: <ShareExperiencePage /> },

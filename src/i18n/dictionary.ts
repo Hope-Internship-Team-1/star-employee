@@ -606,6 +606,40 @@ export interface GrowthMessages {
   };
 }
 
+export interface SmartMatchingMessages {
+  title: string;
+  countOne: string;
+  countMany: string;
+  updateIntention: string;
+  filters: string;
+  city: string;
+  allCities: string;
+  minSalary: string;
+  all: string;
+  jobType: string;
+  workSite: string;
+  reset: string;
+  topMatch: string;
+  rankLabel: string;
+  rankNumber: string;
+  inspectRole: string;
+  applyNow: string;
+  apply: string;
+  reasons: {
+    role: string;
+    city: string;
+    salary: string;
+  };
+  lockedTitle: string;
+  lockedBody: string;
+  completeResume: string;
+  emptyTitle: string;
+  emptyBody: string;
+  browseJobs: string;
+  filterEmpty: string;
+  resetFilters: string;
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -700,6 +734,7 @@ export interface Messages {
   settings: SettingsMessages;
   messages: MessagesPageMessages;
   growth: GrowthMessages;
+  smartMatching: SmartMatchingMessages;
   legal: LegalMessages;
   shareExperience: ShareExperienceMessages;
   welcome: {
