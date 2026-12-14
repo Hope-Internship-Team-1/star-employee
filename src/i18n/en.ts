@@ -397,7 +397,7 @@ export const en: Messages = {
   },
   profile: {
     linkPortfolio: 'Portfolio',
-    coverEyebrow: 'CANDIDATE DOSSIER · /{handle} · {year}',
+    coverEyebrow: 'CANDIDATE DOSSIER · /u/{handle} · {year}',
     privateBanner:
       'Your profile is currently private. Only you can see this page — enable public visibility in Settings to share it.',
     manageVisibility: 'Manage in Settings',
