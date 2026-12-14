@@ -478,7 +478,7 @@ function PublicProfileView({ handle }: { handle: string }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center rounded-full bg-on-primary/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-on-primary">
-                  /{profile.handle}
+                  /u/{profile.handle}
                 </span>
                 {profile.highest_education && (
                   <span className="inline-flex items-center rounded-full border border-on-primary/25 px-2 py-0.5 font-mono text-[11px] text-on-primary/90">

@@ -71,7 +71,7 @@ const router = createBrowserRouter([
                   { path: 'companies/:companyId', element: <CompanyPage /> },
                 ],
               },
-              { path: ':handle', element: <PublicProfilePage /> },
+              { path: 'u/:handle', element: <PublicProfilePage /> },
               { path: '*', element: <ErrorPage /> },
             ],
           },
