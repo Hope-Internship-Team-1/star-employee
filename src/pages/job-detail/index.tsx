@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import BookmarkButton from '../../components/BookmarkButton';
 import Container from '../../components/Container';
 import CompanyLogo from '../../components/CompanyLogo';
 import CompanyMap from '../../components/CompanyMap';
@@ -229,6 +230,7 @@ export default function JobDetailPage() {
                   {t.jobDetail.apply}
                 </Link>
               )}
+              <BookmarkButton jobId={job.id} showLabel />
               {blocked && !closed && (
                 <Link
                   to={path('/my-resume')}
