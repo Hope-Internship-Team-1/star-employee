@@ -365,6 +365,7 @@ export const id: Messages = {
   },
   status: {
     delivered: 'Terkirim',
+    rejected: 'Ditolak',
     pending: 'Menunggu konfirmasi',
     interview: 'Diundang wawancara',
     notSuitable: 'Tidak sesuai',

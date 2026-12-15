@@ -52,6 +52,7 @@ function stateAccent(state: ApplicationState): {
         bar: 'bg-paper-shadow-deep',
         badge: 'border border-outline bg-surface-raised text-text-secondary',
       };
+    case 'rejected':
     case 'not_suitable':
       return {
         border: 'border-l-text-secondary',
@@ -124,6 +125,7 @@ export default function MessagesPage() {
 
   const stateLabels: Record<ApplicationState, string> = {
     delivered: t.status.delivered,
+    rejected: t.status.rejected,
     pending_confirmation: t.status.pending,
     interview_invited: t.status.interview,
     not_suitable: t.status.notSuitable,
@@ -149,17 +151,8 @@ export default function MessagesPage() {
 
   const rawProgressItems = activeFeed?.tab === 'progress' ? activeFeed.items : [];
   const rawInterviewItems = activeFeed?.tab === 'interviews' ? activeFeed.items : [];
-  const loadedInterviewsFeed = feeds.interviews;
-  const interviewedJobIds =
-    loadedInterviewsFeed?.tab === 'interviews'
-      ? new Set(
-          selectInterviewItems(loadedInterviewsFeed.items)
-            .filter((item) => Boolean(item.scheduled_at))
-            .map((item) => item.job_id),
-        )
-      : undefined;
 
-  const progressItems = selectProgressItems(rawProgressItems, interviewedJobIds);
+  const progressItems = selectProgressItems(rawProgressItems);
   const interviewItems = selectInterviewItems(rawInterviewItems);
   const systemItems = activeFeed?.tab === 'system' ? activeFeed.items : [];
 
@@ -168,7 +161,6 @@ export default function MessagesPage() {
     state: statusFilter,
     sort: sortOrder,
     locale,
-    interviewedJobIds,
   });
 
   const filteredInterviews = filterInterviewItems(rawInterviewItems, {
