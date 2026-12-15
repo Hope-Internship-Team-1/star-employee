@@ -7,6 +7,8 @@ export interface ReviewTarget {
   company: string;
   companyId?: string;
   position: string;
+  lockCompany?: boolean;
+  lockPosition?: boolean;
 }
 
 export default function ShareExperienceModal({
@@ -66,6 +68,8 @@ export default function ShareExperienceModal({
               initialCompany={target.company}
               initialCompanyId={target.companyId}
               initialPosition={target.position}
+              lockCompany={target.lockCompany}
+              lockPosition={target.lockPosition}
               onCancel={onClose}
               onDone={onClose}
               onSubmitted={onSubmitted}

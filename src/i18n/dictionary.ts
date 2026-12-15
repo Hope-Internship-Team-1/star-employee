@@ -472,6 +472,7 @@ export interface MessagesPageMessages {
   tabsAria: string;
   shareExperience: string;
   reviewInterview: string;
+  reviewedInterview: string;
   viewJob: string;
   filterTitle: string;
   resetShort: string;
@@ -534,6 +535,7 @@ export interface ShareExperienceMessages {
   successBody: string;
   backToInbox: string;
   shareAnother: string;
+  alreadyReviewed: string;
   validation: {
     companyRequired: string;
     positionRequired: string;

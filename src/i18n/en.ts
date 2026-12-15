@@ -778,6 +778,7 @@ export const en: Messages = {
     tabsAria: 'Notification categories',
     shareExperience: 'Share your experience anonymously',
     reviewInterview: 'Write review',
+    reviewedInterview: 'Reviewed',
     viewJob: 'View job',
     filterTitle: 'Filter & sort',
     resetShort: 'Reset',
@@ -1155,6 +1156,7 @@ export const en: Messages = {
     successBody: 'Your anonymous interview note is now saved for other candidates.',
     backToInbox: 'Back to Messages',
     shareAnother: 'Share another experience',
+    alreadyReviewed: 'You have already submitted a review for this interview.',
     validation: {
       companyRequired: 'Enter the company name.',
       positionRequired: 'Enter the position you interviewed for.',
