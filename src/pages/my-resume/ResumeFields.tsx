@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Form, Input, InputNumber, Select } from 'antd';
+import SchoolSelect from '../../components/SchoolSelect';
 import { bodyFieldClassName } from '../../components/fieldClassName';
 import { useMessages } from '../../i18n';
 import type { FieldDef } from '../../lib/resumePayload';
@@ -38,6 +39,8 @@ function controlFor(field: FieldDef, tagsPlaceholder: string): ReactElement {
           }
         />
       );
+    case 'school':
+      return <SchoolSelect />;
     case 'upload':
       return <UploadField />;
     case 'url':
