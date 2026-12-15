@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import FormError from '../FormError';
 import { StarIcon } from '../Icon';
+import { useSession } from '../../hooks/useSession';
 import { format, useMessages } from '../../i18n';
+import { markReviewedKey, readReviewedKeys, reviewKeyFor } from '../../lib/reviewedInterviews';
+import { ApiError } from '../../services/client';
 import {
   INTERVIEW_EXPERIENCE_TAGS,
   INTERVIEW_TEXT_MAX_LENGTH,
@@ -22,6 +25,9 @@ type Props = {
   initialCompany?: string;
   initialCompanyId?: string;
   initialPosition?: string;
+  reviewKey?: string;
+  lockCompany?: boolean;
+  lockPosition?: boolean;
   onCancel?: () => void;
   onDone?: () => void;
   onSubmitted?: () => void;
@@ -33,6 +39,9 @@ export default function ShareExperienceForm({
   initialCompany = '',
   initialCompanyId,
   initialPosition = '',
+  reviewKey,
+  lockCompany = false,
+  lockPosition = false,
   onCancel,
   onDone,
   onSubmitted,
@@ -40,6 +49,8 @@ export default function ShareExperienceForm({
   inModal = false,
 }: Props) {
   const t = useMessages();
+  const session = useSession();
+  const userKey = session ? String(session.id ?? session.email ?? 'user') : null;
 
   const [company, setCompany] = useState(initialCompany);
   const [position, setPosition] = useState(initialPosition);
@@ -83,10 +94,13 @@ export default function ShareExperienceForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const effectiveCompany = lockCompany ? initialCompany : company;
+    const effectivePosition = lockPosition ? initialPosition : position;
+
     const payload = {
-      company,
-      company_id: resolveCompanyId(company),
-      position,
+      company: effectiveCompany,
+      company_id: resolveCompanyId(effectiveCompany),
+      position: effectivePosition,
       interviewed_at: interviewedAt,
       rating,
       tags,
@@ -100,14 +114,31 @@ export default function ShareExperienceForm({
       return;
     }
 
+    if (interviewedAt > todayIsoDate()) {
+      setError(t.shareExperience.validation.dateRequired);
+      return;
+    }
+
+    const effectiveReviewKey = reviewKey ?? reviewKeyFor(effectiveCompany, effectivePosition);
+    if (userKey && readReviewedKeys(userKey).has(effectiveReviewKey)) {
+      setError(t.shareExperience.alreadyReviewed);
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
       await createInterviewExperience(payload);
+      if (userKey) markReviewedKey(userKey, effectiveReviewKey);
       setSubmitted(true);
       onSubmitted?.();
-    } catch {
-      setError(t.state.error);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 409) {
+        if (userKey) markReviewedKey(userKey, effectiveReviewKey);
+        setError(t.shareExperience.alreadyReviewed);
+      } else {
+        setError(t.state.error);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -147,13 +178,15 @@ export default function ShareExperienceForm({
               {doneLabel ?? t.shareExperience.backToInbox}
             </button>
           )}
-          <button
-            type="button"
-            onClick={resetForm}
-            className="inline-flex min-h-11 items-center justify-center rounded-control border border-outline bg-surface px-card-pad py-grid-3 font-label text-label-md text-on-surface transition-colors duration-hover-colour hover:bg-surface-subtle"
-          >
-            {t.shareExperience.shareAnother}
-          </button>
+          {!inModal && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="inline-flex min-h-11 items-center justify-center rounded-control border border-outline bg-surface px-card-pad py-grid-3 font-label text-label-md text-on-surface transition-colors duration-hover-colour hover:bg-surface-subtle"
+            >
+              {t.shareExperience.shareAnother}
+            </button>
+          )}
         </div>
       </section>
     );
@@ -225,14 +258,23 @@ export default function ShareExperienceForm({
             id="exp-company"
             type="text"
             required
+            readOnly={lockCompany}
+            aria-readonly={lockCompany || undefined}
             maxLength={150}
-            list="company-suggestions"
-            value={company}
-            onChange={(event) => setCompany(event.target.value)}
+            list={lockCompany ? undefined : 'company-suggestions'}
+            value={lockCompany ? initialCompany : company}
+            onChange={(event) => {
+              if (!lockCompany) setCompany(event.target.value);
+            }}
             placeholder={t.shareExperience.companyPlaceholder}
-            className="min-h-11 rounded-control border border-outline bg-surface-raised px-grid-3 font-body text-body-sm text-on-surface placeholder:text-text-muted focus:border-primary focus:outline-none"
+            className={[
+              'min-h-11 rounded-control border border-outline px-grid-3 font-body text-body-sm placeholder:text-text-muted focus:outline-none',
+              lockCompany
+                ? 'cursor-not-allowed bg-surface-subtle text-text-secondary'
+                : 'bg-surface-raised text-on-surface focus:border-primary',
+            ].join(' ')}
           />
-          {companies.length > 0 && (
+          {!lockCompany && companies.length > 0 && (
             <datalist id="company-suggestions">
               {companies.map((item) => (
                 <option key={item.id} value={item.name} />
@@ -249,11 +291,20 @@ export default function ShareExperienceForm({
             id="exp-role"
             type="text"
             required
+            readOnly={lockPosition}
+            aria-readonly={lockPosition || undefined}
             maxLength={150}
-            value={position}
-            onChange={(event) => setPosition(event.target.value)}
+            value={lockPosition ? initialPosition : position}
+            onChange={(event) => {
+              if (!lockPosition) setPosition(event.target.value);
+            }}
             placeholder={t.shareExperience.positionPlaceholder}
-            className="min-h-11 rounded-control border border-outline bg-surface-raised px-grid-3 font-body text-body-sm text-on-surface placeholder:text-text-muted focus:border-primary focus:outline-none"
+            className={[
+              'min-h-11 rounded-control border border-outline px-grid-3 font-body text-body-sm placeholder:text-text-muted focus:outline-none',
+              lockPosition
+                ? 'cursor-not-allowed bg-surface-subtle text-text-secondary'
+                : 'bg-surface-raised text-on-surface focus:border-primary',
+            ].join(' ')}
           />
         </div>
       </div>
@@ -266,6 +317,7 @@ export default function ShareExperienceForm({
           id="exp-date"
           type="date"
           required
+          max={todayIsoDate()}
           value={interviewedAt}
           onChange={(event) => setInterviewedAt(event.target.value)}
           className="min-h-11 rounded-control border border-outline bg-surface-raised px-grid-3 font-mono text-mono-meta text-on-surface focus:border-primary focus:outline-none sm:w-56"

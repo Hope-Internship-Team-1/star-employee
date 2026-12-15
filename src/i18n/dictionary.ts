@@ -1,5 +1,6 @@
 import type { CourseLevel, CourseTrack } from '../services/courses';
 import type { ResumeModuleKey } from '../services/resume';
+import type { InstitutionType } from '../services/institutions';
 import type { Industry, WorkSite } from '../services/types';
 
 export type Locale = 'en' | 'id';
@@ -117,6 +118,19 @@ export interface JobDetailMessages {
   posted: string;
   experience: string;
   education: string;
+}
+
+export interface InstitutionsMessages {
+  title: string;
+  countOne: string;
+  countMany: string;
+  search: string;
+  searchPlaceholder: string;
+  filterType: string;
+  empty: string;
+  website: string;
+  types: Record<InstitutionType, string>;
+  statuses: Record<'negeri' | 'swasta', string>;
 }
 
 export interface CompaniesMessages {
@@ -258,6 +272,7 @@ export interface ResumeMessages {
   uploadCta: string;
   uploadedFile: string;
   tagsPlaceholder: string;
+  schoolPlaceholder: string;
   readOnly: string;
   restore: string;
   restoring: string;
@@ -472,6 +487,7 @@ export interface MessagesPageMessages {
   tabsAria: string;
   shareExperience: string;
   reviewInterview: string;
+  reviewedInterview: string;
   viewJob: string;
   filterTitle: string;
   resetShort: string;
@@ -534,6 +550,7 @@ export interface ShareExperienceMessages {
   successBody: string;
   backToInbox: string;
   shareAnother: string;
+  alreadyReviewed: string;
   validation: {
     companyRequired: string;
     positionRequired: string;
@@ -700,6 +717,7 @@ export interface Messages {
   jobDetail: JobDetailMessages;
   apply: ApplyMessages;
   companies: CompaniesMessages;
+  institutions: InstitutionsMessages;
   state: StateMessages;
   enums: EnumsMessages;
   footer: {
@@ -709,6 +727,7 @@ export interface Messages {
     resources: string;
     about: string;
     partners: string;
+    institutions: string;
     terms: string;
     faq: string;
     help: string;

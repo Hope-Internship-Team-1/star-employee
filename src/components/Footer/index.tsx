@@ -12,6 +12,7 @@ export default function Footer() {
       links: [
         { to: path('/jobs'), label: t.nav.jobs },
         { to: path('/companies'), label: t.nav.companies },
+        { to: path('/institutions'), label: t.footer.institutions },
         { to: path('/career-classes'), label: t.nav.classes },
       ],
     },

@@ -8,6 +8,7 @@ export const CompaniesPage = lazy(() => import('../pages/companies'));
 export const CompanyPage = lazy(() => import('../pages/company-detail'));
 export const GrowthPage = lazy(() => import('../pages/growth'));
 export const HomePage = lazy(() => import('../pages/home'));
+export const InstitutionsPage = lazy(() => import('../pages/institutions'));
 export const JobDetailPage = lazy(() => import('../pages/job-detail'));
 export const JobsPage = lazy(() => import('../pages/jobs'));
 export const LegalPage = lazy(() => import('../pages/legal'));

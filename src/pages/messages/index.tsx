@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import Container from '../../components/Container';
 import { ArrowRightIcon, StarIcon } from '../../components/Icon';
 import { ErrorPanel } from '../../components/StateBlock';
+import { useSession } from '../../hooks/useSession';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
+import { markReviewedKey, readReviewedKeys, reviewKeyFor } from '../../lib/reviewedInterviews';
 import { resourcePath } from '../../lib/slug';
 import {
   INTERVIEW_STATES,
@@ -87,6 +89,8 @@ export default function MessagesPage() {
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
+  const session = useSession();
+  const userKey = session ? String(session.id ?? session.email ?? 'user') : null;
 
   const [tab, setTab] = useState<MessageTab>('progress');
   const [feeds, setFeeds] = useState<Partial<Record<MessageTab, MessagesFeed>>>({});
@@ -99,6 +103,8 @@ export default function MessagesPage() {
   const [formatFilter, setFormatFilter] = useState<InterviewFormat | 'all'>('all');
   const [sortOrder, setSortOrder] = useState<MessageSortOrder>('newest');
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const [reviewedExtras, setReviewedExtras] = useState<string[]>([]);
+  const storedReviewed = userKey ? readReviewedKeys(userKey) : new Set<string>();
 
   useEffect(() => {
     let active = true;
@@ -140,6 +146,13 @@ export default function MessagesPage() {
     setTab(nextTab);
     setStatusFilter('all');
     setFormatFilter('all');
+  }
+
+  function handleReviewSubmitted() {
+    if (!reviewTarget) return;
+    const key = reviewTarget.reviewKey ?? reviewKeyFor(reviewTarget.company, reviewTarget.position);
+    if (userKey) markReviewedKey(userKey, key);
+    setReviewedExtras((prev) => (prev.includes(key) ? prev : [...prev, key]));
   }
 
   function resetFilters() {
@@ -380,6 +393,10 @@ export default function MessagesPage() {
                 {filteredInterviews.map((item) => {
                   const accent = stateAccent(item.state);
                   const roleTitle = item.position[locale] || item.position.en || item.position.id;
+                  const canReview = item.state !== 'pending_confirmation';
+                  const reviewKey = item.id;
+                  const reviewed =
+                    storedReviewed.has(reviewKey) || reviewedExtras.includes(reviewKey);
 
                   return (
                     <article
@@ -413,19 +430,37 @@ export default function MessagesPage() {
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-grid-3 border-t border-outline pt-grid-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReviewTarget({
-                              company: item.company_name,
-                              position: roleTitle,
-                            })
-                          }
-                          className="inline-flex min-h-10 items-center gap-grid-2 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
-                        >
-                          <StarIcon size={14} />
-                          <span>{t.messages.reviewInterview}</span>
-                        </button>
+                        {canReview ? (
+                          reviewed ? (
+                            <button
+                              type="button"
+                              disabled
+                              className="inline-flex min-h-10 cursor-not-allowed items-center gap-grid-2 rounded-control border border-outline bg-surface-subtle px-grid-3 py-grid-1 font-label text-meta-md text-text-secondary"
+                            >
+                              <StarIcon size={14} />
+                              <span>{t.messages.reviewedInterview}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReviewTarget({
+                                  company: item.company_name,
+                                  position: roleTitle,
+                                  reviewKey: item.id,
+                                  lockCompany: true,
+                                  lockPosition: true,
+                                })
+                              }
+                              className="inline-flex min-h-10 items-center gap-grid-2 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
+                            >
+                              <StarIcon size={14} />
+                              <span>{t.messages.reviewInterview}</span>
+                            </button>
+                          )
+                        ) : (
+                          <span />
+                        )}
                         <Link
                           to={path(`/jobs/${resourcePath(roleTitle, item.job_id)}`)}
                           className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 transition-colors duration-hover-colour hover:text-primary-hover"
@@ -610,7 +645,11 @@ export default function MessagesPage() {
         </div>
       </Container>
 
-      <ShareExperienceModal target={reviewTarget} onClose={() => setReviewTarget(null)} />
+      <ShareExperienceModal
+        target={reviewTarget}
+        onSubmitted={handleReviewSubmitted}
+        onClose={() => setReviewTarget(null)}
+      />
     </div>
   );
 }

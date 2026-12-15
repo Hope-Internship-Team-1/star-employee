@@ -5,8 +5,6 @@ import CompanyLogo from '../../components/CompanyLogo';
 import CompanyMap from '../../components/CompanyMap';
 import Container from '../../components/Container';
 import { ChevronLeftIcon, MapPinIcon, StarIcon } from '../../components/Icon';
-import ShareExperienceModal from '../../components/ShareExperienceModal';
-import type { ReviewTarget } from '../../components/ShareExperienceModal';
 import { ErrorPanel } from '../../components/StateBlock';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { formatSalary } from '../../lib/format';
@@ -78,8 +76,6 @@ export default function CompanyPage() {
     companyId: string;
     items: Company[];
   } | null>(null);
-
-  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
 
   const current = loaded?.id === id ? loaded : null;
   const company = !id ? null : (cachedCompany ?? (current ? current.company : undefined));
@@ -216,18 +212,6 @@ export default function CompanyPage() {
     { avg: reviewAverage, n: reviewTotal },
   );
 
-  function openReviewModal() {
-    if (!company) return;
-    setReviewTarget({ company: company.name, companyId: company.id, position: '' });
-  }
-
-  function handleReviewSubmitted() {
-    if (!company) return;
-    setReviewsPageState({ companyId: company.id, page: 1 });
-    setReviewsState(null);
-    setReviewsAttempt((n) => n + 1);
-  }
-
   function tagLabel(raw: string): string {
     const known = t.shareExperience.tags as Record<InterviewExperienceTag, string>;
     return raw in known ? known[raw as InterviewExperienceTag] : raw;
@@ -269,13 +253,6 @@ export default function CompanyPage() {
                 <h1 className="font-page text-page-lg-mobile text-on-surface lg:text-page-md">
                   {company.name}
                 </h1>
-                <button
-                  type="button"
-                  onClick={openReviewModal}
-                  className="inline-flex min-h-10 items-center justify-center rounded-control border border-outline bg-surface px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour hover:bg-surface-subtle"
-                >
-                  {t.companies.shareReview}
-                </button>
               </div>
 
               <div className="grid max-w-3xl grid-cols-1 gap-x-section-md gap-y-grid-2 font-body text-body-sm text-text-secondary sm:grid-cols-2">
@@ -511,14 +488,6 @@ export default function CompanyPage() {
                 </span>
               )}
             </div>
-
-            <button
-              type="button"
-              onClick={openReviewModal}
-              className="rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour hover:bg-surface-subtle"
-            >
-              {t.companies.shareReview}
-            </button>
           </div>
 
           <div className="flex flex-col gap-card-pad p-card-pad-lg">
@@ -542,22 +511,13 @@ export default function CompanyPage() {
                 ))}
               </div>
             ) : !reviewsData || reviewsData.items.length === 0 ? (
-              <div className="flex flex-col justify-between gap-grid-4 rounded-control border border-outline bg-surface p-card-pad sm:flex-row sm:items-center">
-                <div className="flex flex-col gap-grid-1">
-                  <h3 className="font-title text-title-sm text-on-surface">
-                    {t.companies.reviewsEmptyTitle}
-                  </h3>
-                  <p className="font-body text-body-sm text-text-secondary">
-                    {format(t.companies.reviewsEmptyBody, { company: company.name })}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={openReviewModal}
-                  className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control bg-primary px-card-pad py-grid-2 font-label text-label-md text-on-primary transition-colors duration-hover-colour hover:bg-primary-hover"
-                >
-                  {t.companies.reviewsEmptyCta}
-                </button>
+              <div className="flex flex-col gap-grid-1 rounded-control border border-outline bg-surface p-card-pad">
+                <h3 className="font-title text-title-sm text-on-surface">
+                  {t.companies.reviewsEmptyTitle}
+                </h3>
+                <p className="font-body text-body-sm text-text-secondary">
+                  {format(t.companies.reviewsEmptyBody, { company: company.name })}
+                </p>
               </div>
             ) : (
               <>
@@ -703,12 +663,6 @@ export default function CompanyPage() {
           </>
         )}
       </Container>
-
-      <ShareExperienceModal
-        target={reviewTarget}
-        onSubmitted={handleReviewSubmitted}
-        onClose={() => setReviewTarget(null)}
-      />
     </div>
   );
 }
