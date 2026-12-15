@@ -103,7 +103,7 @@ export const LIST_MODULES: ListModuleConfig[] = [
     secondaryFields: ['level', 'major', 'start_year', 'end_year'],
     fields: [
       { name: 'level', labelKey: 'level', type: 'select', options: EDUCATION_LEVELS },
-      { name: 'school', labelKey: 'school', type: 'text', required: true },
+      { name: 'school', labelKey: 'school', type: 'school', required: true },
       { name: 'major', labelKey: 'major', type: 'text' },
       { name: 'gpa', labelKey: 'gpa', type: 'number', min: 0, max: 4 },
       { name: 'start_year', labelKey: 'startYear', type: 'number' },

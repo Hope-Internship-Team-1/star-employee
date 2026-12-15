@@ -1,5 +1,5 @@
 export type FieldType =
-  'text' | 'textarea' | 'number' | 'date' | 'url' | 'select' | 'tags' | 'upload';
+  'text' | 'textarea' | 'number' | 'date' | 'url' | 'select' | 'tags' | 'school' | 'upload';
 
 export interface FieldDef {
   name: string;

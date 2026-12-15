@@ -12,6 +12,7 @@ import {
   CompanyPage,
   GrowthPage,
   HomePage,
+  InstitutionsPage,
   JobDetailPage,
   JobsPage,
   LegalPage,
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
               { index: true, element: <HomePage /> },
               { path: 'jobs', element: <JobsPage /> },
               { path: 'companies', element: <CompaniesPage /> },
+              { path: 'institutions', element: <InstitutionsPage /> },
               { path: 'career-classes', element: <CareerClassesPage /> },
               { path: 'career-classes/:slug', element: <CareerClassDetailPage /> },
               {
