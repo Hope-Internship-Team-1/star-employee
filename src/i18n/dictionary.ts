@@ -133,6 +133,31 @@ export interface CompaniesMessages {
   browseJobs: string;
   employees: string;
   since: string;
+  backToCompanies: string;
+  shareReview: string;
+  tabs: {
+    topJobs: string;
+    details: string;
+    location: string;
+    jobs: string;
+    reviews: string;
+    similar: string;
+  };
+  topJobsTitle: string;
+  viewMoreJobs: string;
+  detailsTitle: string;
+  locationTitle: string;
+  allJobsTitle: string;
+  reviewsTitle: string;
+  reviewsAggregateOne: string;
+  reviewsAggregateMany: string;
+  reviewsEmptyTitle: string;
+  reviewsEmptyBody: string;
+  reviewsEmptyCta: string;
+  anonymousBadge: string;
+  similarDivider: string;
+  similarTitle: string;
+  exploreMoreCompanies: string;
 }
 
 export interface StateMessages {
