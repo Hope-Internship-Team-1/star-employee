@@ -716,6 +716,7 @@ export interface Messages {
   };
   status: {
     delivered: string;
+    rejected: string;
     pending: string;
     interview: string;
     notSuitable: string;
