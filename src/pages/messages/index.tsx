@@ -150,7 +150,7 @@ export default function MessagesPage() {
 
   function handleReviewSubmitted() {
     if (!reviewTarget) return;
-    const key = reviewKeyFor(reviewTarget.company, reviewTarget.position);
+    const key = reviewTarget.reviewKey ?? reviewKeyFor(reviewTarget.company, reviewTarget.position);
     if (userKey) markReviewedKey(userKey, key);
     setReviewedExtras((prev) => (prev.includes(key) ? prev : [...prev, key]));
   }
@@ -393,7 +393,8 @@ export default function MessagesPage() {
                 {filteredInterviews.map((item) => {
                   const accent = stateAccent(item.state);
                   const roleTitle = item.position[locale] || item.position.en || item.position.id;
-                  const reviewKey = reviewKeyFor(item.company_name, roleTitle);
+                  const canReview = item.state !== 'pending_confirmation';
+                  const reviewKey = item.id;
                   const reviewed =
                     storedReviewed.has(reviewKey) || reviewedExtras.includes(reviewKey);
 
@@ -429,31 +430,36 @@ export default function MessagesPage() {
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-grid-3 border-t border-outline pt-grid-3">
-                        {reviewed ? (
-                          <button
-                            type="button"
-                            disabled
-                            className="inline-flex min-h-10 cursor-not-allowed items-center gap-grid-2 rounded-control border border-outline bg-surface-subtle px-grid-3 py-grid-1 font-label text-meta-md text-text-secondary"
-                          >
-                            <StarIcon size={14} />
-                            <span>{t.messages.reviewedInterview}</span>
-                          </button>
+                        {canReview ? (
+                          reviewed ? (
+                            <button
+                              type="button"
+                              disabled
+                              className="inline-flex min-h-10 cursor-not-allowed items-center gap-grid-2 rounded-control border border-outline bg-surface-subtle px-grid-3 py-grid-1 font-label text-meta-md text-text-secondary"
+                            >
+                              <StarIcon size={14} />
+                              <span>{t.messages.reviewedInterview}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReviewTarget({
+                                  company: item.company_name,
+                                  position: roleTitle,
+                                  reviewKey: item.id,
+                                  lockCompany: true,
+                                  lockPosition: true,
+                                })
+                              }
+                              className="inline-flex min-h-10 items-center gap-grid-2 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
+                            >
+                              <StarIcon size={14} />
+                              <span>{t.messages.reviewInterview}</span>
+                            </button>
+                          )
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setReviewTarget({
-                                company: item.company_name,
-                                position: roleTitle,
-                                lockCompany: true,
-                                lockPosition: true,
-                              })
-                            }
-                            className="inline-flex min-h-10 items-center gap-grid-2 rounded-control border border-outline bg-surface px-grid-3 py-grid-1 font-label text-meta-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:border-primary hover:bg-primary hover:text-on-primary"
-                          >
-                            <StarIcon size={14} />
-                            <span>{t.messages.reviewInterview}</span>
-                          </button>
+                          <span />
                         )}
                         <Link
                           to={path(`/jobs/${resourcePath(roleTitle, item.job_id)}`)}

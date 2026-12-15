@@ -25,6 +25,7 @@ type Props = {
   initialCompany?: string;
   initialCompanyId?: string;
   initialPosition?: string;
+  reviewKey?: string;
   lockCompany?: boolean;
   lockPosition?: boolean;
   onCancel?: () => void;
@@ -38,6 +39,7 @@ export default function ShareExperienceForm({
   initialCompany = '',
   initialCompanyId,
   initialPosition = '',
+  reviewKey,
   lockCompany = false,
   lockPosition = false,
   onCancel,
@@ -112,8 +114,13 @@ export default function ShareExperienceForm({
       return;
     }
 
-    const reviewKey = reviewKeyFor(effectiveCompany, effectivePosition);
-    if (userKey && readReviewedKeys(userKey).has(reviewKey)) {
+    if (interviewedAt > todayIsoDate()) {
+      setError(t.shareExperience.validation.dateRequired);
+      return;
+    }
+
+    const effectiveReviewKey = reviewKey ?? reviewKeyFor(effectiveCompany, effectivePosition);
+    if (userKey && readReviewedKeys(userKey).has(effectiveReviewKey)) {
       setError(t.shareExperience.alreadyReviewed);
       return;
     }
@@ -122,12 +129,12 @@ export default function ShareExperienceForm({
     setError(null);
     try {
       await createInterviewExperience(payload);
-      if (userKey) markReviewedKey(userKey, reviewKey);
+      if (userKey) markReviewedKey(userKey, effectiveReviewKey);
       setSubmitted(true);
       onSubmitted?.();
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
-        if (userKey) markReviewedKey(userKey, reviewKey);
+        if (userKey) markReviewedKey(userKey, effectiveReviewKey);
         setError(t.shareExperience.alreadyReviewed);
       } else {
         setError(t.state.error);
@@ -310,6 +317,7 @@ export default function ShareExperienceForm({
           id="exp-date"
           type="date"
           required
+          max={todayIsoDate()}
           value={interviewedAt}
           onChange={(event) => setInterviewedAt(event.target.value)}
           className="min-h-11 rounded-control border border-outline bg-surface-raised px-grid-3 font-mono text-mono-meta text-on-surface focus:border-primary focus:outline-none sm:w-56"

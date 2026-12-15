@@ -7,6 +7,7 @@ export interface ReviewTarget {
   company: string;
   companyId?: string;
   position: string;
+  reviewKey?: string;
   lockCompany?: boolean;
   lockPosition?: boolean;
 }
@@ -64,10 +65,11 @@ export default function ShareExperienceModal({
 
           <div className="max-h-[78vh] overflow-y-auto bg-surface-raised p-card-pad-lg">
             <ShareExperienceForm
-              key={`${target.companyId ?? ''}-${target.company}-${target.position}`}
+              key={`${target.reviewKey ?? ''}-${target.companyId ?? ''}-${target.company}-${target.position}`}
               initialCompany={target.company}
               initialCompanyId={target.companyId}
               initialPosition={target.position}
+              reviewKey={target.reviewKey}
               lockCompany={target.lockCompany}
               lockPosition={target.lockPosition}
               onCancel={onClose}
