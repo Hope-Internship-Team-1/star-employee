@@ -1,18 +1,21 @@
 import { Modal } from 'antd';
-import { StarIcon } from '../../components/Icon';
-import ShareExperienceForm from '../../components/ShareExperienceForm';
+import { StarIcon } from '../Icon';
+import ShareExperienceForm from '../ShareExperienceForm';
 import { useMessages } from '../../i18n';
 
 export interface ReviewTarget {
   company: string;
+  companyId?: string;
   position: string;
 }
 
 export default function ShareExperienceModal({
   target,
+  onSubmitted,
   onClose,
 }: {
   target: ReviewTarget | null;
+  onSubmitted?: () => void;
   onClose: () => void;
 }) {
   const t = useMessages();
@@ -59,11 +62,13 @@ export default function ShareExperienceModal({
 
           <div className="max-h-[78vh] overflow-y-auto bg-surface-raised p-card-pad-lg">
             <ShareExperienceForm
-              key={`${target.company}-${target.position}`}
+              key={`${target.companyId ?? ''}-${target.company}-${target.position}`}
               initialCompany={target.company}
+              initialCompanyId={target.companyId}
               initialPosition={target.position}
               onCancel={onClose}
               onDone={onClose}
+              onSubmitted={onSubmitted}
               doneLabel={t.resume.close}
               inModal
             />
