@@ -39,6 +39,7 @@ function stateAccent(state: ApplicationState): { border: string; badge: string }
         border: 'border-l-paper-shadow-deep',
         badge: 'border border-outline bg-surface-raised text-text-secondary',
       };
+    case 'rejected':
     case 'not_suitable':
       return { border: 'border-l-text-secondary', badge: 'bg-surface-subtle text-text-secondary' };
   }
@@ -139,6 +140,7 @@ export default function GrowthPage() {
 
   const stateLabels: Record<ApplicationState, string> = {
     delivered: t.status.delivered,
+    rejected: t.status.rejected,
     pending_confirmation: t.status.pending,
     interview_invited: t.status.interview,
     not_suitable: t.status.notSuitable,

@@ -40,15 +40,7 @@ const progressItems: ProgressMessageItem[] = [
     job_title: { en: 'QA Engineer', id: 'Insinyur QA' },
     company_name: 'Garuda Logistics',
     applied_at: '2026-11-25T08:00:00Z',
-    state: 'not_suitable',
-  },
-  {
-    id: '4',
-    job_id: 'job-4',
-    job_title: { en: 'Data Analyst', id: 'Analis Data' },
-    company_name: 'Bumi Satu Data',
-    applied_at: '2026-11-28T08:00:00Z',
-    state: 'not_suitable',
+    state: 'rejected',
   },
 ];
 
@@ -77,15 +69,6 @@ const interviewItems: InterviewMessageItem[] = [
     company_name: 'Bumi Satu Data',
     position: { en: 'Data Analyst', id: 'Analis Data' },
     scheduled_at: '2026-12-08T03:00:00Z',
-    format: 'onsite',
-    state: 'not_suitable',
-  },
-  {
-    id: 'i-4',
-    job_id: 'job-3',
-    company_name: 'Garuda Logistics',
-    position: { en: 'QA Engineer', id: 'Insinyur QA' },
-    scheduled_at: '',
     format: 'onsite',
     state: 'not_suitable',
   },
@@ -128,37 +111,33 @@ describe('messages service', () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain('/messages?tab=progress');
   });
 
-  it('keeps delivered and pre-interview not_suitable in progress items', () => {
-    const interviewedJobIds = new Set(['job-4']);
+  it('keeps delivered and rejected in progress items', () => {
     const allProgress = filterProgressItems(progressItems, {
       search: '',
       state: 'all',
       sort: 'newest',
       locale: 'en',
-      interviewedJobIds,
     });
     expect(allProgress.map((item) => item.id)).toEqual(['3', '2']);
 
     const byState = filterProgressItems(progressItems, {
       search: '',
-      state: 'delivered',
+      state: 'rejected',
       sort: 'newest',
       locale: 'en',
-      interviewedJobIds,
     });
-    expect(byState.map((item) => item.id)).toEqual(['2']);
+    expect(byState.map((item) => item.id)).toEqual(['3']);
 
     const oldestFirst = filterProgressItems(progressItems, {
       search: '',
       state: 'all',
       sort: 'oldest',
       locale: 'en',
-      interviewedJobIds,
     });
     expect(oldestFirst.map((item) => item.id)).toEqual(['2', '3']);
   });
 
-  it('keeps pending_confirmation, interview_invited, and post-interview not_suitable in interviews', () => {
+  it('keeps pending_confirmation, interview_invited, and not_suitable in interviews', () => {
     const allInterviews = filterInterviewItems(interviewItems, {
       search: '',
       state: 'all',

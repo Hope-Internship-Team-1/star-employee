@@ -5,9 +5,9 @@ import type { LocalizedText } from './types';
 export type MessageTab = 'progress' | 'interviews' | 'system';
 
 export type ApplicationState =
-  'delivered' | 'pending_confirmation' | 'interview_invited' | 'not_suitable';
+  'delivered' | 'rejected' | 'pending_confirmation' | 'interview_invited' | 'not_suitable';
 
-export const PROGRESS_STATES: readonly ApplicationState[] = ['delivered', 'not_suitable'];
+export const PROGRESS_STATES: readonly ApplicationState[] = ['delivered', 'rejected'];
 
 export const INTERVIEW_STATES: readonly ApplicationState[] = [
   'pending_confirmation',
@@ -84,25 +84,12 @@ export function sortByDate<T>(
   });
 }
 
-// Application progress only keeps delivered and not_suitable without an interview schedule.
-export function selectProgressItems(
-  items: ProgressMessageItem[],
-  interviewedJobIds?: ReadonlySet<string>,
-): ProgressMessageItem[] {
-  return items.filter((item) => {
-    if (!PROGRESS_STATES.includes(item.state)) return false;
-    if (item.state === 'not_suitable' && interviewedJobIds?.has(item.job_id)) return false;
-    return true;
-  });
+export function selectProgressItems(items: ProgressMessageItem[]): ProgressMessageItem[] {
+  return items.filter((item) => PROGRESS_STATES.includes(item.state));
 }
 
-// Interviews keeps pending_confirmation, interview_invited, and post-interview not_suitable.
 export function selectInterviewItems(items: InterviewMessageItem[]): InterviewMessageItem[] {
-  return items.filter((item) => {
-    if (!INTERVIEW_STATES.includes(item.state)) return false;
-    if (item.state === 'not_suitable' && !item.scheduled_at) return false;
-    return true;
-  });
+  return items.filter((item) => INTERVIEW_STATES.includes(item.state));
 }
 
 export function filterProgressItems(
@@ -112,11 +99,10 @@ export function filterProgressItems(
     state: ApplicationState | 'all';
     sort: MessageSortOrder;
     locale: 'en' | 'id';
-    interviewedJobIds?: ReadonlySet<string>;
   },
 ): ProgressMessageItem[] {
   const query = options.search.trim().toLowerCase();
-  const scoped = selectProgressItems(items, options.interviewedJobIds);
+  const scoped = selectProgressItems(items);
   const filtered = scoped.filter((item) => {
     if (options.state !== 'all' && item.state !== options.state) return false;
     if (!query) return true;
