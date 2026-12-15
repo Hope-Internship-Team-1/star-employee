@@ -338,6 +338,7 @@ export const en: Messages = {
   },
   status: {
     delivered: 'Delivered',
+    rejected: 'Rejected',
     pending: 'Pending confirmation',
     interview: 'Interview invited',
     notSuitable: 'Not suitable',
