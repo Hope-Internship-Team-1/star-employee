@@ -218,7 +218,12 @@ export default function CompanyPage() {
 
   function openReviewModal() {
     if (!company) return;
-    setReviewTarget({ company: company.name, companyId: company.id, position: '' });
+    setReviewTarget({
+      company: company.name,
+      companyId: company.id,
+      position: '',
+      lockCompany: true,
+    });
   }
 
   function handleReviewSubmitted() {

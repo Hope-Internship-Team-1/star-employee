@@ -783,6 +783,7 @@ export const id: Messages = {
     tabsAria: 'Kategori notifikasi',
     shareExperience: 'Bagikan pengalamanmu secara anonim',
     reviewInterview: 'Tulis ulasan',
+    reviewedInterview: 'Sudah diulas',
     viewJob: 'Lihat lowongan',
     filterTitle: 'Filter & urutkan',
     resetShort: 'Atur ulang',
@@ -1162,6 +1163,7 @@ export const id: Messages = {
     successBody: 'Catatan wawancara anonim kamu sudah tersimpan untuk kandidat lain.',
     backToInbox: 'Kembali ke Pesan',
     shareAnother: 'Bagikan pengalaman lain',
+    alreadyReviewed: 'Kamu sudah pernah mengirim ulasan untuk wawancara ini.',
     validation: {
       companyRequired: 'Masukkan nama perusahaan.',
       positionRequired: 'Masukkan posisi yang dilamar.',
