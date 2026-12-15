@@ -248,6 +248,14 @@ export default function Header() {
                   </Link>
                   <Link
                     role="menuitem"
+                    to={path('/saved-jobs')}
+                    onClick={() => setMenuOpen(false)}
+                    className={menuItemClass}
+                  >
+                    {t.nav.savedJobs}
+                  </Link>
+                  <Link
+                    role="menuitem"
                     to={path('/settings')}
                     onClick={() => setMenuOpen(false)}
                     className={menuItemClass}

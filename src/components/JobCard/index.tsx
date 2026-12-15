@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import BookmarkButton from '../BookmarkButton';
 import CompanyLogo from '../CompanyLogo';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import type { JobSummary } from '../../services/types';
@@ -30,9 +31,12 @@ export default function JobCard({ job }: { job: JobSummary }) {
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
-          {t.enums.site[job.site]}
-        </span>
+        <div className="flex shrink-0 items-center gap-grid-2">
+          <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
+            {t.enums.site[job.site]}
+          </span>
+          <BookmarkButton jobId={job.id} />
+        </div>
       </div>
 
       <div className="flex flex-col gap-grid-2 border-t border-outline pt-grid-3">
