@@ -22,6 +22,7 @@ import {
   RegisterCodePage,
   RegisterPage,
   RegisterSetupPage,
+  SavedJobsPage,
   SettingsPage,
   ShareExperiencePage,
   SmartMatchingPage,
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
                 loader: requireAuth,
                 children: [
                   { path: 'my-resume', element: <MyResumePage /> },
+                  { path: 'saved-jobs', element: <SavedJobsPage /> },
                   { path: 'smart-matching', element: <SmartMatchingPage /> },
                   { path: 'growth', element: <GrowthPage /> },
                   { path: 'messages', element: <MessagesPage /> },

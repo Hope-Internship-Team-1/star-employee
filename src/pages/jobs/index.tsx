@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import BookmarkButton from '../../components/BookmarkButton';
 import Container from '../../components/Container';
 import JobCard from '../../components/JobCard';
 import SearchBar from '../../components/SearchBar';
@@ -505,6 +506,7 @@ export default function JobsPage() {
                       >
                         {t.jobs.applyNow}
                       </button>
+                      <BookmarkButton jobId={job.id} />
                     </div>
                   </Link>
                 </li>

@@ -11,6 +11,7 @@ export interface NavMessages {
   classes: string;
   messages: string;
   profile: string;
+  savedJobs: string;
   settings: string;
   login: string;
   logout: string;
@@ -641,6 +642,24 @@ export interface SmartMatchingMessages {
   resetFilters: string;
 }
 
+export interface SavedJobsMessages {
+  backToJobs: string;
+  title: string;
+  lead: string;
+  countOne: string;
+  countMany: string;
+  saveLabel: string;
+  removeLabel: string;
+  emptyTitle: string;
+  emptyBody: string;
+  browseJobs: string;
+  applyNow: string;
+  showing: string;
+  pagination: string;
+  previous: string;
+  next: string;
+}
+
 export interface Messages {
   brand: {
     name: string;
@@ -737,6 +756,7 @@ export interface Messages {
   messages: MessagesPageMessages;
   growth: GrowthMessages;
   smartMatching: SmartMatchingMessages;
+  savedJobs: SavedJobsMessages;
   legal: LegalMessages;
   shareExperience: ShareExperienceMessages;
   welcome: {
