@@ -20,18 +20,22 @@ const RATING_VALUES = [1, 2, 3, 4, 5] as const;
 
 type Props = {
   initialCompany?: string;
+  initialCompanyId?: string;
   initialPosition?: string;
   onCancel?: () => void;
   onDone?: () => void;
+  onSubmitted?: () => void;
   doneLabel?: string;
   inModal?: boolean;
 };
 
 export default function ShareExperienceForm({
   initialCompany = '',
+  initialCompanyId,
   initialPosition = '',
   onCancel,
   onDone,
+  onSubmitted,
   doneLabel,
   inModal = false,
 }: Props) {
@@ -45,7 +49,7 @@ export default function ShareExperienceForm({
   const [notes, setNotes] = useState('');
   const [anonymous, setAnonymous] = useState(true);
 
-  const [companySuggestions, setCompanySuggestions] = useState<string[]>([]);
+  const [companies, setCompanies] = useState<Array<{ id: string; name: string }>>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -53,8 +57,8 @@ export default function ShareExperienceForm({
   useEffect(() => {
     let active = true;
     listCompanies()
-      .then((companies) => {
-        if (active) setCompanySuggestions(companies.map((item) => item.name));
+      .then((list) => {
+        if (active) setCompanies(list.map((item) => ({ id: item.id, name: item.name })));
       })
       .catch(() => {
         // Autocomplete suggestions are optional; form still accepts free text.
@@ -64,6 +68,15 @@ export default function ShareExperienceForm({
     };
   }, []);
 
+  function resolveCompanyId(name: string): string | undefined {
+    const normalized = name.trim().toLowerCase();
+    if (initialCompanyId && normalized === initialCompany.trim().toLowerCase()) {
+      return initialCompanyId;
+    }
+    const matched = companies.find((item) => item.name.trim().toLowerCase() === normalized);
+    return matched?.id;
+  }
+
   function toggleTag(tag: InterviewExperienceTag) {
     setTags((prev) => (prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]));
   }
@@ -72,6 +85,7 @@ export default function ShareExperienceForm({
     event.preventDefault();
     const payload = {
       company,
+      company_id: resolveCompanyId(company),
       position,
       interviewed_at: interviewedAt,
       rating,
@@ -91,6 +105,7 @@ export default function ShareExperienceForm({
     try {
       await createInterviewExperience(payload);
       setSubmitted(true);
+      onSubmitted?.();
     } catch {
       setError(t.state.error);
     } finally {
@@ -217,10 +232,10 @@ export default function ShareExperienceForm({
             placeholder={t.shareExperience.companyPlaceholder}
             className="min-h-11 rounded-control border border-outline bg-surface-raised px-grid-3 font-body text-body-sm text-on-surface placeholder:text-text-muted focus:border-primary focus:outline-none"
           />
-          {companySuggestions.length > 0 && (
+          {companies.length > 0 && (
             <datalist id="company-suggestions">
-              {companySuggestions.map((name) => (
-                <option key={name} value={name} />
+              {companies.map((item) => (
+                <option key={item.id} value={item.name} />
               ))}
             </datalist>
           )}

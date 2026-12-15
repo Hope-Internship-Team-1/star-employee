@@ -23,8 +23,8 @@ import type {
   MessageTab,
   MessagesFeed,
 } from '../../services/messages';
-import ShareExperienceModal from './ShareExperienceModal';
-import type { ReviewTarget } from './ShareExperienceModal';
+import ShareExperienceModal from '../../components/ShareExperienceModal';
+import type { ReviewTarget } from '../../components/ShareExperienceModal';
 
 const EMPTY_COUNTS: MessageCounts = { progress: 0, interviews: 0, system: 0 };
 
