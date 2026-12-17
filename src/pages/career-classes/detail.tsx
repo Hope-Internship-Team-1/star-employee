@@ -280,16 +280,18 @@ export default function CareerClassDetailPage() {
               </p>
             )}
 
-            <div className="flex flex-col gap-grid-2 border-t border-outline pt-grid-4">
-              <span className="font-label text-label-md text-on-surface">
-                {t.classes.detail.whatLearn}
-              </span>
-              <ul className="flex flex-col gap-grid-2 font-body text-body-sm text-text-secondary">
-                {course.highlights.map((item) => (
-                  <li key={item}>• {item}</li>
-                ))}
-              </ul>
-            </div>
+            {course.highlights.length > 0 && (
+              <div className="flex flex-col gap-grid-2 border-t border-outline pt-grid-4">
+                <span className="font-label text-label-md text-on-surface">
+                  {t.classes.detail.whatLearn}
+                </span>
+                <ul className="flex flex-col gap-grid-2 font-body text-body-sm text-text-secondary">
+                  {course.highlights.map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <p className="border-t border-outline pt-grid-3 font-body text-meta-sm text-text-secondary">
               {t.classes.detail.verifiedNote}

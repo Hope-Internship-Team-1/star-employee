@@ -1038,7 +1038,6 @@ export const en: Messages = {
       invitationsSub: '{percent}% of applications',
       courses: 'Courses finished',
       coursesSub: 'Career Classes',
-      coursesUnavailable: 'Unlocks with Career Classes',
     },
     charts: {
       applications: 'Applications by week',
@@ -1054,6 +1053,7 @@ export const en: Messages = {
       countMany: '{count} events',
       application: 'Application',
       interview: 'Interview',
+      milestone: 'Milestone',
       format: {
         online: 'Online',
         onsite: 'Onsite',
@@ -1067,10 +1067,11 @@ export const en: Messages = {
       resume_gate: 'Resume reached 70%',
       first_interview: 'First interview scheduled',
       three_interviews_in_month: 'Three interviews in one month',
+      course_completed: 'Verified skill badge',
       achieved: 'Earned',
       locked: 'Locked',
       undated: 'Date not recorded',
-      courseNote: 'Course achievements unlock with Career Classes.',
+      courseNote: 'Finish every chapter of a class to earn its verified skill badge.',
     },
     empty: {
       title: 'No growth milestones recorded yet',

@@ -1044,7 +1044,6 @@ export const id: Messages = {
       invitationsSub: '{percent}% dari lamaran',
       courses: 'Kelas selesai',
       coursesSub: 'Kelas Karier',
-      coursesUnavailable: 'Terbuka bersama Kelas Karier',
     },
     charts: {
       applications: 'Lamaran per minggu',
@@ -1060,6 +1059,7 @@ export const id: Messages = {
       countMany: '{count} peristiwa',
       application: 'Lamaran',
       interview: 'Wawancara',
+      milestone: 'Pencapaian',
       format: {
         online: 'Daring',
         onsite: 'Tatap muka',
@@ -1073,10 +1073,11 @@ export const id: Messages = {
       resume_gate: 'Resume mencapai 70%',
       first_interview: 'Wawancara pertama terjadwal',
       three_interviews_in_month: 'Tiga wawancara dalam sebulan',
+      course_completed: 'Lencana keterampilan terverifikasi',
       achieved: 'Diraih',
       locked: 'Terkunci',
       undated: 'Tanggal tidak tercatat',
-      courseNote: 'Pencapaian kursus terbuka bersama Kelas Karier.',
+      courseNote: 'Menuntaskan setiap bab kelas memberimu lencana keterampilan terverifikasi.',
     },
     empty: {
       title: 'Belum ada pencapaian pertumbuhan',
