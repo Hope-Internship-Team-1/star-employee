@@ -371,7 +371,7 @@ export const id: Messages = {
   },
   footer: {
     tagline:
-      'Bintang Karier, platform karier IT dwibahasa untuk mahasiswa dan lulusan baru Indonesia.',
+      'Bintang Karier adalah platform karier IT dwibahasa untuk mahasiswa dan lulusan baru Indonesia, menghubungkan talenta awal karier dengan magang, lowongan entry-level, kelas karier, dan perusahaan yang siap bertumbuh bersama mereka.',
     platform: 'Platform',
     company: 'Perusahaan',
     resources: 'Sumber daya',
