@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   completedCount,
+  completedCoursesFromStore,
   courseDurationSeconds,
   filterCourses,
   formatClock,
@@ -185,6 +186,35 @@ describe('mapApiCourse', () => {
     const course = mapApiCourse({ ...apiCourse, category: 'Mystery', level: 'Expert' });
     expect(course.track).toBe('foundations');
     expect(course.level).toBe('beginner');
+  });
+
+  it('falls back to the local catalogue highlights when the API omits them', () => {
+    const course = mapApiCourse({ ...apiCourse, highlights: undefined });
+    const local = courseList.find((item) => item.slug === apiCourse.id);
+    expect(course.highlights).toEqual(local?.highlights);
+    expect(course.highlights.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the highlights supplied by the API', () => {
+    const course = mapApiCourse({ ...apiCourse, highlights: ['Custom highlight'] });
+    expect(course.highlights).toEqual(['Custom highlight']);
+  });
+});
+
+describe('completedCoursesFromStore', () => {
+  it('returns a course once all of its chapters are completed', () => {
+    expect(completedCoursesFromStore(['demo-01', 'demo-02', 'demo-03'], [paidCourse])).toEqual([
+      { slug: 'demo-paid', title: paidCourse.title },
+    ]);
+  });
+
+  it('ignores courses with only some chapters completed', () => {
+    expect(completedCoursesFromStore(['demo-01', 'demo-03'], [paidCourse])).toEqual([]);
+  });
+
+  it('ignores courses that have no chapters', () => {
+    const emptyCourse = { ...paidCourse, slug: 'empty', chapters: [] };
+    expect(completedCoursesFromStore([], [emptyCourse])).toEqual([]);
   });
 });
 
