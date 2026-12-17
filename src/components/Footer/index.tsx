@@ -38,7 +38,7 @@ export default function Footer() {
     <footer className="mt-section-lg overflow-hidden bg-primary text-on-primary">
       <Container className="flex flex-col gap-section-md pb-section-md pt-section-lg">
         <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden">
-          <div className="whitespace-nowrap font-display text-[clamp(2rem,11.4vw,10rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-on-primary">
+          <div className="whitespace-nowrap pb-[0.2em] pt-[0.1em] font-display text-[clamp(2rem,11.4vw,10rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-on-primary">
             {t.brand.name}
           </div>
         </div>
