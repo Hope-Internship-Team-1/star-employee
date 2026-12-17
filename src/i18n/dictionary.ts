@@ -29,13 +29,11 @@ export interface HomeMessages {
   popular: string;
   meterTitle: string;
   meterValue: string;
-  quickActionTitle: string;
-  quickActions: {
-    resume: string;
-    status: string;
-    classes: string;
-    experience: string;
-  };
+  featuredClass: string;
+  classesTitle: string;
+  classesLead: string;
+  classesAll: string;
+  classesOpen: string;
   hotJobs: string;
   featured: string;
   viewAll: string;
