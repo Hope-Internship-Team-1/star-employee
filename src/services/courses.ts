@@ -374,7 +374,7 @@ export async function purchaseCourse(slug: string, delayMs = 1800): Promise<void
   if (API_BASE) {
     await apiFetch(`/courses/${encodeURIComponent(slug)}/purchase`, {
       method: 'POST',
-      body: JSON.stringify({ provider: 'mock' }),
+      body: JSON.stringify({ provider: 'midtrans' }),
     });
     markCoursePurchased(slug);
     return;
