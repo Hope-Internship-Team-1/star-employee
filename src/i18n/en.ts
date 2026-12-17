@@ -370,7 +370,7 @@ export const en: Messages = {
   },
   footer: {
     tagline:
-      'Employment Star, a bilingual IT career platform for Indonesian students and fresh graduates.',
+      'Employment Star is a bilingual IT career platform for Indonesian students and fresh graduates, connecting early-career talent with internships, entry-level jobs, career classes, and companies eager to grow with them.',
     platform: 'Platform',
     company: 'Company',
     resources: 'Resources',
