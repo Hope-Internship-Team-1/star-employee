@@ -207,6 +207,24 @@ export function completedCount(course: Course, completed: string[]): number {
   return course.chapters.filter((chapter) => ids.has(chapter.id)).length;
 }
 
+export interface CompletedCourse {
+  slug: string;
+  title: CourseText;
+}
+
+export function completedCoursesFromStore(
+  completedChapterIds: string[] = readCompletedChapterIds(),
+  courses: Course[] = courseList,
+): CompletedCourse[] {
+  const done = new Set(completedChapterIds);
+  return courses
+    .filter(
+      (course) =>
+        course.chapters.length > 0 && course.chapters.every((chapter) => done.has(chapter.id)),
+    )
+    .map((course) => ({ slug: course.slug, title: course.title }));
+}
+
 export interface ApiChapter {
   order: number;
   title: CourseText;
@@ -288,6 +306,8 @@ export function mapApiCourse(raw: ApiCourse): Course {
     transcript: (chapter.transcript ?? []).map((cue) => ({ t: cue.t_seconds, text: cue.text })),
   }));
 
+  const local = courseList.find((course) => course.slug === raw.id);
+
   return {
     slug: raw.id,
     title: raw.title,
@@ -296,7 +316,7 @@ export function mapApiCourse(raw: ApiCourse): Course {
     priceIdr: raw.price,
     author: raw.instructor,
     summary: raw.description,
-    highlights: raw.highlights ?? [],
+    highlights: raw.highlights?.length ? raw.highlights : (local?.highlights ?? []),
     chapters,
     coverUrl: raw.cover_url,
     chapterCount: raw.chapter_count,

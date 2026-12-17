@@ -151,6 +151,7 @@ export default function GrowthPage() {
     resume_gate: t.growth.badges.resume_gate,
     first_interview: t.growth.badges.first_interview,
     three_interviews_in_month: t.growth.badges.three_interviews_in_month,
+    course_completed: t.growth.badges.course_completed,
   };
 
   const counts = summary?.counts;
@@ -160,7 +161,11 @@ export default function GrowthPage() {
       ? Math.round((counts.invitations / counts.applications) * 100)
       : 0;
 
-  const isEmpty = summary !== null && summary.events.length === 0;
+  const isEmpty =
+    summary !== null &&
+    summary.events.length === 0 &&
+    summary.counts.courses === 0 &&
+    achieved === 0;
 
   const kpis = [
     {
@@ -188,7 +193,7 @@ export default function GrowthPage() {
       key: 'courses',
       label: t.growth.kpi.courses,
       value: counts?.courses ?? 0,
-      sub: t.growth.kpi.coursesUnavailable,
+      sub: t.growth.kpi.coursesSub,
       accent: 'text-text-secondary',
     },
   ];
@@ -419,7 +424,7 @@ export default function GrowthPage() {
                     <div className="grid grid-cols-2 gap-grid-3">
                       {summary.badges.map((badge: GrowthBadge, index) => (
                         <div
-                          key={badge.key}
+                          key={badge.courseSlug ? `course:${badge.courseSlug}` : badge.key}
                           className={`flex flex-col items-center gap-grid-2 rounded-card border border-outline p-grid-3 text-center ${
                             badge.achieved ? 'bg-surface' : 'bg-surface-subtle'
                           }`}
@@ -438,7 +443,9 @@ export default function GrowthPage() {
                               badge.achieved ? 'text-on-surface' : 'text-text-secondary'
                             }`}
                           >
-                            {badgeLabels[badge.key]}
+                            {badge.courseTitle
+                              ? badge.courseTitle[locale] || badge.courseTitle.en
+                              : badgeLabels[badge.key]}
                           </span>
                           <span className="font-mono text-meta-sm tabular-nums text-text-secondary">
                             {badge.date

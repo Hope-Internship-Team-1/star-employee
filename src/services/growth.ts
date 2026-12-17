@@ -1,3 +1,5 @@
+import { completedCoursesFromStore } from './courses';
+import type { CompletedCourse } from './courses';
 import { getMessages } from './messages';
 import type { ApplicationState, InterviewMessageItem, ProgressMessageItem } from './messages';
 import { getResumeStatus } from './resume';
@@ -9,7 +11,11 @@ export const RESUME_GATE = 70;
 export type GrowthEventKind = 'application' | 'interview';
 
 export type GrowthBadgeKey =
-  'first_application' | 'resume_gate' | 'first_interview' | 'three_interviews_in_month';
+  | 'first_application'
+  | 'resume_gate'
+  | 'first_interview'
+  | 'three_interviews_in_month'
+  | 'course_completed';
 
 export interface GrowthCounts {
   applications: number;
@@ -39,6 +45,8 @@ export interface GrowthBadge {
   key: GrowthBadgeKey;
   achieved: boolean;
   date?: string;
+  courseSlug?: string;
+  courseTitle?: LocalizedText;
 }
 
 export interface GrowthSummary {
@@ -145,9 +153,18 @@ export function buildBadges(
   progress: ProgressMessageItem[],
   interviews: InterviewMessageItem[],
   completeness: number,
+  completedCourses: CompletedCourse[] = [],
 ): GrowthBadge[] {
   const firstApplication = earliest(progress.map((item) => item.applied_at));
   const firstInterview = earliest(interviews.map((item) => item.scheduled_at));
+
+  const courseBadges: GrowthBadge[] = completedCourses.map((course) => ({
+    key: 'course_completed',
+    achieved: true,
+    date: undefined,
+    courseSlug: course.slug,
+    courseTitle: course.title,
+  }));
 
   return [
     { key: 'first_application', achieved: Boolean(firstApplication), date: firstApplication },
@@ -162,6 +179,7 @@ export function buildBadges(
       achieved: hasThreeInterviewsInMonth(interviews),
       date: undefined,
     },
+    ...courseBadges,
   ];
 }
 
@@ -170,19 +188,20 @@ export function buildGrowthSummary(input: {
   interviews: InterviewMessageItem[];
   completeness: number;
   now: Date;
+  completedCourses?: CompletedCourse[];
 }): GrowthSummary {
-  const { progress, interviews, completeness, now } = input;
+  const { progress, interviews, completeness, now, completedCourses = [] } = input;
 
   return {
     counts: {
       applications: progress.length,
       interviews: interviews.length,
       invitations: progress.filter((item) => item.state === 'interview_invited').length,
-      courses: 0,
+      courses: completedCourses.length,
     },
     weeks: buildWeeks(progress, interviews, now),
     events: buildEvents(progress, interviews),
-    badges: buildBadges(progress, interviews, completeness),
+    badges: buildBadges(progress, interviews, completeness, completedCourses),
     completeness,
   };
 }
@@ -198,6 +217,7 @@ export async function getGrowthSummary(options?: { force?: boolean }): Promise<G
     progress: progressFeed.tab === 'progress' ? progressFeed.items : [],
     interviews: interviewFeed.tab === 'interviews' ? interviewFeed.items : [],
     completeness: resume.completeness,
+    completedCourses: completedCoursesFromStore(),
     now: new Date(),
   });
 }

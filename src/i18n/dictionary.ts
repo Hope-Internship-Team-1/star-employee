@@ -604,7 +604,6 @@ export interface GrowthMessages {
     invitationsSub: string;
     courses: string;
     coursesSub: string;
-    coursesUnavailable: string;
   };
   charts: {
     applications: string;
@@ -633,6 +632,7 @@ export interface GrowthMessages {
     resume_gate: string;
     first_interview: string;
     three_interviews_in_month: string;
+    course_completed: string;
     achieved: string;
     locked: string;
     undated: string;

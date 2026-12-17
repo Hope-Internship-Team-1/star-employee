@@ -152,3 +152,45 @@ test('an empty record produces zeroed counts and no events', () => {
   expect(summary.events).toHaveLength(0);
   expect(summary.badges.every((badge) => !badge.achieved)).toBe(true);
 });
+
+test('completed courses earn a verified skill badge and increment the course count', () => {
+  const completedCourses = [
+    {
+      slug: 'behavioral-interview-star',
+      title: { en: 'Behavioral Interviews', id: 'Wawancara Perilaku' },
+    },
+  ];
+
+  const summary = buildGrowthSummary({
+    progress: [],
+    interviews: [],
+    completeness: 0,
+    completedCourses,
+    now: NOW,
+  });
+
+  expect(summary.counts.courses).toBe(1);
+  expect(summary.badges[summary.badges.length - 1]).toEqual({
+    key: 'course_completed',
+    achieved: true,
+    date: undefined,
+    courseSlug: 'behavioral-interview-star',
+    courseTitle: { en: 'Behavioral Interviews', id: 'Wawancara Perilaku' },
+  });
+});
+
+test('buildBadges adds only achieved badges for completed courses', () => {
+  const badges = buildBadges([], [], 0, [
+    { slug: 'git-team-collaboration', title: { en: 'Git', id: 'Git' } },
+  ]);
+
+  expect(badges.filter((badge) => badge.key === 'course_completed')).toEqual([
+    {
+      key: 'course_completed',
+      achieved: true,
+      date: undefined,
+      courseSlug: 'git-team-collaboration',
+      courseTitle: { en: 'Git', id: 'Git' },
+    },
+  ]);
+});
