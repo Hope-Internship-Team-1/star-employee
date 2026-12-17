@@ -619,6 +619,7 @@ export interface GrowthMessages {
     countMany: string;
     application: string;
     interview: string;
+    milestone: string;
     format: {
       online: string;
       onsite: string;

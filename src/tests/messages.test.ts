@@ -182,4 +182,44 @@ describe('messages service', () => {
     const oldest = filterSystemItems(systemItems, { search: '', sort: 'oldest' });
     expect(oldest.map((item) => item.id)).toEqual(['s-2', 's-1']);
   });
+
+  it('never puts an undated or formatless interview into a format filter', () => {
+    const undated: InterviewMessageItem = {
+      id: 'i-undated',
+      job_id: 'job-6',
+      company_name: 'Sinar Abadi',
+      position: { en: 'Product Analyst', id: 'Analis Produk' },
+      scheduled_at: null,
+      format: null,
+      state: 'interview_invited',
+    };
+    const items = [undated, ...interviewItems];
+
+    const all = filterInterviewItems(items, {
+      search: '',
+      state: 'all',
+      format: 'all',
+      sort: 'newest',
+      locale: 'en',
+    });
+    expect(all.map((item) => item.id)).toEqual(['i-3', 'i-1', 'i-undated', 'i-2']);
+
+    const online = filterInterviewItems(items, {
+      search: '',
+      state: 'all',
+      format: 'online',
+      sort: 'newest',
+      locale: 'en',
+    });
+    expect(online.map((item) => item.id)).toEqual(['i-1']);
+
+    const onsite = filterInterviewItems(items, {
+      search: '',
+      state: 'all',
+      format: 'onsite',
+      sort: 'newest',
+      locale: 'en',
+    });
+    expect(onsite.map((item) => item.id)).toEqual(['i-3', 'i-2']);
+  });
 });
