@@ -64,7 +64,8 @@ function stateAccent(state: ApplicationState): {
   }
 }
 
-function formatShortDate(value: string, locale: 'en' | 'id'): string {
+function formatShortDate(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
@@ -73,7 +74,8 @@ function formatShortDate(value: string, locale: 'en' | 'id'): string {
   }).format(date);
 }
 
-function formatInterviewDateTime(value: string, locale: 'en' | 'id'): string {
+function formatInterviewDateTime(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {

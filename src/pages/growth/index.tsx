@@ -6,10 +6,17 @@ import { ErrorPanel } from '../../components/StateBlock';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { resourcePath } from '../../lib/slug';
 import { getGrowthSummary, RESUME_GATE } from '../../services/growth';
-import type { GrowthBadge, GrowthBadgeKey, GrowthSummary, GrowthWeek } from '../../services/growth';
+import type {
+  GrowthBadge,
+  GrowthBadgeKey,
+  GrowthEvent,
+  GrowthSummary,
+  GrowthWeek,
+} from '../../services/growth';
 import type { ApplicationState } from '../../services/messages';
 
-function formatShortDate(value: string, locale: 'en' | 'id'): string {
+function formatShortDate(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
@@ -18,7 +25,8 @@ function formatShortDate(value: string, locale: 'en' | 'id'): string {
   }).format(date);
 }
 
-function formatLongDate(value: string, locale: 'en' | 'id'): string {
+function formatLongDate(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
@@ -27,6 +35,11 @@ function formatLongDate(value: string, locale: 'en' | 'id'): string {
     year: 'numeric',
   }).format(date);
 }
+
+const MILESTONE_ACCENT = {
+  border: 'border-l-primary',
+  badge: 'bg-terracotta-soft text-primary-hover',
+};
 
 function stateAccent(state: ApplicationState): { border: string; badge: string } {
   switch (state) {
@@ -151,7 +164,17 @@ export default function GrowthPage() {
     resume_gate: t.growth.badges.resume_gate,
     first_interview: t.growth.badges.first_interview,
     three_interviews_in_month: t.growth.badges.three_interviews_in_month,
+    course_completed: t.growth.badges.course_completed,
   };
+
+  function milestoneTitle(event: Extract<GrowthEvent, { kind: 'milestone' }>): string {
+    if (event.milestoneKey === 'course_completed') {
+      return event.courseTitle
+        ? event.courseTitle[locale] || event.courseTitle.en || event.courseTitle.id
+        : badgeLabels.course_completed;
+    }
+    return badgeLabels[event.milestoneKey];
+  }
 
   const counts = summary?.counts;
   const achieved = summary?.badges.filter((badge) => badge.achieved).length ?? 0;
@@ -160,7 +183,11 @@ export default function GrowthPage() {
       ? Math.round((counts.invitations / counts.applications) * 100)
       : 0;
 
-  const isEmpty = summary !== null && summary.events.length === 0;
+  const isEmpty =
+    summary !== null &&
+    summary.events.length === 0 &&
+    summary.counts.courses === 0 &&
+    achieved === 0;
 
   const kpis = [
     {
@@ -188,7 +215,7 @@ export default function GrowthPage() {
       key: 'courses',
       label: t.growth.kpi.courses,
       value: counts?.courses ?? 0,
-      sub: t.growth.kpi.coursesUnavailable,
+      sub: t.growth.kpi.coursesSub,
       accent: 'text-text-secondary',
     },
   ];
@@ -324,7 +351,8 @@ export default function GrowthPage() {
 
                     <div className="relative ml-3 flex flex-col gap-grid-3 border-l-2 border-outline pl-7 sm:pl-8">
                       {summary.events.map((event) => {
-                        const accent = stateAccent(event.state);
+                        const accent =
+                          event.kind === 'milestone' ? MILESTONE_ACCENT : stateAccent(event.state);
                         return (
                           <article
                             key={event.id}
@@ -343,35 +371,44 @@ export default function GrowthPage() {
                               <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
                                 {formatLongDate(event.date, locale)}
                               </span>
-                              <span
-                                className={`whitespace-nowrap rounded-full px-grid-3 py-0.5 font-mono text-mono-meta ${accent.badge}`}
-                              >
-                                {stateLabels[event.state]}
-                              </span>
+                              {event.kind !== 'milestone' && (
+                                <span
+                                  className={`whitespace-nowrap rounded-full px-grid-3 py-0.5 font-mono text-mono-meta ${accent.badge}`}
+                                >
+                                  {stateLabels[event.state]}
+                                </span>
+                              )}
                             </div>
 
                             <h3 className="font-title text-title-sm text-on-surface">
-                              {event.company} ·{' '}
-                              {event.title[locale] || event.title.en || event.title.id}
+                              {event.kind === 'milestone'
+                                ? milestoneTitle(event)
+                                : `${event.company} · ${
+                                    event.title[locale] || event.title.en || event.title.id
+                                  }`}
                             </h3>
 
                             <div className="flex flex-wrap items-center justify-between gap-grid-3 pt-grid-1">
                               <span className="font-mono text-meta-sm uppercase tracking-wider text-text-secondary">
                                 {event.kind === 'interview'
                                   ? t.growth.timeline.interview
-                                  : t.growth.timeline.application}
+                                  : event.kind === 'application'
+                                    ? t.growth.timeline.application
+                                    : t.growth.timeline.milestone}
                               </span>
-                              <Link
-                                to={path(
-                                  `/jobs/${resourcePath(
-                                    event.title[locale] || event.title.en || event.title.id,
-                                    event.jobId,
-                                  )}`,
-                                )}
-                                className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 transition-colors duration-hover-colour hover:text-primary-hover"
-                              >
-                                {t.growth.timeline.viewJob}
-                              </Link>
+                              {event.kind !== 'milestone' && (
+                                <Link
+                                  to={path(
+                                    `/jobs/${resourcePath(
+                                      event.title[locale] || event.title.en || event.title.id,
+                                      event.jobId,
+                                    )}`,
+                                  )}
+                                  className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 transition-colors duration-hover-colour hover:text-primary-hover"
+                                >
+                                  {t.growth.timeline.viewJob}
+                                </Link>
+                              )}
                             </div>
                           </article>
                         );
@@ -419,7 +456,7 @@ export default function GrowthPage() {
                     <div className="grid grid-cols-2 gap-grid-3">
                       {summary.badges.map((badge: GrowthBadge, index) => (
                         <div
-                          key={badge.key}
+                          key={badge.courseSlug ? `course:${badge.courseSlug}` : badge.key}
                           className={`flex flex-col items-center gap-grid-2 rounded-card border border-outline p-grid-3 text-center ${
                             badge.achieved ? 'bg-surface' : 'bg-surface-subtle'
                           }`}
@@ -438,7 +475,9 @@ export default function GrowthPage() {
                               badge.achieved ? 'text-on-surface' : 'text-text-secondary'
                             }`}
                           >
-                            {badgeLabels[badge.key]}
+                            {badge.courseTitle
+                              ? badge.courseTitle[locale] || badge.courseTitle.en
+                              : badgeLabels[badge.key]}
                           </span>
                           <span className="font-mono text-meta-sm tabular-nums text-text-secondary">
                             {badge.date

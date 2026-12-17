@@ -1,3 +1,7 @@
+import { cachedFetch } from './cache';
+import { ApiError, apiFetch } from './client';
+import { completedCoursesFromStore } from './courses';
+import type { CompletedCourse } from './courses';
 import { getMessages } from './messages';
 import type { ApplicationState, InterviewMessageItem, ProgressMessageItem } from './messages';
 import { getResumeStatus } from './resume';
@@ -6,10 +10,23 @@ import type { LocalizedText } from './types';
 export const GROWTH_WEEK_COUNT = 4;
 export const RESUME_GATE = 70;
 
-export type GrowthEventKind = 'application' | 'interview';
+export type GrowthEventKind = 'application' | 'interview' | 'milestone';
+
+export type GrowthMilestoneKey = 'resume_gate' | 'three_interviews_in_month' | 'course_completed';
 
 export type GrowthBadgeKey =
-  'first_application' | 'resume_gate' | 'first_interview' | 'three_interviews_in_month';
+  | 'first_application'
+  | 'resume_gate'
+  | 'first_interview'
+  | 'three_interviews_in_month'
+  | 'course_completed';
+
+export interface AchievementEntry {
+  key: GrowthBadgeKey;
+  achieved_at: string | null;
+  course_id?: string;
+  title?: LocalizedText;
+}
 
 export interface GrowthCounts {
   applications: number;
@@ -25,20 +42,30 @@ export interface GrowthWeek {
   interviews: number;
 }
 
-export interface GrowthEvent {
-  id: string;
-  kind: GrowthEventKind;
-  jobId: string;
-  company: string;
-  title: LocalizedText;
-  date: string;
-  state: ApplicationState;
-}
+export type GrowthEvent =
+  | {
+      id: string;
+      kind: 'application' | 'interview';
+      jobId: string;
+      company: string;
+      title: LocalizedText;
+      date: string;
+      state: ApplicationState;
+    }
+  | {
+      id: string;
+      kind: 'milestone';
+      date: string;
+      milestoneKey: GrowthMilestoneKey;
+      courseTitle?: LocalizedText;
+    };
 
 export interface GrowthBadge {
   key: GrowthBadgeKey;
   achieved: boolean;
   date?: string;
+  courseSlug?: string;
+  courseTitle?: LocalizedText;
 }
 
 export interface GrowthSummary {
@@ -51,13 +78,23 @@ export interface GrowthSummary {
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-function toTimestamp(value: string | undefined): number {
+const BASE_BADGE_KEYS: GrowthBadgeKey[] = [
+  'first_application',
+  'resume_gate',
+  'first_interview',
+  'three_interviews_in_month',
+];
+
+function toTimestamp(value: string | null | undefined): number {
   if (!value) return NaN;
   return Date.parse(value);
 }
 
-function earliest(values: string[]): string | undefined {
-  const valid = values.filter((value) => !Number.isNaN(toTimestamp(value)));
+function earliest(values: (string | null | undefined)[]): string | undefined {
+  const valid = values.filter((value): value is string => {
+    if (!value) return false;
+    return !Number.isNaN(toTimestamp(value));
+  });
   if (valid.length === 0) return undefined;
   return valid.reduce((best, value) => (toTimestamp(value) < toTimestamp(best) ? value : best));
 }
@@ -81,7 +118,7 @@ export function buildWeeks(
     });
   }
 
-  function bucket(value: string | undefined, field: 'applications' | 'interviews') {
+  function bucket(value: string | null | undefined, field: 'applications' | 'interviews') {
     const ts = toTimestamp(value);
     if (Number.isNaN(ts)) return;
     const age = nowMs - ts;
@@ -96,7 +133,7 @@ export function buildWeeks(
   return weeks;
 }
 
-function monthKey(value: string): string | null {
+function monthKey(value: string | null | undefined): string | null {
   const ts = toTimestamp(value);
   if (Number.isNaN(ts)) return null;
   const date = new Date(ts);
@@ -113,9 +150,36 @@ export function hasThreeInterviewsInMonth(interviews: InterviewMessageItem[]): b
   return Array.from(perMonth.values()).some((total) => total >= 3);
 }
 
+function milestoneEvent(entry: AchievementEntry): GrowthEvent[] {
+  if (!entry.achieved_at) return [];
+  if (
+    entry.key !== 'resume_gate' &&
+    entry.key !== 'three_interviews_in_month' &&
+    entry.key !== 'course_completed'
+  ) {
+    return [];
+  }
+
+  const id =
+    entry.key === 'course_completed'
+      ? `milestone:course:${entry.course_id ?? entry.achieved_at}`
+      : `milestone:${entry.key}`;
+
+  return [
+    {
+      id,
+      kind: 'milestone',
+      date: entry.achieved_at,
+      milestoneKey: entry.key,
+      courseTitle: entry.title,
+    },
+  ];
+}
+
 export function buildEvents(
   progress: ProgressMessageItem[],
   interviews: InterviewMessageItem[],
+  achievements: AchievementEntry[] = [],
 ): GrowthEvent[] {
   const events: GrowthEvent[] = [
     ...progress.map<GrowthEvent>((item) => ({
@@ -127,15 +191,22 @@ export function buildEvents(
       date: item.applied_at,
       state: item.state,
     })),
-    ...interviews.map<GrowthEvent>((item) => ({
-      id: `interview:${item.id}`,
-      kind: 'interview',
-      jobId: item.job_id,
-      company: item.company_name,
-      title: item.position,
-      date: item.scheduled_at,
-      state: item.state,
-    })),
+    ...interviews.flatMap<GrowthEvent>((item) =>
+      item.scheduled_at
+        ? [
+            {
+              id: `interview:${item.id}`,
+              kind: 'interview',
+              jobId: item.job_id,
+              company: item.company_name,
+              title: item.position,
+              date: item.scheduled_at,
+              state: item.state,
+            },
+          ]
+        : [],
+    ),
+    ...achievements.flatMap<GrowthEvent>(milestoneEvent),
   ];
 
   return events.sort((a, b) => toTimestamp(b.date) - toTimestamp(a.date));
@@ -145,9 +216,18 @@ export function buildBadges(
   progress: ProgressMessageItem[],
   interviews: InterviewMessageItem[],
   completeness: number,
+  completedCourses: CompletedCourse[] = [],
 ): GrowthBadge[] {
   const firstApplication = earliest(progress.map((item) => item.applied_at));
   const firstInterview = earliest(interviews.map((item) => item.scheduled_at));
+
+  const courseBadges: GrowthBadge[] = completedCourses.map((course) => ({
+    key: 'course_completed',
+    achieved: true,
+    date: undefined,
+    courseSlug: course.slug,
+    courseTitle: course.title,
+  }));
 
   return [
     { key: 'first_application', achieved: Boolean(firstApplication), date: firstApplication },
@@ -162,6 +242,38 @@ export function buildBadges(
       achieved: hasThreeInterviewsInMonth(interviews),
       date: undefined,
     },
+    ...courseBadges,
+  ];
+}
+
+export function buildAchievementBadges(achievements: AchievementEntry[]): GrowthBadge[] {
+  const byKey = new Map<GrowthBadgeKey, AchievementEntry>();
+  const courseBadges: GrowthBadge[] = [];
+
+  achievements.forEach((entry) => {
+    if (entry.key === 'course_completed') {
+      courseBadges.push({
+        key: 'course_completed',
+        achieved: true,
+        date: entry.achieved_at ?? undefined,
+        courseSlug: entry.course_id,
+        courseTitle: entry.title,
+      });
+      return;
+    }
+    if (BASE_BADGE_KEYS.includes(entry.key)) byKey.set(entry.key, entry);
+  });
+
+  return [
+    ...BASE_BADGE_KEYS.map<GrowthBadge>((key) => {
+      const entry = byKey.get(key);
+      return {
+        key,
+        achieved: Boolean(entry),
+        date: entry?.achieved_at ?? undefined,
+      };
+    }),
+    ...courseBadges,
   ];
 }
 
@@ -170,34 +282,69 @@ export function buildGrowthSummary(input: {
   interviews: InterviewMessageItem[];
   completeness: number;
   now: Date;
+  completedCourses?: CompletedCourse[];
+  achievements?: AchievementEntry[] | null;
 }): GrowthSummary {
-  const { progress, interviews, completeness, now } = input;
+  const {
+    progress,
+    interviews,
+    completeness,
+    now,
+    completedCourses = [],
+    achievements = null,
+  } = input;
+
+  const courses =
+    achievements !== null
+      ? achievements.filter((entry) => entry.key === 'course_completed').length
+      : completedCourses.length;
 
   return {
     counts: {
       applications: progress.length,
       interviews: interviews.length,
       invitations: progress.filter((item) => item.state === 'interview_invited').length,
-      courses: 0,
+      courses,
     },
     weeks: buildWeeks(progress, interviews, now),
-    events: buildEvents(progress, interviews),
-    badges: buildBadges(progress, interviews, completeness),
+    events: buildEvents(progress, interviews, achievements ?? []),
+    badges:
+      achievements !== null
+        ? buildAchievementBadges(achievements)
+        : buildBadges(progress, interviews, completeness, completedCourses),
     completeness,
   };
 }
 
+export function getAchievements(options?: { force?: boolean }): Promise<AchievementEntry[] | null> {
+  return cachedFetch(
+    'user:achievements',
+    async () => {
+      try {
+        return await apiFetch<AchievementEntry[]>('/users/me/achievements');
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    options,
+  );
+}
+
 export async function getGrowthSummary(options?: { force?: boolean }): Promise<GrowthSummary> {
-  const [progressFeed, interviewFeed, resume] = await Promise.all([
+  const [progressFeed, interviewFeed, resume, achievements] = await Promise.all([
     getMessages('progress', options),
     getMessages('interviews', options),
     getResumeStatus(options),
+    getAchievements(options),
   ]);
 
   return buildGrowthSummary({
     progress: progressFeed.tab === 'progress' ? progressFeed.items : [],
     interviews: interviewFeed.tab === 'interviews' ? interviewFeed.items : [],
     completeness: resume.completeness,
+    completedCourses: completedCoursesFromStore(),
+    achievements,
     now: new Date(),
   });
 }

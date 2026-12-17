@@ -132,13 +132,12 @@ export const id: Messages = {
     popular: 'Populer:',
     meterTitle: 'Kelengkapan resume',
     meterValue: 'Masih di bawah batas 70%',
-    quickActionTitle: 'Mulai dari posisimu sekarang',
-    quickActions: {
-      resume: 'Resume 11 modul',
-      status: 'Status lamaran',
-      classes: 'Kelas karier',
-      experience: 'Bagikan pengalaman',
-    },
+    featuredClass: 'Kelas karier pilihan',
+    classesTitle: 'Kelas karier',
+    classesLead:
+      'Dua puluh kelas dari pengembangan berbantuan AI sampai latihan wawancara, dengan dua bab pertama setiap kelas berbayar gratis.',
+    classesAll: 'Lihat semua kelas',
+    classesOpen: 'Buka kelas',
     hotJobs: 'Lowongan pilihan',
     featured: 'Perusahaan pilihan',
     viewAll: 'Lihat semua',
@@ -371,7 +370,7 @@ export const id: Messages = {
   },
   footer: {
     tagline:
-      'Bintang Karier, platform karier IT dwibahasa untuk mahasiswa dan lulusan baru Indonesia.',
+      'Bintang Karier adalah platform karier IT dwibahasa untuk mahasiswa dan lulusan baru Indonesia, menghubungkan talenta awal karier dengan magang, lowongan entry-level, kelas karier, dan perusahaan yang siap bertumbuh bersama mereka.',
     platform: 'Platform',
     company: 'Perusahaan',
     resources: 'Sumber daya',
@@ -1045,7 +1044,6 @@ export const id: Messages = {
       invitationsSub: '{percent}% dari lamaran',
       courses: 'Kelas selesai',
       coursesSub: 'Kelas Karier',
-      coursesUnavailable: 'Terbuka bersama Kelas Karier',
     },
     charts: {
       applications: 'Lamaran per minggu',
@@ -1061,6 +1059,7 @@ export const id: Messages = {
       countMany: '{count} peristiwa',
       application: 'Lamaran',
       interview: 'Wawancara',
+      milestone: 'Pencapaian',
       format: {
         online: 'Daring',
         onsite: 'Tatap muka',
@@ -1074,10 +1073,11 @@ export const id: Messages = {
       resume_gate: 'Resume mencapai 70%',
       first_interview: 'Wawancara pertama terjadwal',
       three_interviews_in_month: 'Tiga wawancara dalam sebulan',
+      course_completed: 'Lencana keterampilan terverifikasi',
       achieved: 'Diraih',
       locked: 'Terkunci',
       undated: 'Tanggal tidak tercatat',
-      courseNote: 'Pencapaian kursus terbuka bersama Kelas Karier.',
+      courseNote: 'Menuntaskan setiap bab kelas memberimu lencana keterampilan terverifikasi.',
     },
     empty: {
       title: 'Belum ada pencapaian pertumbuhan',

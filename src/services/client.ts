@@ -40,7 +40,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}${path}`, {
+  const base = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+  const res = await fetch(`${base}${path}`, {
     ...options,
     headers,
     credentials: 'include',

@@ -29,13 +29,11 @@ export interface HomeMessages {
   popular: string;
   meterTitle: string;
   meterValue: string;
-  quickActionTitle: string;
-  quickActions: {
-    resume: string;
-    status: string;
-    classes: string;
-    experience: string;
-  };
+  featuredClass: string;
+  classesTitle: string;
+  classesLead: string;
+  classesAll: string;
+  classesOpen: string;
   hotJobs: string;
   featured: string;
   viewAll: string;
@@ -604,7 +602,6 @@ export interface GrowthMessages {
     invitationsSub: string;
     courses: string;
     coursesSub: string;
-    coursesUnavailable: string;
   };
   charts: {
     applications: string;
@@ -620,6 +617,7 @@ export interface GrowthMessages {
     countMany: string;
     application: string;
     interview: string;
+    milestone: string;
     format: {
       online: string;
       onsite: string;
@@ -633,6 +631,7 @@ export interface GrowthMessages {
     resume_gate: string;
     first_interview: string;
     three_interviews_in_month: string;
+    course_completed: string;
     achieved: string;
     locked: string;
     undated: string;

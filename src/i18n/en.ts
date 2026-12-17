@@ -132,13 +132,12 @@ export const en: Messages = {
     popular: 'Popular:',
     meterTitle: 'Resume completeness',
     meterValue: 'Below the 70% gate',
-    quickActionTitle: 'Start where you are',
-    quickActions: {
-      resume: '11-module resume',
-      status: 'Application status',
-      classes: 'Career classes',
-      experience: 'Share experience',
-    },
+    featuredClass: 'Featured career class',
+    classesTitle: 'Career classes',
+    classesLead:
+      'Twenty classes from AI-assisted development to interview practice, with the first two chapters of every paid class free.',
+    classesAll: 'See all classes',
+    classesOpen: 'Open class',
     hotJobs: 'Hot jobs',
     featured: 'Featured employers',
     viewAll: 'View all',
@@ -370,7 +369,7 @@ export const en: Messages = {
   },
   footer: {
     tagline:
-      'Employment Star, a bilingual IT career platform for Indonesian students and fresh graduates.',
+      'Employment Star is a bilingual IT career platform for Indonesian students and fresh graduates, connecting early-career talent with internships, entry-level jobs, career classes, and companies eager to grow with them.',
     platform: 'Platform',
     company: 'Company',
     resources: 'Resources',
@@ -1039,7 +1038,6 @@ export const en: Messages = {
       invitationsSub: '{percent}% of applications',
       courses: 'Courses finished',
       coursesSub: 'Career Classes',
-      coursesUnavailable: 'Unlocks with Career Classes',
     },
     charts: {
       applications: 'Applications by week',
@@ -1055,6 +1053,7 @@ export const en: Messages = {
       countMany: '{count} events',
       application: 'Application',
       interview: 'Interview',
+      milestone: 'Milestone',
       format: {
         online: 'Online',
         onsite: 'Onsite',
@@ -1068,10 +1067,11 @@ export const en: Messages = {
       resume_gate: 'Resume reached 70%',
       first_interview: 'First interview scheduled',
       three_interviews_in_month: 'Three interviews in one month',
+      course_completed: 'Verified skill badge',
       achieved: 'Earned',
       locked: 'Locked',
       undated: 'Date not recorded',
-      courseNote: 'Course achievements unlock with Career Classes.',
+      courseNote: 'Finish every chapter of a class to earn its verified skill badge.',
     },
     empty: {
       title: 'No growth milestones recorded yet',

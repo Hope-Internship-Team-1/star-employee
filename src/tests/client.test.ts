@@ -25,6 +25,15 @@ test('prefixes the base url and sends credentials', async () => {
   );
 });
 
+test('trims trailing slashes from the base url', async () => {
+  vi.stubEnv('VITE_API_BASE_URL', 'https://api.test/');
+  const fetch = mockFetch(() => Response.json({ ok: true }));
+
+  await apiFetch('/users/me');
+
+  expect(fetch.mock.calls[0][0]).toBe('https://api.test/users/me');
+});
+
 test('parses the error message from the backend', async () => {
   mockFetch(() => Response.json({ error: 'Unauthorized' }, { status: 401 }));
 
