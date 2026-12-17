@@ -6,10 +6,17 @@ import { ErrorPanel } from '../../components/StateBlock';
 import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
 import { resourcePath } from '../../lib/slug';
 import { getGrowthSummary, RESUME_GATE } from '../../services/growth';
-import type { GrowthBadge, GrowthBadgeKey, GrowthSummary, GrowthWeek } from '../../services/growth';
+import type {
+  GrowthBadge,
+  GrowthBadgeKey,
+  GrowthEvent,
+  GrowthSummary,
+  GrowthWeek,
+} from '../../services/growth';
 import type { ApplicationState } from '../../services/messages';
 
-function formatShortDate(value: string, locale: 'en' | 'id'): string {
+function formatShortDate(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
@@ -18,7 +25,8 @@ function formatShortDate(value: string, locale: 'en' | 'id'): string {
   }).format(date);
 }
 
-function formatLongDate(value: string, locale: 'en' | 'id'): string {
+function formatLongDate(value: string | null | undefined, locale: 'en' | 'id'): string {
+  if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
@@ -27,6 +35,11 @@ function formatLongDate(value: string, locale: 'en' | 'id'): string {
     year: 'numeric',
   }).format(date);
 }
+
+const MILESTONE_ACCENT = {
+  border: 'border-l-primary',
+  badge: 'bg-terracotta-soft text-primary-hover',
+};
 
 function stateAccent(state: ApplicationState): { border: string; badge: string } {
   switch (state) {
@@ -153,6 +166,15 @@ export default function GrowthPage() {
     three_interviews_in_month: t.growth.badges.three_interviews_in_month,
     course_completed: t.growth.badges.course_completed,
   };
+
+  function milestoneTitle(event: Extract<GrowthEvent, { kind: 'milestone' }>): string {
+    if (event.milestoneKey === 'course_completed') {
+      return event.courseTitle
+        ? event.courseTitle[locale] || event.courseTitle.en || event.courseTitle.id
+        : badgeLabels.course_completed;
+    }
+    return badgeLabels[event.milestoneKey];
+  }
 
   const counts = summary?.counts;
   const achieved = summary?.badges.filter((badge) => badge.achieved).length ?? 0;
@@ -329,7 +351,8 @@ export default function GrowthPage() {
 
                     <div className="relative ml-3 flex flex-col gap-grid-3 border-l-2 border-outline pl-7 sm:pl-8">
                       {summary.events.map((event) => {
-                        const accent = stateAccent(event.state);
+                        const accent =
+                          event.kind === 'milestone' ? MILESTONE_ACCENT : stateAccent(event.state);
                         return (
                           <article
                             key={event.id}
@@ -348,35 +371,44 @@ export default function GrowthPage() {
                               <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
                                 {formatLongDate(event.date, locale)}
                               </span>
-                              <span
-                                className={`whitespace-nowrap rounded-full px-grid-3 py-0.5 font-mono text-mono-meta ${accent.badge}`}
-                              >
-                                {stateLabels[event.state]}
-                              </span>
+                              {event.kind !== 'milestone' && (
+                                <span
+                                  className={`whitespace-nowrap rounded-full px-grid-3 py-0.5 font-mono text-mono-meta ${accent.badge}`}
+                                >
+                                  {stateLabels[event.state]}
+                                </span>
+                              )}
                             </div>
 
                             <h3 className="font-title text-title-sm text-on-surface">
-                              {event.company} ·{' '}
-                              {event.title[locale] || event.title.en || event.title.id}
+                              {event.kind === 'milestone'
+                                ? milestoneTitle(event)
+                                : `${event.company} · ${
+                                    event.title[locale] || event.title.en || event.title.id
+                                  }`}
                             </h3>
 
                             <div className="flex flex-wrap items-center justify-between gap-grid-3 pt-grid-1">
                               <span className="font-mono text-meta-sm uppercase tracking-wider text-text-secondary">
                                 {event.kind === 'interview'
                                   ? t.growth.timeline.interview
-                                  : t.growth.timeline.application}
+                                  : event.kind === 'application'
+                                    ? t.growth.timeline.application
+                                    : t.growth.timeline.milestone}
                               </span>
-                              <Link
-                                to={path(
-                                  `/jobs/${resourcePath(
-                                    event.title[locale] || event.title.en || event.title.id,
-                                    event.jobId,
-                                  )}`,
-                                )}
-                                className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 transition-colors duration-hover-colour hover:text-primary-hover"
-                              >
-                                {t.growth.timeline.viewJob}
-                              </Link>
+                              {event.kind !== 'milestone' && (
+                                <Link
+                                  to={path(
+                                    `/jobs/${resourcePath(
+                                      event.title[locale] || event.title.en || event.title.id,
+                                      event.jobId,
+                                    )}`,
+                                  )}
+                                  className="font-meta text-meta-sm text-text-secondary underline underline-offset-4 transition-colors duration-hover-colour hover:text-primary-hover"
+                                >
+                                  {t.growth.timeline.viewJob}
+                                </Link>
+                              )}
                             </div>
                           </article>
                         );

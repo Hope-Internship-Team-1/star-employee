@@ -1060,6 +1060,7 @@ export const id: Messages = {
       countMany: '{count} peristiwa',
       application: 'Lamaran',
       interview: 'Wawancara',
+      milestone: 'Pencapaian',
       format: {
         online: 'Daring',
         onsite: 'Tatap muka',

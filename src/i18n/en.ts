@@ -1054,6 +1054,7 @@ export const en: Messages = {
       countMany: '{count} events',
       application: 'Application',
       interview: 'Interview',
+      milestone: 'Milestone',
       format: {
         online: 'Online',
         onsite: 'Onsite',
