@@ -52,7 +52,7 @@ export interface JobsMessages {
   showing: string;
   applyNow: string;
   recommended: string;
-  resumeBadge: string;
+  matchDetail: string;
   incompleteTitle: string;
   incompleteMeter: string;
   incompleteDesc: string;
@@ -138,6 +138,9 @@ export interface CompaniesMessages {
   openRolesOne: string;
   openRolesMany: string;
   filterIndustry: string;
+  filterProvince: string;
+  filterCity: string;
+  filterSize: string;
   empty: string;
   companyProfile: string;
   allJobsOf: string;

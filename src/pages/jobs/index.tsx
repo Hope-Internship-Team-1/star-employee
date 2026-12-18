@@ -257,305 +257,323 @@ export default function JobsPage() {
   const searching = Boolean(filters.kw);
 
   return (
-    <Container className="flex flex-col gap-section-sm py-section-md">
-      <div className="grid grid-cols-1 items-stretch gap-section-sm border-b border-outline pb-section-sm lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-card-pad lg:col-span-7">
-          <div className="flex flex-col gap-grid-3">
-            <div className="flex flex-wrap items-baseline gap-grid-4">
-              <h1 className="font-page text-page-md text-on-surface">{t.jobs.title}</h1>
-              {result && (
-                <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-mono-meta tabular-nums text-on-surface">
-                  {format(t.jobs.rolesCount, { n: total })}
-                </span>
-              )}
-            </div>
-            <p className="max-w-2xl text-pretty font-body text-body-md text-text-secondary">
+    <div className="es-page-enter flex flex-col">
+      <section className="relative overflow-hidden border-b border-outline bg-primary text-on-primary">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 text-on-primary/15"
+        >
+          <svg
+            width="240"
+            height="240"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.6"
+          >
+            <path d="M12 1.5L14.85 9.15L22.5 12L14.85 14.85L12 22.5L9.15 14.85L1.5 12L9.15 9.15L12 1.5Z" />
+          </svg>
+        </div>
+        <Container className="relative flex flex-col justify-between gap-grid-4 py-card-pad-lg sm:flex-row sm:items-end sm:py-section-sm">
+          <h1 className="font-page text-page-lg-mobile text-on-primary sm:text-page-lg">
+            {t.jobs.title}
+          </h1>
+        </Container>
+      </section>
+
+      <Container className="flex flex-col gap-section-sm py-section-sm sm:py-section-md">
+        <div className="grid grid-cols-1 items-stretch gap-section-sm border-b border-outline pb-section-sm lg:grid-cols-12">
+          <div className="flex flex-col justify-center gap-grid-4 lg:col-span-7">
+            <p className="w-full text-justify font-body text-lead-md text-text-secondary">
               {t.jobs.lead}
             </p>
+
+            <SearchBar
+              key={`${filters.kw}|${filters.province}|${filters.city}`}
+              initialKeyword={filters.kw}
+              initialProvince={filters.province}
+              initialCity={filters.city}
+              compact
+            />
           </div>
 
-          <SearchBar
-            key={`${filters.kw}|${filters.province}|${filters.city}`}
-            initialKeyword={filters.kw}
-            initialProvince={filters.province}
-            initialCity={filters.city}
-            compact
-          />
-        </div>
-
-        <div className="lg:col-span-5">
-          {resumeLoading ? (
-            <ProfilePanelSkeleton />
-          ) : profileComplete ? (
-            <RecommendationPanel jobs={recommended} percent={percent} />
-          ) : (
-            <IncompleteProfilePanel resume={resume} percent={percent} />
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col items-start gap-section-md lg:flex-row">
-        <aside
-          aria-label={t.jobs.filters}
-          className="w-full shrink-0 bg-surface lg:sticky lg:top-28 lg:w-[280px]"
-        >
-          <div className="flex flex-col divide-y divide-outline border-b border-outline">
-            {controls.map((control) => (
-              <div key={control.id} className="flex flex-col gap-grid-2 py-grid-4">
-                <div className="flex items-baseline justify-between gap-grid-2">
-                  <label htmlFor={control.id} className="font-label text-label-md text-on-surface">
-                    {control.label}
-                  </label>
-                  {control.id === 'jobs-filter-city' && cityOptions.length > 0 && (
-                    <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm tabular-nums text-on-surface">
-                      {format(t.jobs.cityCount, { n: cityOptions.length })}
-                    </span>
-                  )}
-                </div>
-                {control.node}
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-grid-4">
-            <button
-              type="button"
-              onClick={reset}
-              className="font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
-            >
-              {t.jobs.reset}
-            </button>
-          </div>
-        </aside>
-
-        <section
-          aria-labelledby="jobs-results-heading"
-          className="flex w-full min-w-0 flex-1 flex-col gap-card-pad"
-        >
-          <h2 id="jobs-results-heading" className="sr-only">
-            {format(total === 1 ? t.jobs.foundOne : t.jobs.foundMany, { n: total })}
-          </h2>
-
-          <div className="flex flex-wrap items-center justify-between gap-grid-4">
-            <div className="flex items-center gap-grid-3">
-              <span className="font-meta text-meta-sm text-text-secondary">{t.jobs.sort}</span>
-              <div role="group" aria-label={t.jobs.sort} className="flex items-center gap-grid-4">
-                {SORT_OPTIONS.map((option) => {
-                  const active = filters.sort === option.key;
-                  return (
-                    <button
-                      key={option.key}
-                      type="button"
-                      onClick={() => update({ sort: option.key })}
-                      aria-pressed={active}
-                      className={[
-                        'border-b-2 pb-grid-1 transition-colors duration-hover-colour ease-hover-colour',
-                        active
-                          ? 'border-primary font-label text-label-md text-on-surface'
-                          : 'border-transparent font-body text-body-sm text-text-secondary hover:text-on-surface',
-                      ].join(' ')}
-                    >
-                      {option.label(t)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-card-pad">
-              <div
-                role="group"
-                aria-label={t.jobs.viewMode}
-                className="inline-flex items-center gap-grid-1 rounded-control border border-outline bg-surface-raised p-grid-1"
-              >
-                {(
-                  [
-                    ['cards', t.jobs.viewCards],
-                    ['list', t.jobs.viewList],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setView(mode)}
-                    aria-pressed={view === mode}
-                    className={[
-                      'rounded-control px-grid-2 py-grid-1 font-mono text-meta-sm transition-colors duration-hover-colour ease-hover-colour',
-                      view === mode
-                        ? 'bg-dark-tan text-on-surface'
-                        : 'text-text-secondary hover:text-on-surface',
-                    ].join(' ')}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {result && result.totalPages > 1 && (
-                <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                  {format(t.jobs.page, { current: result.page, total: result.totalPages })}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {result === null ? (
-            view === 'cards' ? (
-              <ListSkeleton
-                count={4}
-                variant="job"
-                className="grid-cols-1 gap-grid-4 md:grid-cols-2"
-              />
+          <div className="lg:col-span-5">
+            {resumeLoading ? (
+              <ProfilePanelSkeleton />
+            ) : profileComplete ? (
+              <RecommendationPanel jobs={recommended} />
             ) : (
-              <div
-                aria-busy="true"
-                className="flex animate-pulse flex-col divide-y divide-outline border-y border-outline"
-              >
-                {[0, 1, 2, 3].map((row) => (
-                  <div
-                    key={row}
-                    className="flex items-center justify-between gap-grid-4 px-grid-4 py-card-pad"
-                  >
-                    <div className="flex w-full flex-col gap-grid-1">
-                      <div className="h-6 w-56 max-w-full rounded-control bg-paper-shadow" />
-                      <div className="h-5 w-80 max-w-full rounded-control bg-surface-subtle" />
-                    </div>
-                    <div className="h-5 w-24 shrink-0 rounded-control bg-surface-subtle" />
+              <IncompleteProfilePanel resume={resume} percent={percent} />
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start gap-section-md lg:flex-row">
+          <aside
+            aria-label={t.jobs.filters}
+            className="w-full shrink-0 bg-surface lg:sticky lg:top-28 lg:w-[280px]"
+          >
+            <div className="flex flex-col divide-y divide-outline border-b border-outline">
+              {controls.map((control) => (
+                <div key={control.id} className="flex flex-col gap-grid-2 py-grid-4">
+                  <div className="flex items-baseline justify-between gap-grid-2">
+                    <label
+                      htmlFor={control.id}
+                      className="font-label text-label-md text-on-surface"
+                    >
+                      {control.label}
+                    </label>
+                    {control.id === 'jobs-filter-city' && cityOptions.length > 0 && (
+                      <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm tabular-nums text-on-surface">
+                        {format(t.jobs.cityCount, { n: cityOptions.length })}
+                      </span>
+                    )}
                   </div>
-                ))}
-              </div>
-            )
-          ) : result.items.length === 0 ? (
-            <div className="flex flex-col items-start gap-grid-3 rounded-card border border-outline p-card-pad-lg">
-              <p className="font-body text-body-md text-text-secondary">
-                {t.jobs.empty}
-                {searching && (
-                  <span className="ml-grid-1 font-mono text-mono-meta text-on-surface">
-                    &ldquo;{filters.kw}&rdquo;
-                  </span>
-                )}
-              </p>
+                  {control.node}
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-grid-4">
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex items-center justify-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                className="font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
               >
-                {t.jobs.clearSearch}
+                {t.jobs.reset}
               </button>
             </div>
-          ) : view === 'cards' ? (
-            <ul
-              aria-busy={fetching}
-              className={[
-                'grid grid-cols-1 gap-grid-4 transition-opacity duration-150 md:grid-cols-2',
-                fetching ? 'opacity-60' : '',
-              ].join(' ')}
-            >
-              {result.items.map((job) => (
-                <li key={job.id}>
-                  <JobCard job={job} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul
-              aria-busy={fetching}
-              className={[
-                'divide-y divide-outline border-y border-outline transition-opacity duration-150',
-                fetching ? 'opacity-60' : '',
-              ].join(' ')}
-            >
-              {result.items.map((job) => (
-                <li key={job.id}>
-                  <Link
-                    to={path(jobPath(job.title[locale], job.id))}
-                    className="flex flex-col justify-between gap-grid-4 px-grid-4 py-card-pad transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:flex-row sm:items-center"
-                  >
-                    <div className="flex min-w-0 flex-col gap-grid-1">
-                      <span className="font-title text-title-sm text-on-surface">
-                        {job.title[locale]}
-                      </span>
-                      <span className="font-body text-body-md text-text-secondary">
-                        {job.company.name} &middot; {job.city} &middot;{' '}
-                        {t.enums.employmentType[job.type]}
-                        {job.salaryMax != null && (
-                          <>
-                            {' · '}
-                            <span className="font-mono text-mono-meta tabular-nums text-on-surface">
-                              {formatSalary(job.salaryMin, job.salaryMax, locale)}
-                            </span>
-                          </>
-                        )}
-                        {' · '}
-                        <span className="font-mono text-mono-meta text-text-secondary">
-                          {t.enums.site[job.site]}
-                        </span>
-                      </span>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-card-pad-lg">
-                      <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                        {postedLabel(job.postedAt, locale)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          navigate(path(`/apply/${encodeJobId(job.id)}`));
-                        }}
-                        className="font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
-                      >
-                        {t.jobs.applyNow}
-                      </button>
-                      <BookmarkButton jobId={job.id} />
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          </aside>
 
-          {result && result.totalPages > 1 && result.items.length > 0 && (
-            <nav
-              aria-label={t.jobs.pagination}
-              className="flex flex-wrap items-center justify-between gap-grid-4 pt-grid-4"
-            >
-              <div className="flex items-center gap-grid-2 font-mono text-mono-meta">
-                {pageWindow(result.page, result.totalPages).map((pageNumber) => {
-                  const active = pageNumber === result.page;
-                  return (
+          <section
+            aria-labelledby="jobs-results-heading"
+            className="flex w-full min-w-0 flex-1 flex-col gap-card-pad"
+          >
+            <h2 id="jobs-results-heading" className="sr-only">
+              {format(total === 1 ? t.jobs.foundOne : t.jobs.foundMany, { n: total })}
+            </h2>
+
+            <div className="flex flex-wrap items-center justify-between gap-grid-4">
+              <div className="flex items-center gap-grid-3">
+                <span className="font-meta text-meta-sm text-text-secondary">{t.jobs.sort}</span>
+                <div role="group" aria-label={t.jobs.sort} className="flex items-center gap-grid-4">
+                  {SORT_OPTIONS.map((option) => {
+                    const active = filters.sort === option.key;
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        onClick={() => update({ sort: option.key })}
+                        aria-pressed={active}
+                        className={[
+                          'border-b-2 pb-grid-1 transition-colors duration-hover-colour ease-hover-colour',
+                          active
+                            ? 'border-primary font-label text-label-md text-on-surface'
+                            : 'border-transparent font-body text-body-sm text-text-secondary hover:text-on-surface',
+                        ].join(' ')}
+                      >
+                        {option.label(t)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-card-pad">
+                <div
+                  role="group"
+                  aria-label={t.jobs.viewMode}
+                  className="inline-flex items-center gap-grid-1 rounded-control border border-outline bg-surface-raised p-grid-1"
+                >
+                  {(
+                    [
+                      ['cards', t.jobs.viewCards],
+                      ['list', t.jobs.viewList],
+                    ] as const
+                  ).map(([mode, label]) => (
                     <button
-                      key={pageNumber}
+                      key={mode}
                       type="button"
-                      onClick={() => update({ page: pageNumber })}
-                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setView(mode)}
+                      aria-pressed={view === mode}
                       className={[
-                        'border-b-2 pb-grid-1 tabular-nums transition-colors duration-hover-colour ease-hover-colour',
-                        active
-                          ? 'border-primary text-on-surface'
-                          : 'border-transparent text-text-secondary hover:text-on-surface',
+                        'rounded-control px-grid-2 py-grid-1 font-mono text-meta-sm transition-colors duration-hover-colour ease-hover-colour',
+                        view === mode
+                          ? 'bg-dark-tan text-on-surface'
+                          : 'text-text-secondary hover:text-on-surface',
                       ].join(' ')}
                     >
-                      {pageNumber}
+                      {label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+                {result && result.totalPages > 1 && (
+                  <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+                    {format(t.jobs.page, { current: result.page, total: result.totalPages })}
+                  </span>
+                )}
               </div>
-              <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
-                {format(t.jobs.showing, {
-                  from: (result.page - 1) * result.pageSize + 1,
-                  to: (result.page - 1) * result.pageSize + result.items.length,
-                  total: result.total,
-                })}
-              </span>
-            </nav>
-          )}
-        </section>
-      </div>
-    </Container>
+            </div>
+
+            {result === null ? (
+              view === 'cards' ? (
+                <ListSkeleton
+                  count={4}
+                  variant="job"
+                  className="grid-cols-1 gap-grid-4 md:grid-cols-2"
+                />
+              ) : (
+                <div
+                  aria-busy="true"
+                  className="flex animate-pulse flex-col divide-y divide-outline border-y border-outline"
+                >
+                  {[0, 1, 2, 3].map((row) => (
+                    <div
+                      key={row}
+                      className="flex items-center justify-between gap-grid-4 px-grid-4 py-card-pad"
+                    >
+                      <div className="flex w-full flex-col gap-grid-1">
+                        <div className="h-6 w-56 max-w-full rounded-control bg-paper-shadow" />
+                        <div className="h-5 w-80 max-w-full rounded-control bg-surface-subtle" />
+                      </div>
+                      <div className="h-5 w-24 shrink-0 rounded-control bg-surface-subtle" />
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : result.items.length === 0 ? (
+              <div className="flex flex-col items-start gap-grid-3 rounded-card border border-outline p-card-pad-lg">
+                <p className="font-body text-body-md text-text-secondary">
+                  {t.jobs.empty}
+                  {searching && (
+                    <span className="ml-grid-1 font-mono text-mono-meta text-on-surface">
+                      &ldquo;{filters.kw}&rdquo;
+                    </span>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="inline-flex items-center justify-center rounded-control border border-outline bg-surface-raised px-grid-4 py-grid-2 font-label text-label-md text-on-surface transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle"
+                >
+                  {t.jobs.clearSearch}
+                </button>
+              </div>
+            ) : view === 'cards' ? (
+              <ul
+                aria-busy={fetching}
+                className={[
+                  'grid grid-cols-1 gap-grid-4 transition-opacity duration-150 md:grid-cols-2',
+                  fetching ? 'opacity-60' : '',
+                ].join(' ')}
+              >
+                {result.items.map((job) => (
+                  <li key={job.id}>
+                    <JobCard job={job} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul
+                aria-busy={fetching}
+                className={[
+                  'divide-y divide-outline border-y border-outline transition-opacity duration-150',
+                  fetching ? 'opacity-60' : '',
+                ].join(' ')}
+              >
+                {result.items.map((job) => (
+                  <li key={job.id}>
+                    <Link
+                      to={path(jobPath(job.title[locale], job.id))}
+                      className="flex flex-col justify-between gap-grid-4 px-grid-4 py-card-pad transition-colors duration-hover-colour ease-hover-colour hover:bg-surface-subtle sm:flex-row sm:items-center"
+                    >
+                      <div className="flex min-w-0 flex-col gap-grid-1">
+                        <span className="font-title text-title-sm text-on-surface">
+                          {job.title[locale]}
+                        </span>
+                        <span className="font-body text-body-md text-text-secondary">
+                          {job.company.name} &middot; {job.city} &middot;{' '}
+                          {t.enums.employmentType[job.type]}
+                          {job.salaryMax != null && (
+                            <>
+                              {' · '}
+                              <span className="font-mono text-mono-meta tabular-nums text-on-surface">
+                                {formatSalary(job.salaryMin, job.salaryMax, locale)}
+                              </span>
+                            </>
+                          )}
+                          {' · '}
+                          <span className="font-mono text-mono-meta text-text-secondary">
+                            {t.enums.site[job.site]}
+                          </span>
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-card-pad-lg">
+                        <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+                          {postedLabel(job.postedAt, locale)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            navigate(path(`/apply/${encodeJobId(job.id)}`));
+                          }}
+                          className="font-label text-label-md text-primary transition-colors duration-hover-colour ease-hover-colour hover:text-primary-hover"
+                        >
+                          {t.jobs.applyNow}
+                        </button>
+                        <BookmarkButton jobId={job.id} />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {result && result.totalPages > 1 && result.items.length > 0 && (
+              <nav
+                aria-label={t.jobs.pagination}
+                className="flex flex-wrap items-center justify-between gap-grid-4 pt-grid-4"
+              >
+                <div className="flex items-center gap-grid-2 font-mono text-mono-meta">
+                  {pageWindow(result.page, result.totalPages).map((pageNumber) => {
+                    const active = pageNumber === result.page;
+                    return (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        onClick={() => update({ page: pageNumber })}
+                        aria-current={active ? 'page' : undefined}
+                        className={[
+                          'border-b-2 pb-grid-1 tabular-nums transition-colors duration-hover-colour ease-hover-colour',
+                          active
+                            ? 'border-primary text-on-surface'
+                            : 'border-transparent text-text-secondary hover:text-on-surface',
+                        ].join(' ')}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-mono-meta tabular-nums text-text-secondary">
+                  {format(t.jobs.showing, {
+                    from: (result.page - 1) * result.pageSize + 1,
+                    to: (result.page - 1) * result.pageSize + result.items.length,
+                    total: result.total,
+                  })}
+                </span>
+              </nav>
+            )}
+          </section>
+        </div>
+      </Container>
+    </div>
   );
 }
 
-function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; percent: number }) {
+function RecommendationPanel({ jobs }: { jobs: JobSummary[] | null }) {
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
@@ -576,9 +594,13 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
           </span>
           <h2 className="font-title text-title-sm text-on-surface">{t.jobs.recommended}</h2>
         </div>
-        <span className="shrink-0 rounded-control bg-primary px-grid-2 py-grid-1 font-mono text-meta-sm tabular-nums text-on-primary">
-          {format(t.jobs.resumeBadge, { n: percent })}
-        </span>
+        <Link
+          to={path('/smart-matching')}
+          className="inline-flex shrink-0 items-center gap-grid-1 rounded-control bg-primary px-grid-2 py-grid-1 font-label text-meta-sm text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+        >
+          {t.jobs.matchDetail}
+          <ArrowRightIcon size={14} />
+        </Link>
       </div>
 
       {jobs === null ? (
