@@ -21,6 +21,28 @@ export function formatCount(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB').format(value);
 }
 
+export function formatMonthlySalary(
+  value: number | null | undefined,
+  locale: Locale,
+  perMonth: string,
+): string {
+  if (!value) return '';
+  const formatter = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+    maximumFractionDigits: 0,
+  });
+  const amount = formatter.format(value);
+  return locale === 'id' ? `Rp ${amount} ${perMonth}` : `IDR ${amount} ${perMonth}`;
+}
+
+/** Amount only, for tight cells that carry the unit in their label. */
+export function formatSalaryAmount(value: number | null | undefined, locale: Locale): string {
+  if (!value) return '';
+  const formatter = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+    maximumFractionDigits: 0,
+  });
+  return locale === 'id' ? `Rp ${formatter.format(value)}` : `IDR ${formatter.format(value)}`;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function daysSince(iso: string, now = Date.now()): number {

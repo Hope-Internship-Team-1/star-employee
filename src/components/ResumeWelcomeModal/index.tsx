@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useMessages } from '../../i18n';
+import { WELCOME_MODULE_KEYS } from '../../lib/resumeModules';
+import { getResumeStatus } from '../../services/resume';
+import type { ResumeStatus } from '../../services/resume';
 
 const STORAGE_KEY = 'resume-welcome-seen';
 
 type ResumeModule = { label: string; done: boolean };
 
 type Props = {
-  /** Unique key of the logged-in user. The modal never shows when this is empty. */
   userKey?: string | null;
   percent?: number;
   required?: number;
@@ -19,16 +22,9 @@ function hasSeen(key: string): boolean {
   try {
     return localStorage.getItem(key) !== null;
   } catch {
-    return false; // storage unavailable: just show it
+    return false;
   }
 }
-
-const DEFAULT_MODULES: ResumeModule[] = [
-  { label: 'Full name', done: true },
-  { label: 'Education', done: false },
-  { label: 'Work history', done: false },
-  { label: 'Professional skills', done: false },
-];
 
 function CheckIcon({ className = '' }: { className?: string }) {
   return (
@@ -47,7 +43,7 @@ function CheckIcon({ className = '' }: { className?: string }) {
   );
 }
 
-function ProgressRing({ percent }: { percent: number }) {
+function ProgressRing({ percent, label }: { percent: number; label: string }) {
   const size = 152;
   const stroke = 4;
   const r = (size - stroke) / 2;
@@ -78,7 +74,7 @@ function ProgressRing({ percent }: { percent: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-4xl font-bold text-[#b5522d]">{percent}%</span>
-        <span className="mt-1 text-xs font-medium text-neutral-600">Resume completeness</span>
+        <span className="mt-1 text-xs font-medium text-neutral-600">{label}</span>
       </div>
     </div>
   );
@@ -86,27 +82,56 @@ function ProgressRing({ percent }: { percent: number }) {
 
 export default function ResumeWelcomeModal({
   userKey = null,
-  percent = 23,
-  required = 70,
-  modules = DEFAULT_MODULES,
+  percent = 0,
+  modules,
   resumeHref = '/resume',
   jobsHref = '/jobs',
 }: Props) {
+  const t = useMessages();
   const [closedKey, setClosedKey] = useState<string | null>(null);
+  const [status, setStatus] = useState<ResumeStatus | null>(null);
   const [animatedPercent, setAnimatedPercent] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const storageKey = userKey ? `${STORAGE_KEY}:${userKey}` : null;
+  const fallbackModules = WELCOME_MODULE_KEYS.map((key) => ({
+    label: t.resume.modules[key],
+    done: false,
+  }));
 
-  // Open once per logged-in user: derived from props/storage, no setState in an effect
   const open = storageKey !== null && closedKey !== storageKey && !hasSeen(storageKey);
 
-  // Animate the ring once opened
+  const activePercent = status?.completeness ?? percent;
+  const statusByKey = new Map((status?.modules ?? []).map((m) => [m.key, m.status]));
+  const activeModules: ResumeModule[] = status
+    ? WELCOME_MODULE_KEYS.map((key) => ({
+        label: t.resume.modules[key],
+        done: statusByKey.get(key) === 'filled',
+      }))
+    : (modules ?? fallbackModules);
+
+  // Load the real CV status when the modal opens.
   useEffect(() => {
     if (!open) return;
-    const t = setTimeout(() => setAnimatedPercent(percent), 100);
+    let active = true;
+    getResumeStatus()
+      .then((data) => {
+        if (active) setStatus(data);
+      })
+      .catch(() => {
+        // Keep the fallback values from props.
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, storageKey]);
+
+  // Animate the ring once opened (and again when the real value arrives)
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => setAnimatedPercent(activePercent), 100);
     return () => clearTimeout(t);
-  }, [open, percent]);
+  }, [open, activePercent]);
 
   const close = useCallback(() => {
     if (!storageKey) return;
@@ -134,7 +159,7 @@ export default function ResumeWelcomeModal({
 
   if (!open) return null;
 
-  const remaining = modules.filter((m) => !m.done).length;
+  const remaining = activeModules.filter((m) => !m.done).length;
 
   return (
     <div
@@ -154,24 +179,22 @@ export default function ResumeWelcomeModal({
           <div className="bg-[#faf8f5] px-8 py-10 text-center md:border-r md:border-neutral-200">
             <CheckIcon className="mx-auto h-5 w-5 text-[#b5522d]" />
             <h2 id="resume-welcome-title" className="mt-4 text-3xl font-bold">
-              You're in
+              {t.welcome.title}
             </h2>
-            <p className="mx-auto mt-3 max-w-[16rem] text-sm text-neutral-600">
-              Let's get your resume ready so you can start applying.
-            </p>
+            <p className="mx-auto mt-3 max-w-[16rem] text-sm text-neutral-600">{t.resume.lead}</p>
             <div className="mt-8">
-              <ProgressRing percent={animatedPercent} />
+              <ProgressRing percent={animatedPercent} label={t.resume.completeness} />
             </div>
           </div>
 
-          {/* Right: checklist */}
           <div className="px-8 py-8">
             <p className="text-sm text-neutral-800">
-              Complete {remaining} more {remaining === 1 ? 'module' : 'modules'} to reach the{' '}
-              {required}% you need to apply.
+              {remaining > 0
+                ? t.resume.gateRemaining.replace('{missing}', String(remaining))
+                : t.resume.gateMet}
             </p>
             <ul className="mt-6 border-t border-neutral-200">
-              {modules.map((m) => (
+              {activeModules.map((m) => (
                 <li
                   key={m.label}
                   className="flex items-center justify-between border-b border-neutral-200 py-4 text-sm"
@@ -180,7 +203,7 @@ export default function ResumeWelcomeModal({
                   {m.done ? (
                     <CheckIcon className="h-4 w-4 text-[#b5522d]" />
                   ) : (
-                    <span className="text-xs text-neutral-500">Not filled in yet</span>
+                    <span className="text-xs text-neutral-500">{t.welcome.notFilled}</span>
                   )}
                 </li>
               ))}
@@ -195,14 +218,14 @@ export default function ResumeWelcomeModal({
             onClick={close}
             className="block rounded-lg bg-[#b5522d] py-3 text-center text-sm font-semibold text-white transition hover:bg-[#a04826] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5522d]"
           >
-            Complete my resume
+            {t.welcome.completeResume}
           </Link>
           <Link
             to={jobsHref}
             onClick={close}
             className="block rounded-lg border border-neutral-200 bg-white py-3 text-center text-sm font-semibold transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400"
           >
-            Browse jobs
+            {t.welcome.browseJobs}
           </Link>
         </div>
       </div>

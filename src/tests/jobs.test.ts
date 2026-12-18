@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { invalidateCache } from '../services/cache';
 import { getCompany, getJob, listJobs, toJobSummary, toQueryString } from '../services/jobs';
 import { daysSince, formatSalary, postedLabel } from '../lib/format';
 
 beforeEach(() => vi.stubEnv('VITE_API_BASE_URL', 'https://api.test'));
 
 afterEach(() => {
+  invalidateCache();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });

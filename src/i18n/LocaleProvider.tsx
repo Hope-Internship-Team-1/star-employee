@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
+import { PageSkeleton } from '../components/StateBlock';
 import type { Locale } from './dictionary';
 import { LocaleContext } from './localeContext';
 import { isLocale, replaceLocale } from './paths';
@@ -26,6 +27,7 @@ export function LocaleProvider() {
         if (isLocale(urlLocale)) {
           navigate(`${replaceLocale(location.pathname, next)}${location.search}${location.hash}`, {
             replace: true,
+            preventScrollReset: true,
           });
         }
       },
@@ -35,7 +37,10 @@ export function LocaleProvider() {
 
   return (
     <LocaleContext.Provider value={value}>
-      <Outlet />
+      <Suspense fallback={<PageSkeleton />}>
+        <Outlet />
+      </Suspense>
+      <ScrollRestoration />
     </LocaleContext.Provider>
   );
 }

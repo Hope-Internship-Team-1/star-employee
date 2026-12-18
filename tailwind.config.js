@@ -87,6 +87,15 @@ export default {
         'mono-figure': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '500' }],
         'mono-meta': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
       },
+      keyframes: {
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+      },
+      animation: {
+        marquee: 'marquee 40s linear infinite',
+      },
       transitionDuration: { 'hover-colour': '150ms', 'page-enter': '280ms' },
       transitionTimingFunction: {
         'hover-colour': 'cubic-bezier(0.22, 1, 0.36, 1)',

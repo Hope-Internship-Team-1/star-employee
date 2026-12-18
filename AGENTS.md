@@ -8,6 +8,12 @@ Rules for anyone (human or AI agent) writing code in this repo. Full stack and c
 - Read them from env via `import.meta.env.VITE_*` (e.g. `import.meta.env.VITE_API_BASE_URL`).
 - New env variable: add it to `.env.example` with an empty or dummy value. Never commit `.env`.
 
+## Uploads
+
+- Never expose a raw URL input to the user for files (photo, certificate, attachment).
+- Upload through `uploadAttachment(file)` in `src/services/uploads.ts` (`POST /uploads/attachment`), then save the returned `url`.
+- Reuse that one service for every feature that needs a URL. Do not reimplement the upload request per page or per field.
+
 ## Session
 
 - Login state comes only from `GET /users/me` (`{ authenticated, user }`, 401 = guest). Never infer it from another endpoint failing.

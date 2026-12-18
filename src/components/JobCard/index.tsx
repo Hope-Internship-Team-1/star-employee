@@ -1,7 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import BookmarkButton from '../BookmarkButton';
+import CompanyLogo from '../CompanyLogo';
 import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import type { JobSummary } from '../../services/types';
 import { formatSalary, postedLabel } from '../../lib/format';
+import { encodeJobId } from '../../lib/jobToken';
 import { resourcePath } from '../../lib/slug';
 
 export default function JobCard({ job }: { job: JobSummary }) {
@@ -9,6 +12,7 @@ export default function JobCard({ job }: { job: JobSummary }) {
   const { locale } = useLocale();
   const { company } = job;
   const path = useLocalePath();
+  const navigate = useNavigate();
 
   return (
     <Link
@@ -17,12 +21,7 @@ export default function JobCard({ job }: { job: JobSummary }) {
     >
       <div className="flex items-start justify-between gap-grid-3">
         <div className="flex min-w-0 items-center gap-grid-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary font-title text-title-sm text-on-primary"
-          >
-            {company.initials}
-          </span>
+          <CompanyLogo company={company} size="sm" />
           <div className="min-w-0">
             <h3 className="truncate font-title text-title-sm text-on-surface">
               {job.title[locale]}
@@ -32,9 +31,12 @@ export default function JobCard({ job }: { job: JobSummary }) {
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
-          {t.enums.site[job.site]}
-        </span>
+        <div className="flex shrink-0 items-center gap-grid-2">
+          <span className="rounded-control bg-dark-tan px-grid-2 py-grid-1 font-mono text-meta-sm text-on-surface">
+            {t.enums.site[job.site]}
+          </span>
+          <BookmarkButton jobId={job.id} />
+        </div>
       </div>
 
       <div className="flex flex-col gap-grid-2 border-t border-outline pt-grid-3">
@@ -48,9 +50,17 @@ export default function JobCard({ job }: { job: JobSummary }) {
           <span className="font-mono text-meta-sm tabular-nums text-text-secondary">
             {postedLabel(job.postedAt, locale)}
           </span>
-          <span className="rounded-control bg-primary px-grid-3 py-grid-1 font-label text-label-md text-on-primary">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              navigate(path(`/apply/${encodeJobId(job.id)}`));
+            }}
+            className="rounded-control bg-primary px-grid-3 py-grid-1 font-label text-label-md text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+          >
             {t.jobs.applyNow}
-          </span>
+          </button>
         </div>
       </div>
     </Link>
