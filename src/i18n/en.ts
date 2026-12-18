@@ -155,7 +155,7 @@ export const en: Messages = {
     showing: 'Showing {from}–{to} of {total}',
     applyNow: 'Apply now',
     recommended: 'Recommended for you',
-    resumeBadge: '{n}% resume',
+    matchDetail: 'See details',
     incompleteTitle: 'Complete your profile to unlock recommendations',
     incompleteMeter: 'Resume completeness',
     incompleteDesc:
