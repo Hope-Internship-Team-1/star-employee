@@ -52,7 +52,7 @@ export interface JobsMessages {
   showing: string;
   applyNow: string;
   recommended: string;
-  resumeBadge: string;
+  matchDetail: string;
   incompleteTitle: string;
   incompleteMeter: string;
   incompleteDesc: string;

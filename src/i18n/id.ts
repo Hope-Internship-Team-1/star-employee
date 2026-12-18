@@ -155,7 +155,7 @@ export const id: Messages = {
     showing: 'Menampilkan {from}–{to} dari {total}',
     applyNow: 'Lamar sekarang',
     recommended: 'Rekomendasi untukmu',
-    resumeBadge: 'Resume {n}%',
+    matchDetail: 'Lihat detail',
     incompleteTitle: 'Lengkapi profilmu untuk membuka rekomendasi',
     incompleteMeter: 'Kelengkapan resume',
     incompleteDesc:

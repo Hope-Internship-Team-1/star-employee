@@ -287,7 +287,7 @@ export default function JobsPage() {
           {resumeLoading ? (
             <ProfilePanelSkeleton />
           ) : profileComplete ? (
-            <RecommendationPanel jobs={recommended} percent={percent} />
+            <RecommendationPanel jobs={recommended} />
           ) : (
             <IncompleteProfilePanel resume={resume} percent={percent} />
           )}
@@ -555,7 +555,7 @@ export default function JobsPage() {
   );
 }
 
-function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; percent: number }) {
+function RecommendationPanel({ jobs }: { jobs: JobSummary[] | null }) {
   const t = useMessages();
   const { locale } = useLocale();
   const path = useLocalePath();
@@ -576,9 +576,13 @@ function RecommendationPanel({ jobs, percent }: { jobs: JobSummary[] | null; per
           </span>
           <h2 className="font-title text-title-sm text-on-surface">{t.jobs.recommended}</h2>
         </div>
-        <span className="shrink-0 rounded-control bg-primary px-grid-2 py-grid-1 font-mono text-meta-sm tabular-nums text-on-primary">
-          {format(t.jobs.resumeBadge, { n: percent })}
-        </span>
+        <Link
+          to={path('/smart-matching')}
+          className="inline-flex shrink-0 items-center gap-grid-1 rounded-control bg-primary px-grid-2 py-grid-1 font-label text-meta-sm text-on-primary transition-colors duration-hover-colour ease-hover-colour hover:bg-primary-hover"
+        >
+          {t.jobs.matchDetail}
+          <ArrowRightIcon size={14} />
+        </Link>
       </div>
 
       {jobs === null ? (
