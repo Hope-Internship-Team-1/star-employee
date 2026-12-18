@@ -138,6 +138,9 @@ export interface CompaniesMessages {
   openRolesOne: string;
   openRolesMany: string;
   filterIndustry: string;
+  filterProvince: string;
+  filterCity: string;
+  filterSize: string;
   empty: string;
   companyProfile: string;
   allJobsOf: string;
