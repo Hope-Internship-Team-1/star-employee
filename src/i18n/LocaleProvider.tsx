@@ -27,6 +27,7 @@ export function LocaleProvider() {
         if (isLocale(urlLocale)) {
           navigate(`${replaceLocale(location.pathname, next)}${location.search}${location.hash}`, {
             replace: true,
+            preventScrollReset: true,
           });
         }
       },
