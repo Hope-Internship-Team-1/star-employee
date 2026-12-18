@@ -4,7 +4,7 @@ import Container from '../../components/Container';
 import { ArrowRightIcon, StarIcon } from '../../components/Icon';
 import { ErrorPanel } from '../../components/StateBlock';
 import { useSession } from '../../hooks/useSession';
-import { format, useLocale, useLocalePath, useMessages } from '../../i18n';
+import { useLocale, useLocalePath, useMessages } from '../../i18n';
 import { markReviewedKey, readReviewedKeys, reviewKeyFor } from '../../lib/reviewedInterviews';
 import { resourcePath } from '../../lib/slug';
 import {
@@ -247,21 +247,9 @@ export default function MessagesPage() {
         </div>
 
         <Container className="relative flex flex-col justify-between gap-grid-4 py-card-pad-lg sm:flex-row sm:items-end sm:py-section-sm">
-          <div className="flex flex-col gap-grid-2">
-            <span className="font-mono text-meta-sm uppercase tracking-wider text-on-deep-ink">
-              {t.messages.eyebrow}
-            </span>
-            <h1 className="font-page text-page-lg-mobile text-on-primary sm:text-page-lg">
-              {t.messages.title}
-            </h1>
-          </div>
-          <p className="font-mono text-mono-meta uppercase tracking-wide tabular-nums text-on-deep-ink">
-            {format(t.messages.summary, {
-              progress: counts.progress,
-              interviews: counts.interviews,
-              system: counts.system,
-            })}
-          </p>
+          <h1 className="font-page text-page-lg-mobile text-on-primary sm:text-page-lg">
+            {t.messages.title}
+          </h1>
         </Container>
       </section>
 

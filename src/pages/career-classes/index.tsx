@@ -88,11 +88,6 @@ export default function CareerClassesPage() {
           <h1 className="font-page text-page-lg-mobile text-on-primary sm:text-page-lg">
             {t.classes.title}
           </h1>
-          {courses && (
-            <span className="font-mono text-mono-meta text-on-primary/80 tabular-nums">
-              {format(t.classes.count, { shown: visible.length, total })}
-            </span>
-          )}
         </Container>
       </section>
 
